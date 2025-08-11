@@ -1,0 +1,88 @@
+/* Header and title styling */
+.demo-header {
+    text-align: center;
+    padding: 2rem 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.animated-title {
+    font-size: 3.5rem;
+    font-weight: 700;
+    margin: 0;
+    line-height: 1.2;
+    color: #2d3748;
+    cursor: pointer;
+    display: inline-block;
+    position: relative;
+    overflow: visible;
+    font-kerning: none;
+    text-rendering: optimizeSpeed;
+}
+
+/* SplitText generated character styling */
+.animated-title .char {
+    display: inline-block;
+    position: relative;
+    /* Ensure transforms work properly */
+    transform-style: preserve-3d;
+    backface-visibility: hidden;
+    /* Prevent character spacing collapse during animations */
+    white-space: pre;
+}
+
+/* SplitText generated word styling */
+.animated-title .word {
+    display: inline-block;
+    position: relative;
+}
+
+/* Character groups for animation */
+.char-group-start,
+.char-group-end {
+    color: #2d3748;
+    transition: color 0.2s ease;
+}
+
+.char-group-middle {
+    color: #2d3748;
+    opacity: 1;
+    transition: all 0.2s ease;
+}
+
+/* Hover states */
+.animated-title:hover .char-group-middle {
+    opacity: 0.4;
+    color: #718096;
+}
+
+.animated-title:hover .char-group-start,
+.animated-title:hover .char-group-end {
+    color: #4a5568;
+}
+
+/* Subtitle styling */
+.subtitle {
+    font-size: 1.1rem;
+    color: #718096;
+    margin: 1rem 0 0 0;
+    font-weight: 400;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .animated-title {
+        font-size: 2.5rem;
+    }
+
+    .subtitle {
+        font-size: 1rem;
+    }
+}
+
+/* Accessibility improvements */
+@media (prefers-reduced-motion: reduce) {
+    .animated-title .char {
+        transform: none !important;
+        opacity: 1 !important;
+    }
+}
