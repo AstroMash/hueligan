@@ -1,0 +1,76 @@
+{
+    "name": "whicker",
+    "version": "0.0.1",
+    "description": "Zero-dependency color picker Web Component",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/AstroMash/whicker.git"
+    },
+    "author": "Matt Shultz",
+    "bugs": {
+        "url": "https://github.com/AstroMash/whicker/issues"
+    },
+    "homepage": "https://github.com/AstroMash/whicker#readme",
+    "type": "module",
+    "main": "./dist/whicker.cjs",
+    "module": "./dist/whicker.mjs",
+    "browser": "./dist/whicker.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "browser": "./dist/whicker.js",
+            "import": "./dist/whicker.mjs",
+            "require": "./dist/whicker.cjs"
+        },
+        "./element": "./dist/whicker-element.js",
+        "./core": "./dist/core.js"
+    },
+    "files": [
+        "dist",
+        "src"
+    ],
+    "scripts": {
+        "build": "npm run build:css && npm run generate:styles && tsup",
+        "build:css": "sass src/scss/whicker.scss dist/whicker.css --style=compressed --source-map",
+        "generate:styles": "node scripts/generate-styles.js",
+        "dev": "npm run dev:css & tsup --watch",
+        "dev:css": "sass src/scss/whicker.scss dist/whicker.css --watch --source-map",
+        "lint": "eslint src --ext .js",
+        "test": "node --test tests/*.test.js",
+        "test:watch": "node --test --watch tests/*.test.js",
+        "test:unit": "node --test tests/color-utils.test.js",
+        "test:integration": "node --test tests/integration.test.js",
+        "prepack": "npm run build && npm run test"
+    },
+    "keywords": [
+        "color-picker",
+        "web-component",
+        "vanilla-js",
+        "color",
+        "hsv",
+        "hsl",
+        "rgb",
+        "hex",
+        "accessibility",
+        "a11y",
+        "zero-dependency"
+    ],
+    "license": "MIT",
+    "devDependencies": {
+        "sass": "^1.69.0",
+        "tsup": "^8.5.0",
+        "typescript": "^5.9.2",
+        "jsdom": "^23.0.0",
+        "eslint": "^8.57.0"
+    },
+    "publishConfig": {
+        "access": "public"
+    },
+    "directories": {
+        "test": "tests"
+    },
+    "engines": {
+        "node": ">=18.0.0"
+    }
+}

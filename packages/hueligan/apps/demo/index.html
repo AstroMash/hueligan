@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Whicker Color Picker Playground</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="https://use.typekit.net/kel0cnp.css" />
+        <link href="src/scss/main.scss" rel="stylesheet" />
+    </head>
+    <body>
+        <div class="demo-container">
+            <header class="demo-header">
+                <h1 class="animated-title">Wheel Picker</h1>
+                <p class="subtitle">
+                    Thoughtfully designed, accessible, customizable. It's wheel-y good.
+                </p>
+            </header>
+
+            <main class="playground">
+                <div class="playground-content">
+                    <!-- Top row: Color Values, 4 across -->
+                    <section class="values-row">
+                        <div class="color-value" data-format="hex">
+                            <span class="color-value-label">HEX</span>
+                            <span class="color-value-text" id="hex-value">#2563eb</span>
+                            <button class="copy-btn" data-format="hex">Copy</button>
+                        </div>
+                        <div class="color-value" data-format="rgb">
+                            <span class="color-value-label">RGB</span>
+                            <span class="color-value-text" id="rgb-value">37, 99, 235</span>
+                            <button class="copy-btn" data-format="rgb">Copy</button>
+                        </div>
+                        <div class="color-value" data-format="hsl">
+                            <span class="color-value-label">HSL</span>
+                            <span class="color-value-text" id="hsl-value">227, 84%, 53%</span>
+                            <button class="copy-btn" data-format="hsl">Copy</button>
+                        </div>
+                        <div class="color-value" data-format="hsv">
+                            <span class="color-value-label">HSV</span>
+                            <span class="color-value-text" id="hsv-value">227, 84%, 92%</span>
+                            <button class="copy-btn" data-format="hsv">Copy</button>
+                        </div>
+                    </section>
+
+                    <!-- Second row: 3 across (Options | Picker | Console) -->
+                    <div class="main-triple">
+                        <section class="options-section">
+                            <h3>Picker Options</h3>
+
+                            <div class="option-group">
+                                <label for="native-picker">Native Input</label>
+                                <input type="color" id="native-picker" value="#2563eb" />
+                            </div>
+
+                            <div class="option-group">
+                                <label for="whicker-theme">Picker Theme</label>
+                                <select id="whicker-theme">
+                                    <option value="dark">Dark</option>
+                                    <option value="light">Light</option>
+                                    <option value="ocean">Ocean</option>
+                                    <option value="forest">Forest</option>
+                                    <option value="sunset">Sunset</option>
+                                    <option value="lavender">Lavender</option>
+                                </select>
+                            </div>
+
+                            <div class="option-group">
+                                <label for="format">Output Format</label>
+                                <select id="format">
+                                    <option value="hex">HEX</option>
+                                    <option value="rgb">RGB</option>
+                                    <option value="hsl">HSL</option>
+                                    <option value="hsv">HSV</option>
+                                </select>
+                            </div>
+
+                            <div class="option-group">
+                                <label for="size">Wheel Size</label>
+                                <select id="size">
+                                    <option value="small">Small</option>
+                                    <option value="medium" selected>Medium</option>
+                                    <option value="large">Large</option>
+                                </select>
+                            </div>
+
+                            <div class="option-group">
+                                <label>
+                                    <input type="checkbox" id="alpha" /> Show Alpha Channel
+                                </label>
+                            </div>
+
+                            <div class="option-group">
+                                <label> <input type="checkbox" id="disabled" /> Disabled </label>
+                            </div>
+                        </section>
+
+                        <section class="picker-section">
+                            <div class="picker-container">
+                                <whicker-picker
+                                    id="picker"
+                                    value="#2563eb"
+                                    theme="dark"
+                                ></whicker-picker>
+                            </div>
+                        </section>
+
+                        <section class="console-section tall">
+                            <h3>Event Console</h3>
+                            <div class="console-wrapper">
+                                <ul id="event-console" class="event-console"></ul>
+                                <button id="clear-console" class="clear-btn">Clear</button>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+
+                <section class="api-section">
+                    <h3>Quick API Reference</h3>
+                    <div class="api-examples">
+                        <div class="api-example">
+                            <h4>Web Component</h4>
+                            <pre><code>&lt;whicker-picker value="#2563eb" theme="dark"&gt;&lt;/whicker-picker&gt;</code></pre>
+                        </div>
+                        <div class="api-example">
+                            <h4>Factory API</h4>
+                            <pre><code>import { createWhickerPicker } from 'whicker';
+const picker = createWhickerPicker(container, options);</code></pre>
+                        </div>
+                        <div class="api-example">
+                            <h4>CDN Global</h4>
+                            <pre><code>const picker = new Whicker(container, options);</code></pre>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <button class="theme-toggle" id="demo-theme-toggle" title="Toggle demo theme">🌙</button>
+
+        <div class="copy-notification" id="copy-notification">Copied to clipboard!</div>
+
+        <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+        <script type="module" src="src/js/main.js"></script>
+    </body>
+</html>

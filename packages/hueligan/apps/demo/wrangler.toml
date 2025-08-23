@@ -1,0 +1,10 @@
+name = "whicker-demo"
+compatibility_date = "2024-01-01"
+main = "worker.js"
+
+[site]
+bucket = "./dist"
+
+[env.production]
+name = "whicker-demo-prod"
+route = "whicker.example.com/*"

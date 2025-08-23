@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Debug: Whicker Scaling Issue</title>
+        <style>
+            body {
+                font-family: system-ui, sans-serif;
+                background: #0a0a0a;
+                color: white;
+                margin: 0;
+                padding: 20px;
+                line-height: 1.6;
+            }
+
+            .debug-container {
+                max-width: 1200px;
+                margin: 0 auto;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 20px;
+            }
+
+            .test-panel {
+                background: #1a1a1a;
+                padding: 20px;
+                border-radius: 12px;
+                border: 1px solid #333;
+            }
+
+            .controls {
+                display: flex;
+                gap: 10px;
+                margin-bottom: 20px;
+                flex-wrap: wrap;
+            }
+
+            .size-button {
+                background: #333;
+                color: white;
+                border: 1px solid #555;
+                padding: 10px 16px;
+                border-radius: 6px;
+                cursor: pointer;
+                transition: all 0.2s ease;
+            }
+
+            .size-button:hover {
+                background: #4c9aff;
+                border-color: #4c9aff;
+            }
+
+            .size-button.active {
+                background: #4c9aff;
+                border-color: #4c9aff;
+            }
+
+            .console-output {
+                background: #000;
+                color: #0f0;
+                padding: 15px;
+                border-radius: 6px;
+                font-family: 'Courier New', monospace;
+                font-size: 12px;
+                height: 400px;
+                overflow-y: auto;
+                border: 1px solid #333;
+            }
+
+            .picker-container {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                min-height: 300px;
+                background: #111;
+                border-radius: 8px;
+                border: 1px solid #333;
+            }
+
+            .info-section {
+                background: #0f172a;
+                padding: 15px;
+                border-radius: 8px;
+                border-left: 4px solid #4c9aff;
+                margin-bottom: 20px;
+            }
+
+            .current-size {
+                font-weight: bold;
+                color: #4c9aff;
+            }
+
+            /* Mock Whicker Picker Styles */
+            .mock-whicker-picker {
+                display: block;
+                background: #1a1b1f;
+                border-radius: 12px;
+                padding: 16px;
+                border: 1px solid #373a40;
+            }
+
+            .mock-controls {
+                display: flex;
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .mock-controls-group {
+                display: flex;
+                gap: 16px;
+                align-items: flex-start;
+            }
+
+            .mock-wheel {
+                border-radius: 50%;
+                background: conic-gradient(
+                    from 0deg,
+                    hsl(0, 100%, 50%),
+                    hsl(60, 100%, 50%),
+                    hsl(120, 100%, 50%),
+                    hsl(180, 100%, 50%),
+                    hsl(240, 100%, 50%),
+                    hsl(300, 100%, 50%),
+                    hsl(360, 100%, 50%)
+                );
+                border: 2px solid #d9d6cd;
+                position: relative;
+                transition: all 0.3s ease;
+            }
+
+            .mock-wheel::after {
+                content: '';
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                width: 12px;
+                height: 12px;
+                background: white;
+                border: 2px solid #333;
+                border-radius: 50%;
+                transform: translate(-50%, -50%);
+            }
+
+            .mock-brightness {
+                background: linear-gradient(to bottom, #2563eb 0%, #000 100%);
+                border-radius: 6px;
+                border: 1px solid #d9d6cd;
+                position: relative;
+                transition: all 0.3s ease;
+            }
+
+            .mock-brightness::after {
+                content: '';
+                position: absolute;
+                top: 30%;
+                left: 50%;
+                background: #2563eb;
+                border: 2px solid white;
+                border-radius: 5px;
+                transform: translateX(-50%);
+                width: calc(100% + 6px);
+                height: 10px;
+            }
+
+            .mock-inputs {
+                background: #25262b;
+                border-radius: 6px;
+                padding: 12px;
+                color: #adb5bd;
+                font-size: 14px;
+                text-align: center;
+            }
+
+            /* Size-specific styles */
+            .mock-whicker-picker[data-size='small'] .mock-wheel {
+                width: 160px;
+                height: 160px;
+            }
+
+            .mock-whicker-picker[data-size='small'] .mock-brightness {
+                width: 12px;
+                height: 160px;
+            }
+
+            .mock-whicker-picker[data-size='small'] .mock-inputs {
+                width: 208px;
+            }
+
+            .mock-whicker-picker[data-size='medium'] .mock-wheel {
+                width: 215px;
+                height: 215px;
+            }
+
+            .mock-whicker-picker[data-size='medium'] .mock-brightness {
+                width: 16px;
+                height: 215px;
+            }
+
+            .mock-whicker-picker[data-size='medium'] .mock-inputs {
+                width: 280px;
+            }
+
+            .mock-whicker-picker[data-size='large'] .mock-wheel {
+                width: 280px;
+                height: 280px;
+            }
+
+            .mock-whicker-picker[data-size='large'] .mock-brightness {
+                width: 21px;
+                height: 280px;
+            }
+
+            .mock-whicker-picker[data-size='large'] .mock-inputs {
+                width: 364px;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="debug-container">
+            <div class="test-panel">
+                <h2>🔍 Scaling Debug Test</h2>
+
+                <div class="info-section">
+                    <p>
+                        <strong>Current Size:</strong>
+                        <span class="current-size" id="currentSize">medium</span>
+                    </p>
+                    <p>
+                        <strong>Expected Behavior:</strong> Both color wheel and brightness control
+                        should resize when size buttons are clicked.
+                    </p>
+                </div>
+
+                <div class="controls">
+                    <button class="size-button" data-size="small">Small (160px)</button>
+                    <button class="size-button active" data-size="medium">Medium (215px)</button>
+                    <button class="size-button" data-size="large">Large (280px)</button>
+                </div>
+
+                <div class="picker-container">
+                    <div class="mock-whicker-picker" id="mockPicker" data-size="medium">
+                        <div class="mock-controls">
+                            <div class="mock-controls-group">
+                                <div class="mock-wheel" id="mockWheel"></div>
+                                <div class="mock-brightness" id="mockBrightness"></div>
+                            </div>
+                            <div class="mock-inputs" id="mockInputs">
+                                <div>Size: <span id="sizeDisplay">medium</span></div>
+                                <div>Wheel: <span id="wheelSize">215px</span></div>
+                                <div>Brightness: <span id="brightnessSize">16px</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="test-panel">
+                <h2>📝 Console Output</h2>
+                <div class="console-output" id="consoleOutput">
+                    <div>Console output will appear here...</div>
+                    <div>Click the size buttons to see debug logs</div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            // Mock console override to capture logs
+            const originalConsoleLog = console.log;
+            const originalConsoleWarn = console.warn;
+            const consoleOutput = document.getElementById('consoleOutput');
+
+            function addToConsole(type, message) {
+                const timestamp = new Date().toLocaleTimeString();
+                const div = document.createElement('div');
+                div.style.color = type === 'warn' ? '#ff6b35' : '#0f0';
+                div.textContent = `[${timestamp}] ${message}`;
+                consoleOutput.appendChild(div);
+                consoleOutput.scrollTop = consoleOutput.scrollHeight;
+            }
+
+            console.log = function (...args) {
+                originalConsoleLog.apply(console, args);
+                addToConsole('log', args.join(' '));
+            };
+
+            console.warn = function (...args) {
+                originalConsoleWarn.apply(console, args);
+                addToConsole('warn', args.join(' '));
+            };
+
+            // Mock Whicker implementation for testing
+            class MockWhickerCore {
+                constructor(options) {
+                    this.size = options.size || 'medium';
+                    this.wheelControl = new MockCanvasWheel();
+                    this.brightnessControl = new MockBrightnessControl();
+                    console.log(`[MockWhickerCore] Initialized with size: ${this.size}`);
+                }
+
+                getSizeValue() {
+                    const sizeMap = { small: 160, medium: 215, large: 280 };
+                    return sizeMap[this.size] || 215;
+                }
+
+                setSize(size) {
+                    console.log(`[MockWhickerCore] setSize called: ${this.size} -> ${size}`);
+                    this.size = size;
+                    const newSizeValue = this.getSizeValue();
+
+                    console.log(`[MockWhickerCore] wheelControl exists:`, !!this.wheelControl);
+                    console.log(
+                        `[MockWhickerCore] brightnessControl exists:`,
+                        !!this.brightnessControl
+                    );
+
+                    if (this.wheelControl) {
+                        console.log(
+                            `[MockWhickerCore] Calling wheelControl.setSize(${newSizeValue})`
+                        );
+                        if (typeof this.wheelControl.setSize === 'function') {
+                            this.wheelControl.setSize(newSizeValue);
+                        } else {
+                            console.warn(
+                                '[MockWhickerCore] wheelControl.setSize is not a function'
+                            );
+                        }
+                    }
+
+                    if (this.brightnessControl) {
+                        console.log(
+                            `[MockWhickerCore] Calling brightnessControl.setSize(${newSizeValue})`
+                        );
+                        if (typeof this.brightnessControl.setSize === 'function') {
+                            this.brightnessControl.setSize(newSizeValue);
+                        } else {
+                            console.warn(
+                                '[MockWhickerCore] brightnessControl.setSize is not a function'
+                            );
+                        }
+                    }
+
+                    // Update visual mock
+                    this.updateVisualMock(size, newSizeValue);
+                }
+
+                updateVisualMock(size, sizeValue) {
+                    const mockPicker = document.getElementById('mockPicker');
+                    const sizeDisplay = document.getElementById('sizeDisplay');
+                    const wheelSize = document.getElementById('wheelSize');
+                    const brightnessSize = document.getElementById('brightnessSize');
+
+                    if (mockPicker) {
+                        mockPicker.setAttribute('data-size', size);
+                        sizeDisplay.textContent = size;
+                        wheelSize.textContent = `${sizeValue}px`;
+                        brightnessSize.textContent = `${Math.round(sizeValue * 0.074)}px`;
+                    }
+                }
+            }
+
+            class MockCanvasWheel {
+                constructor() {
+                    this.size = 215;
+                }
+
+                setSize(newSize) {
+                    console.log(`[MockCanvasWheel] setSize called: ${this.size} -> ${newSize}`);
+                    this.size = newSize;
+                    console.log(`[MockCanvasWheel] Size updated to: ${this.size}`);
+                }
+            }
+
+            class MockBrightnessControl {
+                constructor() {
+                    this.options = { wheelSize: 215 };
+                }
+
+                setSize(newWheelSize) {
+                    console.log(
+                        `[MockBrightnessControl] setSize called: ${this.options.wheelSize} -> ${newWheelSize}`
+                    );
+                    this.options.wheelSize = newWheelSize;
+                    console.log(
+                        `[MockBrightnessControl] wheelSize updated to: ${this.options.wheelSize}`
+                    );
+                }
+            }
+
+            // Mock Web Component
+            class MockWhickerElement extends HTMLElement {
+                constructor() {
+                    super();
+                    this._whicker = null;
+                    console.log('[MockWhickerElement] Constructor called');
+                }
+
+                connectedCallback() {
+                    console.log('[MockWhickerElement] Connected to DOM');
+                    this._whicker = new MockWhickerCore({
+                        size: this.getAttribute('size') || 'medium',
+                    });
+
+                    console.log(
+                        `[MockWhickerElement] _whicker initialized with size: ${this.getAttribute('size') || 'medium'}`
+                    );
+
+                    // Apply initial size after initialization
+                    const currentSize = this.getAttribute('size');
+                    if (currentSize && this._whicker) {
+                        console.log(`[MockWhickerElement] Applying initial size: ${currentSize}`);
+                        this._whicker.setSize(currentSize);
+                    }
+                }
+
+                static get observedAttributes() {
+                    return ['size'];
+                }
+
+                attributeChangedCallback(name, oldValue, newValue) {
+                    console.log(
+                        `[MockWhickerElement] attributeChangedCallback: ${name} changed from "${oldValue}" to "${newValue}"`
+                    );
+
+                    // Guard against calling methods before connectedCallback has initialized _whicker
+                    if (!this._whicker) {
+                        console.log(
+                            `[MockWhickerElement] _whicker not initialized yet, skipping ${name} attribute change`
+                        );
+                        return;
+                    }
+
+                    if (oldValue === newValue) return;
+
+                    if (name === 'size') {
+                        console.log(
+                            `[MockWhickerElement] Size attribute changed, calling setSize(${newValue})`
+                        );
+                        this._whicker.setSize(newValue);
+                    }
+                }
+
+                setSize(size) {
+                    console.log(`[MockWhickerElement] setSize() method called with: ${size}`);
+                    this.setAttribute('size', size);
+                }
+            }
+
+            // Register mock component
+            if (!customElements.get('mock-whicker-picker')) {
+                customElements.define('mock-whicker-picker', MockWhickerElement);
+            }
+
+            // Test controls
+            const sizeButtons = document.querySelectorAll('.size-button');
+            const currentSizeDisplay = document.getElementById('currentSize');
+
+            // Create mock element for testing and ADD IT TO THE DOM
+            const mockElement = document.createElement('mock-whicker-picker');
+            mockElement.setAttribute('size', 'medium');
+            // This is the key fix - add to DOM so connectedCallback fires
+            document.body.appendChild(mockElement);
+            mockElement.style.display = 'none'; // Hide it since it's just for testing
+
+            sizeButtons.forEach((button) => {
+                button.addEventListener('click', () => {
+                    const newSize = button.dataset.size;
+
+                    console.log(`\n=== USER CLICKED: ${newSize.toUpperCase()} ===`);
+
+                    // Update button states
+                    sizeButtons.forEach((btn) => btn.classList.remove('active'));
+                    button.classList.add('active');
+
+                    // Update displays
+                    currentSizeDisplay.textContent = newSize;
+
+                    // Test both attribute change and method call
+                    console.log('\n--- Testing attribute change ---');
+                    mockElement.setAttribute('size', newSize);
+
+                    console.log('\n--- Testing method call ---');
+                    mockElement.setSize(newSize);
+
+                    console.log('=== END TEST ===\n');
+                });
+            });
+
+            // Initialize
+            console.log('Debug page loaded. Click size buttons to test scaling.');
+            console.log('Watch the console output and visual changes.');
+        </script>
+    </body>
+</html>
