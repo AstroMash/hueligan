@@ -1,4 +1,4 @@
-import { ColorUtils } from '../src/color-utils.js';
+import { ColorUtils } from './src/color-utils.js';
 import { describe, test, expect } from '@jest/globals';
 
 describe('ColorUtils', () => {

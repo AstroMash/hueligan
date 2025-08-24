@@ -1,0 +1,102 @@
+---
+description: Project details
+globs:
+alwaysApply: false
+---
+
+## Project Overview
+
+Whicker is a zero-dependency color picker Web Component library. This is a monorepo containing:
+
+- `packages/whicker/` - Main color picker library with both Web Component and factory API
+- `apps/demo/` - Demo application showcasing the color picker features
+
+## Architecture
+
+### Core Structure
+
+- **Web Component**: Custom element `<whicker-picker>` with full accessibility support
+- **Factory API**: `createWhickerPicker()` for programmatic instantiation
+- **Build System**: tsup for bundling, Sass for CSS compilation
+- **Testing**: Node.js built-in test runner
+- **Deployment**: Cloudflare Workers for demo hosting
+
+### Key Components
+
+- `packages/whicker/src/core.js` - Main color picker logic
+- `packages/whicker/src/element.js` - Web Component implementation
+- `packages/whicker/src/factory.js` - Factory API
+- `packages/whicker/src/canvas-wheel.js` - Color wheel rendering
+- `packages/whicker/src/color-utils.js` - Color conversion utilities
+
+## Development Commands
+
+### Root Level (Monorepo)
+
+- `npm run dev` - Start demo development server
+- `npm run build` - Build library and demo
+- `npm run build:lib` - Build library only
+- `npm run build:demo` - Build demo only
+- `npm run lint` - Lint all JavaScript/TypeScript files
+- `npm run format` - Format code with Prettier
+- `npm test` - Run tests in all workspaces
+- `npm run deploy:demo` - Deploy demo to Cloudflare Workers
+
+### Library Package (`packages/whicker/`)
+
+- `npm run build` - Full build (CSS + styles generation + tsup)
+- `npm run build:css` - Compile Sass to CSS
+- `npm run generate:styles` - Generate JavaScript styles from CSS
+- `npm run dev` - Watch mode for development
+- `npm run dev:css` - Watch Sass compilation
+- `npm run test` - Run Node.js tests
+- `npm run lint` - Lint source files
+
+### Demo App (`apps/demo/`)
+
+- `npm run dev` - Start Vite development server
+- `npm run build` - Build for production
+- `npm run preview` - Preview production build
+- `npm run deploy` - Deploy to Cloudflare Workers
+
+### Single Test Execution
+
+- Library tests: `node --test packages/whicker/tests/specific-test.test.js`
+- Demo linting: `npm run lint -w apps/demo`
+
+## Code Style & Standards
+
+### JavaScript/TypeScript
+
+- ESLint with recommended rules
+- ES2021+ features, module syntax
+- No unused variables (except prefixed with `_`)
+- Console statements allowed
+- Target: ES2020 for builds
+
+### CSS/Sass
+
+- CSS custom properties for theming (prefixed with `--wh-`)
+- Compressed output for distribution
+- Source maps enabled for development
+
+### Build Output Formats
+
+- ESM (`.mjs`)
+- CommonJS (`.cjs`)
+- IIFE (`.js`) with global `Whicker`
+- TypeScript declarations (`.d.ts`)
+
+## Theming System
+
+All visual customization uses CSS custom properties with `--wh-` prefix:
+
+- `--wh-bg` - Main background
+- `--wh-surface` - Control surfaces
+- `--wh-text` - Text colors
+- `--wh-focus-ring` - Focus indicators
+- `--wh-wheel-size` - Color wheel dimensions
+
+## Testing
+
+Uses Node.js built-in test runner. Tests focus on color utility functions and core logic rather than UI interactions.
