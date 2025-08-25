@@ -1,6 +1,6 @@
 import './title-animation.js';
 import './scripts.js';
-import { WhickerElement } from 'whicker/element';
+import { WhickerElement } from '../../../src/element.js';
 
 // Auto-register the Web Component if not already registered
 if (!customElements.get('whicker-picker')) {
