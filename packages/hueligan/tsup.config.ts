@@ -18,6 +18,9 @@ export default defineConfig({
     // Output directory
     outDir: 'dist',
 
+    // CJS Interop - helps with default/named export mixing
+    cjsInterop: true,
+
     // Generate TypeScript declarations from JSDoc
     dts: {
         resolve: true,
@@ -52,18 +55,10 @@ export default defineConfig({
     treeshake: true,
 
     // External dependencies - exclude scripts and node modules
-    external: [
-        'react',
-        'vue',
-        '@angular/core',
-        /^node:/,
-        /scripts\//, // Exclude scripts directory
-    ],
+    external: ['react', 'vue', '@angular/core', /^node:/, /scripts\//],
 
     // Don't bundle node_modules
-    noExternal: [
-        // List any packages that should be bundled if needed
-    ],
+    noExternal: [],
 
     // Target environment
     target: 'es2020',
@@ -85,7 +80,7 @@ export default defineConfig({
     },
 
     // ESBuild options
-    esbuildOptions(options) {
+    esbuildOptions(options, { format }) {
         // Preserve JSDoc comments for better DX
         options.legalComments = 'inline';
 
@@ -106,7 +101,7 @@ export default defineConfig({
     },
 
     // Don't watch in production
-    watch: process.env.NODE_ENV === 'development' ? 'src' : false,
+    watch: process.env.NODE_ENV === 'development' ? ['src/**/*'] : false,
 
     // Bundle size analysis
     metafile: process.env.ANALYZE === 'true',

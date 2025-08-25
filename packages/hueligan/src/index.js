@@ -6,9 +6,6 @@ export { createWhickerPicker } from './factory.js';
 export { WhickerCore } from './core.js';
 export { ColorUtils } from './color-utils.js';
 
-// Default export for convenience
-export { WhickerCore as default } from './core.js';
-
 // Auto-register Web Component if in browser environment with custom elements support
 if (typeof window !== 'undefined' && typeof customElements !== 'undefined') {
     // Dynamic import to avoid blocking and to allow tree-shaking if not needed

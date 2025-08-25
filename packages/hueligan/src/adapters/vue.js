@@ -184,6 +184,3 @@ export const WhickerPickerVue2 = {
         return h('div');
     },
 };
-
-// Default export for convenience
-export default WhickerPicker;

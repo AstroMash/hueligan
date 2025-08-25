@@ -28,20 +28,10 @@ export default defineConfig({
     css: {
         preprocessorOptions: {
             scss: {
-                // Use @use instead of @import for modern Sass
-                // And only add if the file doesn't already have it
-                additionalData: (content, filename) => {
-                    // Skip adding to files that already have @use statements
-                    if (content.includes('@use')) {
-                        return content;
-                    }
-                    // Skip adding to the variables file itself
-                    if (filename.includes('variables.scss')) {
-                        return content;
-                    }
-                    // Use @use with namespace for modern Sass
-                    return `@use "../src/scss/variables" as vars;\n${content}`;
-                },
+                // Use the modern Sass API
+                api: 'modern',
+                // Optional: add import paths if needed
+                importers: [],
             },
         },
     },

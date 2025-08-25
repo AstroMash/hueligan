@@ -9,7 +9,7 @@
 import { writeFileSync, existsSync, mkdirSync } from 'fs';
 import { join } from 'path';
 import { fileURLToPath } from 'url';
-import { compile } from 'sass';
+import * as sass from 'sass';
 
 const __filename = fileURLToPath(import.meta.url);
 
@@ -31,7 +31,7 @@ export async function generateRuntimeThemes() {
     try {
         // Compile SCSS to CSS
         console.log('  Compiling SCSS...');
-        const result = compile(scssPath, {
+        const result = sass.compile(scssPath, {
             style: 'compressed',
             sourceMap: false,
         });
@@ -194,7 +194,7 @@ export const whickerStyles = baseStyles + coreStyles;
 
         // Generate minified version
         const minCssPath = join(outputDir, 'whicker.min.css');
-        const minResult = compile(scssPath, {
+        const minResult = sass.compile(scssPath, {
             style: 'compressed',
             sourceMap: false,
         });
