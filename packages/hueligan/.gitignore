@@ -20,6 +20,8 @@ coverage/
 *.swo
 *~
 .DS_Store
+.claude/
+.prompts/
 
 # Environment
 .env
