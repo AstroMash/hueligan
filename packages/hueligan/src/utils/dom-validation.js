@@ -8,7 +8,6 @@
  * Works with both browser and JSDOM environments
  */
 export function isValidHTMLElement(element) {
-    console.log('isValidHTMLElement: Checking element:', element);
     if (!element) return false;
 
     // Try multiple approaches for compatibility

@@ -3,11 +3,11 @@
  * These themes are registered at runtime and can be extended or modified
  */
 
-import { ThemeManager } from './ThemeManager.js';
+import { ThemeManager } from './ThemeManager';
 
 /**
  * Built-in theme configurations
- * @type {Object.<string, import('./ThemeManager.js').ThemeConfig>}
+ * @type {Object.<string, import('./ThemeManager').ThemeConfig>}
  */
 export const themes = {
     // Dark theme (default)
@@ -178,7 +178,7 @@ export function registerDefaultThemes() {
 /**
  * Get a default theme configuration
  * @param {string} name - Theme name
- * @returns {import('./ThemeManager.js').ThemeConfig|undefined}
+ * @returns {import('./ThemeManager').ThemeConfig|undefined}
  */
 export function getDefaultTheme(name) {
     return themes[name];

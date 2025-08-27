@@ -235,6 +235,37 @@ For factory usage, themes use `[data-whicker-theme]` attribute:
 }
 ```
 
+### Runtime Theme Manager
+
+Whicker registers themes at runtime so you can add, import, and export themes on the fly.
+
+```js
+import { ThemeManager } from 'whicker/themes/ThemeManager';
+
+// Register a custom theme
+ThemeManager.register('brand', {
+    colors: {
+        bg: '#0b1020',
+        surface: '#121831',
+        text: '#e6edff',
+        'focus-ring': '#4c9aff',
+    },
+    dimensions: {
+        'wheel-size': 280,
+    },
+});
+
+// Apply in factory mode
+picker.setTheme('brand');
+
+// Apply in Web Component shadow DOM (automatic via attribute)
+// <whicker-picker theme="brand"></whicker-picker>
+
+// Import/export
+const json = ThemeManager.export('brand');
+ThemeManager.import(json);
+```
+
 ## Accessibility
 
 Whicker is built with accessibility in mind:
@@ -249,7 +280,7 @@ Whicker is built with accessibility in mind:
 
 - **Screen reader support**
     - Proper ARIA roles and labels
-    - Live region announcements
+    - Persistent aria-live regions for color and brightness changes
     - Semantic HTML structure
 
 - **Visual accessibility**
@@ -333,6 +364,25 @@ export default {
 ```
 
 ### Angular
+
+## Migration Guide (v0.x → v1.0)
+
+- Theme system moved from generated styles to a runtime manager. Replace imports of generated styles with `ThemeManager` usage:
+
+```js
+// Old
+import { whickerStyles } from './generated-styles.js';
+
+// New
+import { ThemeManager } from 'whicker/themes/ThemeManager';
+ThemeManager.register('custom', {
+    /* ... */
+});
+```
+
+- Package outputs are ESM (.mjs) and CJS (.cjs). Import paths updated; no IIFE/UMD build.
+- Web Component attributes are synchronized dynamically; prefer using the attributes or the factory setters.
+- Accessibility: live regions are now persistent under the control containers.
 
 ```typescript
 import {

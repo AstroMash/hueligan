@@ -11,6 +11,8 @@ export class CanvasWheel {
         this.rafId = null;
         this.wheelImage = null;
         this.resizeObserver = null;
+        this.wheelCache = null;
+        this.wheelCacheSize = 0;
 
         this.init();
     }
@@ -64,11 +66,24 @@ export class CanvasWheel {
             'aria-valuetext',
             `Hue: ${Math.round(this.color.h)}°, Saturation: ${Math.round(this.color.s)}%`
         );
+        // Create a persistent live region (once per instance)
+        if (!this.liveRegion) {
+            this.liveRegion = document.createElement('div');
+            this.liveRegion.setAttribute('aria-live', 'polite');
+            this.liveRegion.setAttribute('aria-atomic', 'true');
+            this.liveRegion.className = 'sr-only';
+            const parent = this.canvas.parentElement || document.body;
+            parent.appendChild(this.liveRegion);
+        }
     }
 
     setupResizeObserver() {
-        if (window.ResizeObserver) {
-            this.resizeObserver = new ResizeObserver((_entries) => {
+        if (!window.ResizeObserver) return;
+
+        let resizeTimeout;
+        this.resizeObserver = new ResizeObserver(() => {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(() => {
                 if (!this.isDragging) {
                     requestAnimationFrame(() => {
                         this.setupCanvas();
@@ -77,13 +92,18 @@ export class CanvasWheel {
                         });
                     });
                 }
-            });
-            this.resizeObserver.observe(this.canvas.parentElement);
-        }
+            }, 100);
+        });
+        this.resizeObserver.observe(this.canvas.parentElement);
     }
 
     generateColorWheel(callback) {
         // Create high-quality wheel once and cache it
+        if (this.wheelCache && this.wheelCacheSize === this.size) {
+            this.wheelImage = this.wheelCache;
+            if (callback) callback();
+            return;
+        }
         const tempCanvas = document.createElement('canvas');
         const wheelSize = 512; // High res for quality
         tempCanvas.width = wheelSize;
@@ -97,7 +117,7 @@ export class CanvasWheel {
         // Clear canvas
         tempCtx.clearRect(0, 0, wheelSize, wheelSize);
 
-        // Draw color wheel using radial lines (from old library)
+        // Draw color wheel using radial lines
         // Start from -90° (top) instead of 0° (right) to put red at the top
         const stepSize = 1 / tempRadius; // Very small steps for smooth gradient
 
@@ -139,12 +159,15 @@ export class CanvasWheel {
         tempCtx.arc(tempCenterX, tempCenterY, tempRadius - 1, 0, 2 * Math.PI);
         tempCtx.stroke();
 
-        // Convert to image for fast rendering
-        this.wheelImage = new Image();
-        this.wheelImage.onload = () => {
+        // Convert to image for fast rendering and cache
+        const img = new Image();
+        img.onload = () => {
+            this.wheelImage = img;
+            this.wheelCache = img;
+            this.wheelCacheSize = this.size;
             if (callback) callback();
         };
-        this.wheelImage.src = tempCanvas.toDataURL();
+        img.src = tempCanvas.toDataURL();
     }
 
     bindEvents() {
@@ -155,12 +178,13 @@ export class CanvasWheel {
         this.handleKeyDown = this.handleKeyDown.bind(this);
 
         this.canvas.addEventListener('mousedown', this.handleMouseDown);
-        this.canvas.addEventListener('touchstart', this.handleMouseDown, { passive: false });
+        this.canvas.addEventListener('touchstart', this.handleMouseDown, { passive: true });
         document.addEventListener('mousemove', this.handleMouseMove);
-        document.addEventListener('touchmove', this.handleMouseMove, { passive: false });
+        document.addEventListener('touchmove', this.handleMouseMove, { passive: true });
         document.addEventListener('mouseup', this.handleMouseUp);
         document.addEventListener('touchend', this.handleMouseUp);
         this.canvas.addEventListener('keydown', this.handleKeyDown);
+        this.canvas.addEventListener('wheel', (e) => e.preventDefault(), { passive: true });
     }
 
     handleKeyDown(e) {
@@ -215,7 +239,7 @@ export class CanvasWheel {
         this.isDragging = false;
     }
 
-    // Throttled color selection with RAF (from old library)
+    // Throttled color selection with RAF
     handleColorSelection(e) {
         if (this.rafId) return;
 
@@ -263,19 +287,11 @@ export class CanvasWheel {
     }
 
     announceValueChange() {
-        // Create temporary element for screen reader announcement
-        const announcement = document.createElement('div');
-        announcement.setAttribute('aria-live', 'polite');
-        announcement.setAttribute('aria-atomic', 'true');
-        announcement.className = 'sr-only';
-        announcement.textContent = `Hue: ${Math.round(this.color.h)}°, Saturation: ${Math.round(this.color.s)}%`;
-        document.body.appendChild(announcement);
-
-        setTimeout(() => {
-            if (document.body.contains(announcement)) {
-                document.body.removeChild(announcement);
-            }
-        }, 1000);
+        if (this.liveRegion) {
+            this.liveRegion.textContent = `Hue: ${Math.round(
+                this.color.h
+            )}°, Saturation: ${Math.round(this.color.s)}%`;
+        }
     }
 
     setColor(color) {
@@ -298,7 +314,7 @@ export class CanvasWheel {
         this.ctx.clip();
         this.ctx.closePath();
 
-        // Draw checkerboard pattern for transparency (from old library)
+        // Draw checkerboard pattern for transparency
         this.drawCheckerboard();
 
         // Remove the rotation since we're generating the wheel with correct orientation
@@ -347,7 +363,7 @@ export class CanvasWheel {
     }
 
     drawCheckerboard() {
-        // Create checkerboard pattern (from old library)
+        // Create checkerboard pattern
         const checkerSize = 10;
         const checkerCanvas = document.createElement('canvas');
         checkerCanvas.width = checkerSize * 2;
@@ -400,7 +416,7 @@ export class CanvasWheel {
     }
 
     drawDebugInfo() {
-        // Debug info from old library
+        // Debug info
         this.ctx.save();
 
         // Draw line from center to thumb
@@ -473,6 +489,12 @@ export class CanvasWheel {
         document.removeEventListener('mouseup', this.handleMouseUp);
         document.removeEventListener('touchend', this.handleMouseUp);
         this.canvas.removeEventListener('keydown', this.handleKeyDown);
+
+        // Remove live region if it exists
+        if (this.liveRegion && this.liveRegion.parentElement) {
+            this.liveRegion.parentElement.removeChild(this.liveRegion);
+        }
+        this.liveRegion = null;
 
         // Clear references
         this.wheelImage = null;

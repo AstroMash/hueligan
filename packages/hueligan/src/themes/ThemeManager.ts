@@ -385,8 +385,8 @@ export class ThemeManager {
         this.#listeners.forEach((callback) => {
             try {
                 callback({ event, theme });
-            } catch (error) {
-                console.error('Theme listener error:', error);
+            } catch (_error) {
+                // Swallow listener errors to avoid breaking theme updates
             }
         });
     }

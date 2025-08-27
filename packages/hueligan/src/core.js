@@ -1,4 +1,6 @@
 import { isValidHTMLElement, getDocument, createElement } from './utils/dom-validation.js';
+import { ThemeManager } from './themes/ThemeManager';
+import { registerDefaultThemes } from './themes/defaultThemes.js';
 import { ColorUtils } from './color-utils.js';
 import { CanvasWheel } from './canvas-wheel.js';
 import { BrightnessControl } from './brightness-control.js';
@@ -590,7 +592,19 @@ export class WhickerCore {
         this.inputControls = {};
         this.themeDropdownOpen = false;
 
+        // Ensure default themes are available
+        if (
+            ThemeManager &&
+            ThemeManager.getThemeNames &&
+            ThemeManager.getThemeNames().length === 0
+        ) {
+            registerDefaultThemes();
+        }
+
         this.mount();
+
+        // Accessibility preferences
+        this.detectAccessibilityPreferences();
     }
 
     mount() {
@@ -737,6 +751,30 @@ export class WhickerCore {
                 }
             `;
             doc.head.appendChild(style);
+        }
+    }
+
+    detectAccessibilityPreferences() {
+        if (!this.container) return;
+
+        // High contrast mode
+        if (typeof window !== 'undefined' && window.matchMedia) {
+            const contrastQuery = window.matchMedia('(prefers-contrast: high)');
+            const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+            const applyContrast = (matches) => {
+                this.container.classList.toggle('whicker-high-contrast', !!matches);
+            };
+            const applyReduced = (matches) => {
+                this.container.classList.toggle('whicker-reduced-motion', !!matches);
+                this.disableAnimations = !!matches;
+            };
+
+            applyContrast(contrastQuery.matches);
+            applyReduced(reducedQuery.matches);
+
+            contrastQuery.addEventListener('change', (e) => applyContrast(e.matches));
+            reducedQuery.addEventListener('change', (e) => applyReduced(e.matches));
         }
     }
 
@@ -1378,7 +1416,14 @@ export class WhickerCore {
     }
 
     setTheme(theme) {
-        this.theme = theme;
+        // Validate theme name
+        const available =
+            ThemeManager && ThemeManager.getThemeNames ? ThemeManager.getThemeNames() : [];
+        if (!available.includes(theme)) {
+            this.theme = 'dark';
+        } else {
+            this.theme = theme;
+        }
 
         if (this.isSlotMode) {
             // In Web Component mode, update the host element attribute
@@ -1389,7 +1434,7 @@ export class WhickerCore {
         } else {
             // In Factory mode, update the namespaced data attribute
             if (this.root) {
-                this.root.setAttribute('data-whicker-theme', theme);
+                this.root.setAttribute('data-whicker-theme', this.theme);
             }
         }
     }
@@ -1446,13 +1491,13 @@ export class WhickerCore {
         let target = this.isSlotMode ? this.container : this.root;
 
         if (!target) {
-            console.warn('No target container found for setting disabled state.');
+            // No target container found for setting disabled state.
             return;
         }
 
         // Ensure target is a valid element
         if (!isValidHTMLElement(target)) {
-            console.warn('Target is not a valid HTMLElement:', target);
+            // Target is not a valid HTMLElement
             return;
         }
 

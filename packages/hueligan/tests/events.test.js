@@ -4,8 +4,8 @@ let createWhickerPicker;
 let WhickerCore;
 
 beforeAll(async () => {
-    ({ createWhickerPicker } = await import('./src/factory.js'));
-    ({ WhickerCore } = await import('./src/core.js'));
+    ({ createWhickerPicker } = await import('../src/factory.js'));
+    ({ WhickerCore } = await import('../src/core.js'));
 });
 
 function assertAlphaClose(actual, expected, tolerance = 0.01) {

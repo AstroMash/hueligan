@@ -12,10 +12,9 @@ if (typeof window !== 'undefined' && typeof customElements !== 'undefined') {
     import('./element.js')
         .then(() => {
             // Element will self-register when imported
-            console.log('Whicker: Web Component registered as <whicker-picker>');
         })
-        .catch((err) => {
-            console.warn('Whicker: Failed to auto-register Web Component', err);
+        .catch(() => {
+            // Auto-registration failed; consumers can call registerElement()
         });
 }
 
@@ -38,7 +37,6 @@ export function registerElement() {
     return import('./element.js').then(() => {
         if (!customElements.get('whicker-picker')) {
             // Element should auto-register on import, but check just in case
-            console.log('Whicker: Manually registered <whicker-picker>');
         }
         return true;
     });

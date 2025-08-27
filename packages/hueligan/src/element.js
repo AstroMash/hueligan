@@ -1,6 +1,17 @@
 import { WhickerCore } from './core.js';
 import { getThemeStyles } from './themes.js';
+import { ThemeManager } from './themes/ThemeManager';
 import { whickerStyles } from './generated-styles.js';
+
+// Simplified attribute management mapping
+const ATTRIBUTE_MAP = {
+    theme: { default: 'dark', type: 'string' },
+    format: { default: 'hex', type: 'string' },
+    size: { default: 'medium', type: 'string' },
+    alpha: { default: false, type: 'boolean' },
+    disabled: { default: false, type: 'boolean' },
+    value: { default: '#2563eb', type: 'string' },
+};
 
 class WhickerElement extends HTMLElement {
     static get observedAttributes() {
@@ -17,8 +28,8 @@ class WhickerElement extends HTMLElement {
         // Build shadow DOM structure
         this.shadowRoot.innerHTML = `
             <style>
+        ${getThemeStyles()}
                 ${whickerStyles}
-                ${getThemeStyles()}
             </style>
             <div class="whicker-container">
                 <div class="whicker-controls">
@@ -35,7 +46,6 @@ class WhickerElement extends HTMLElement {
         const wheelContainer = this.shadowRoot.querySelector('.whicker-wheel-control');
         const brightnessContainer = this.shadowRoot.querySelector('.whicker-brightness-control');
         const inputsContainer = this.shadowRoot.querySelector('.whicker-input-controls');
-        console.log('shadowRoot', this.shadowRoot);
         // Initialize Core with slot containers
         this._whicker = new WhickerCore({
             container: this.shadowRoot.querySelector('.whicker-container'),
@@ -70,7 +80,7 @@ class WhickerElement extends HTMLElement {
         });
 
         // Apply initial theme and disabled state
-        this._updateTheme();
+        this._applyThemeToShadow();
         if (this.hasAttribute('disabled')) {
             const container = this.shadowRoot.querySelector('.whicker-container');
             if (container) {
@@ -87,112 +97,78 @@ class WhickerElement extends HTMLElement {
     }
 
     attributeChangedCallback(name, oldValue, newValue) {
-        // Guard against calling methods before connectedCallback has initialized _whicker
-        if (!this._whicker) {
-            // Store attribute changes to apply after connection
-            if (!this._pendingAttributes) {
-                this._pendingAttributes = new Map();
-            }
-            this._pendingAttributes.set(name, newValue);
-            return;
+        if (!this._whicker || oldValue === newValue) return;
+
+        const config = ATTRIBUTE_MAP[name];
+        if (!config) return;
+
+        let value = newValue;
+        if (config.type === 'boolean') {
+            value = newValue !== null;
+        } else if (config.type === 'number') {
+            value = parseInt(newValue) || config.default;
         }
 
-        if (oldValue === newValue) return;
-
-        switch (name) {
-            case 'value':
-                this._whicker.setValue(newValue);
-                break;
-            case 'theme':
-                this._updateTheme();
-                break;
-            case 'format':
-                this._whicker.setFormat(newValue);
-                break;
-            case 'size':
-                // Ensure the size is properly applied to the core and controls
-                this._whicker.setSize(newValue);
-                break;
-            case 'alpha':
-                this._whicker.setAlpha(this.hasAttribute('alpha'));
-                break;
-            case 'disabled': {
-                this._whicker.setDisabled(this.hasAttribute('disabled'));
-                // Also update the visual state of the container
-                const container = this.shadowRoot.querySelector('.whicker-container');
-                if (container) {
-                    if (this.hasAttribute('disabled')) {
-                        container.classList.add('whicker-disabled');
-                    } else {
-                        container.classList.remove('whicker-disabled');
-                    }
-                }
-                break;
-            }
+        const methodName = `set${name.charAt(0).toUpperCase() + name.slice(1)}`;
+        if (name === 'theme') {
+            this._applyThemeToShadow(value);
+        }
+        if (typeof this._whicker[methodName] === 'function') {
+            this._whicker[methodName](value);
         }
     }
 
-    _updateTheme() {
-        // For Web Components, we use :host([theme]) CSS rules
-        // The CSS is already set up to handle this via the getThemeStyles()
-        // No need to manipulate DOM attributes as the CSS handles :host([theme])
+    _applyThemeToShadow(theme) {
+        const selectedTheme = theme || this.getAttribute('theme') || 'dark';
+        // Inject scoped theme CSS into shadowRoot for the selected theme
+        if (this.shadowRoot) {
+            // Remove existing theme style tags
+            this.shadowRoot
+                .querySelectorAll('style[data-whicker-theme]')
+                .forEach((el) => el.remove());
 
-        // However, we do need to notify the core instance for any internal logic
+            const style = document.createElement('style');
+            style.dataset.whickerTheme = selectedTheme;
+            // Ensure ThemeManager has the theme compiled and get CSS
+            const css = ThemeManager.getCSSVariables
+                ? (() => {
+                      const vars = ThemeManager.getCSSVariables(selectedTheme) || {};
+                      const body = Object.entries(vars)
+                          .map(([k, v]) => `  ${k}: ${v};`)
+                          .join('\n');
+                      return `:host([theme="${selectedTheme}"]) {\n${body}\n}`;
+                  })()
+                : '';
+            style.textContent = css;
+            this.shadowRoot.appendChild(style);
+        }
+
         if (this._whicker) {
-            this._whicker.theme = this.getAttribute('theme') || 'dark';
+            this._whicker.theme = selectedTheme;
         }
     }
 
     // Public API methods
     setValue(value) {
         this.setAttribute('value', value);
-        if (this._whicker) {
-            this._whicker.setValue(value);
-        }
     }
-
     getValue() {
         return this._whicker ? this._whicker.getValue() : null;
     }
-
     setTheme(theme) {
         this.setAttribute('theme', theme);
     }
-
     setFormat(format) {
         this.setAttribute('format', format);
-        if (this._whicker) {
-            this._whicker.setFormat(format);
-        }
     }
-
     setAlpha(alpha) {
-        if (alpha) {
-            this.setAttribute('alpha', '');
-        } else {
-            this.removeAttribute('alpha');
-        }
-        if (this._whicker) {
-            this._whicker.setAlpha(alpha);
-        }
+        alpha ? this.setAttribute('alpha', '') : this.removeAttribute('alpha');
     }
-
     setDisabled(disabled) {
-        if (disabled) {
-            this.setAttribute('disabled', '');
-        } else {
-            this.removeAttribute('disabled');
-        }
-        if (this._whicker) {
-            this._whicker.setDisabled(disabled);
-        }
+        disabled ? this.setAttribute('disabled', '') : this.removeAttribute('disabled');
     }
-
     setSize(size) {
         this.setAttribute('size', size);
-        if (this._whicker) {
-            this._whicker.setSize(size);
-        }
     }
 
     focus() {
@@ -228,3 +204,40 @@ if (typeof customElements !== 'undefined' && !customElements.get('whicker-picker
 }
 
 export { WhickerElement };
+
+// Generate attribute getters/setters dynamically on the prototype
+Object.entries(ATTRIBUTE_MAP).forEach(([attr, config]) => {
+    const methodName = attr.charAt(0).toUpperCase() + attr.slice(1);
+
+    // Getter
+    Object.defineProperty(WhickerElement.prototype, `get${methodName}`, {
+        value: function () {
+            if (config.type === 'boolean') {
+                return this.hasAttribute(attr);
+            }
+            const val = this.getAttribute(attr);
+            if (config.type === 'number') {
+                return parseInt(val) || config.default;
+            }
+            return val || config.default;
+        },
+    });
+
+    // Setter
+    Object.defineProperty(WhickerElement.prototype, `set${methodName}`, {
+        value: function (value) {
+            if (config.type === 'boolean') {
+                if (value) {
+                    this.setAttribute(attr, '');
+                } else {
+                    this.removeAttribute(attr);
+                }
+            } else {
+                this.setAttribute(attr, value);
+            }
+            if (this._whicker && typeof this._whicker[`set${methodName}`] === 'function') {
+                this._whicker[`set${methodName}`](value);
+            }
+        },
+    });
+});

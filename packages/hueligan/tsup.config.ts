@@ -31,11 +31,12 @@ export default defineConfig({
             emitDeclarationOnly: false,
             esModuleInterop: true,
             jsx: 'react',
-            lib: ['ES2020', 'DOM'],
+            lib: ['ES2022', 'DOM'],
             module: 'ESNext',
             moduleResolution: 'node',
+            skipLibCheck: true,
             strict: false,
-            target: 'ES2020',
+            target: 'ES2022',
         },
     },
 
@@ -61,7 +62,7 @@ export default defineConfig({
     noExternal: [],
 
     // Target environment
-    target: 'es2020',
+    target: 'es2022',
 
     // Platform
     platform: 'browser',

@@ -12,7 +12,7 @@ import React, {
     useCallback,
 } from 'react';
 import { createWhickerPicker } from '../factory.js';
-import { ThemeManager } from '../themes/ThemeManager.js';
+import { ThemeManager } from '../themes/ThemeManager';
 
 /**
  * @typedef {Object} WhickerPickerProps
@@ -227,5 +227,5 @@ export function useWhickerTheme() {
 }
 
 // Export theme manager for direct access
-export { ThemeManager } from '../themes/ThemeManager.js';
+export { ThemeManager } from '../themes/ThemeManager';
 export { themes as defaultThemes } from '../themes/defaultThemes.js';

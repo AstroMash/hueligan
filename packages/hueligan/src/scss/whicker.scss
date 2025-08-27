@@ -378,6 +378,29 @@
     cursor: ew-resize !important;
 }
 
+// Accessibility modes
+.whicker-high-contrast {
+    .whicker-wheel-control canvas,
+    .whicker-brightness-control canvas {
+        outline: 2px solid currentColor !important;
+        outline-offset: 2px !important;
+    }
+
+    .range-input-control,
+    .text-input-control {
+        border-width: 2px !important;
+        border-color: currentColor !important;
+    }
+}
+
+.whicker-reduced-motion {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
 /* Theme selector styles */
 .whicker-theme-selector {
     position: relative;

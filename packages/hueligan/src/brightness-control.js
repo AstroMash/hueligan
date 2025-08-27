@@ -64,20 +64,32 @@ export class BrightnessControl {
         this.canvas.setAttribute('aria-valuemax', '100');
         this.canvas.setAttribute('aria-valuenow', Math.round(this.value));
         this.canvas.setAttribute('aria-valuetext', `Brightness: ${Math.round(this.value)}%`);
+        // Create a persistent live region (once per instance)
+        if (!this.liveRegion) {
+            this.liveRegion = document.createElement('div');
+            this.liveRegion.setAttribute('aria-live', 'polite');
+            this.liveRegion.setAttribute('aria-atomic', 'true');
+            this.liveRegion.className = 'sr-only';
+            const parent = this.canvas.parentElement || document.body;
+            parent.appendChild(this.liveRegion);
+        }
     }
 
     setupResizeObserver() {
-        if (window.ResizeObserver) {
-            this.resizeObserver = new ResizeObserver((_entries) => {
+        if (!window.ResizeObserver) return;
+        let resizeTimeout;
+        this.resizeObserver = new ResizeObserver(() => {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(() => {
                 if (!this.isDragging) {
                     requestAnimationFrame(() => {
                         this.setupCanvas();
                         this.render();
                     });
                 }
-            });
-            this.resizeObserver.observe(this.canvas.parentElement);
-        }
+            }, 100);
+        });
+        this.resizeObserver.observe(this.canvas.parentElement);
     }
 
     bindEvents() {
@@ -90,11 +102,11 @@ export class BrightnessControl {
         this.handleMouseLeave = this.handleMouseLeave.bind(this);
 
         this.canvas.addEventListener('mousedown', this.handleMouseDown);
-        this.canvas.addEventListener('touchstart', this.handleMouseDown, { passive: false });
+        this.canvas.addEventListener('touchstart', this.handleMouseDown, { passive: true });
         this.canvas.addEventListener('mouseenter', this.handleMouseEnter);
         this.canvas.addEventListener('mouseleave', this.handleMouseLeave);
         document.addEventListener('mousemove', this.handleMouseMove);
-        document.addEventListener('touchmove', this.handleMouseMove, { passive: false });
+        document.addEventListener('touchmove', this.handleMouseMove, { passive: true });
         document.addEventListener('mouseup', this.handleMouseUp);
         document.addEventListener('touchend', this.handleMouseUp);
         this.canvas.addEventListener('keydown', this.handleKeyDown);
@@ -203,19 +215,9 @@ export class BrightnessControl {
     }
 
     announceValueChange() {
-        // Create temporary element for screen reader announcement
-        const announcement = document.createElement('div');
-        announcement.setAttribute('aria-live', 'polite');
-        announcement.setAttribute('aria-atomic', 'true');
-        announcement.className = 'sr-only';
-        announcement.textContent = `Brightness: ${Math.round(this.value)}%`;
-        document.body.appendChild(announcement);
-
-        setTimeout(() => {
-            if (document.body.contains(announcement)) {
-                document.body.removeChild(announcement);
-            }
-        }, 1000);
+        if (this.liveRegion) {
+            this.liveRegion.textContent = `Brightness: ${Math.round(this.value)}%`;
+        }
     }
 
     setValue(value) {
@@ -402,6 +404,12 @@ export class BrightnessControl {
         document.removeEventListener('mouseup', this.handleMouseUp);
         document.removeEventListener('touchend', this.handleMouseUp);
         this.canvas.removeEventListener('keydown', this.handleKeyDown);
+
+        // Remove live region if it exists
+        if (this.liveRegion && this.liveRegion.parentElement) {
+            this.liveRegion.parentElement.removeChild(this.liveRegion);
+        }
+        this.liveRegion = null;
 
         // Clear references
         this.ctx = null;

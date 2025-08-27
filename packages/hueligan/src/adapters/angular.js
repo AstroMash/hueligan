@@ -9,8 +9,7 @@
  */
 class WhickerPickerComponent {
     constructor() {
-        // eslint-disable-next-line no-console
-        console.warn('Angular adapter for Whicker is coming in v1.1.0');
+        // Placeholder - full Angular integration planned
     }
 }
 
