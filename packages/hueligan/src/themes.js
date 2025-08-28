@@ -1,5 +1,5 @@
 export function getThemeStyles() {
-    return `
+    return `;
     :host {
       --wh-bg: #1a1b1f;
       --wh-surface: #25262b;
@@ -27,19 +27,19 @@ export function getThemeStyles() {
       --wh-transition: all 0.2s ease;
     }
 
-    :host([size="small"]) {
+    :host([size='small']) {
       --wh-wheel-size: 160px;
     }
 
-    :host([size="medium"]) {
+    :host([size='medium']) {
       --wh-wheel-size: 215px;
     }
 
-    :host([size="large"]) {
+    :host([size='large']) {
       --wh-wheel-size: 280px;
     }
 
-    :host([theme="light"]) {
+    :host([theme='light']) {
       --wh-bg: #fafaf9;
       --wh-surface: #ffffff;
       --wh-surface-raised: #ffffff;
@@ -49,7 +49,7 @@ export function getThemeStyles() {
       --wh-focus-ring: #0066ff;
     }
 
-    :host([theme="ocean"]) {
+    :host([theme='ocean']) {
       --wh-bg: #0f172a;
       --wh-surface: #1e293b;
       --wh-surface-raised: #334155;
@@ -59,7 +59,7 @@ export function getThemeStyles() {
       --wh-focus-ring: #3b82f6;
     }
 
-    :host([theme="forest"]) {
+    :host([theme='forest']) {
       --wh-bg: #14532d;
       --wh-surface: #166534;
       --wh-surface-raised: #15803d;
@@ -69,7 +69,7 @@ export function getThemeStyles() {
       --wh-focus-ring: #22c55e;
     }
 
-    :host([theme="sunset"]) {
+    :host([theme='sunset']) {
       --wh-bg: #7c2d12;
       --wh-surface: #9a3412;
       --wh-surface-raised: #c2410c;
@@ -79,7 +79,7 @@ export function getThemeStyles() {
       --wh-focus-ring: #f97316;
     }
 
-    :host([theme="lavender"]) {
+    :host([theme='lavender']) {
       --wh-bg: #581c87;
       --wh-surface: #7c3aed;
       --wh-surface-raised: #8b5cf6;

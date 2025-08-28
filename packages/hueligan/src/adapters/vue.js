@@ -1,166 +1,179 @@
-/**
- * @fileoverview Vue adapter for Whicker color picker
- * Supports both Vue 2 and Vue 3
- */
-
 import { createWhickerPicker } from '../factory.js';
-import { ref, onMounted, onUnmounted, watch } from 'vue';
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 /**
- * Vue 3 Composition API component
+ * Vue 3 Composition API Wrapper
  */
-export const WhickerPicker = {
+export const WhickerPickerVue3 = {
     name: 'WhickerPicker',
     props: {
-        modelValue: {
-            type: String,
-            default: '#2563eb',
-        },
-        theme: {
-            type: String,
-            default: 'dark',
-        },
-        format: {
-            type: String,
-            default: 'hex',
-        },
-        size: {
-            type: [Number, String],
-            default: 240,
-        },
-        alpha: {
-            type: Boolean,
-            default: false,
-        },
-        disabled: {
-            type: Boolean,
-            default: false,
-        },
+        value: { type: String, default: '#2563eb' },
+        theme: { type: String, default: 'dark' },
+        format: { type: String, default: 'hex' },
+        size: { type: Number, default: 240 },
+        alpha: { type: Boolean, default: false },
+        disabled: { type: Boolean, default: false },
     },
-    emits: ['update:modelValue', 'change', 'input'],
-    setup(props, { emit }) {
+    emits: ['update:value', 'change', 'input'],
+    setup(props, { emit, expose }) {
         const containerRef = ref(null);
-        let picker = null;
+        const picker = ref(null);
 
+        // Initialize picker
         onMounted(() => {
-            if (containerRef.value) {
-                picker = createWhickerPicker(containerRef.value, {
-                    value: props.modelValue,
-                    theme: props.theme,
-                    format: props.format,
-                    size: typeof props.size === 'string' ? parseInt(props.size) : props.size,
-                    alpha: props.alpha,
-                    disabled: props.disabled,
-                    onChange: (data) => {
-                        emit('update:modelValue', data.value);
-                        emit('change', data);
-                    },
-                    onInput: (data) => {
-                        emit('update:modelValue', data.value);
-                        emit('input', data);
-                    },
-                });
-            }
+            if (!containerRef.value) return;
+
+            picker.value = createWhickerPicker(containerRef.value, {
+                value: props.value,
+                theme: props.theme,
+                format: props.format,
+                size: props.size,
+                alpha: props.alpha,
+                disabled: props.disabled,
+                onChange: (data) => {
+                    emit('update:value', data.value);
+                    emit('change', data);
+                },
+                onInput: (data) => {
+                    emit('input', data);
+                },
+            });
         });
 
-        onUnmounted(() => {
-            picker?.destroy();
+        // Cleanup
+        onBeforeUnmount(() => {
+            picker.value?.destroy();
         });
 
         // Watch for prop changes
         watch(
-            () => props.modelValue,
+            () => props.value,
             (newVal) => {
-                if (picker && newVal !== picker.getValue()) {
-                    picker.setValue(newVal);
+                if (picker.value && newVal !== picker.value.getValue().value) {
+                    picker.value.setValue(newVal);
                 }
             }
         );
 
         watch(
             () => props.theme,
-            (newVal) => picker?.setTheme(newVal)
+            (newVal) => picker.value?.setTheme(newVal)
         );
         watch(
             () => props.format,
-            (newVal) => picker?.setFormat(newVal)
+            (newVal) => picker.value?.setFormat(newVal)
         );
         watch(
             () => props.size,
-            (newVal) => {
-                picker?.setSize(typeof newVal === 'string' ? parseInt(newVal) : newVal);
-            }
+            (newVal) => picker.value?.setSize(newVal)
         );
         watch(
             () => props.alpha,
-            (newVal) => picker?.setAlpha(newVal)
+            (newVal) => picker.value?.setAlpha(newVal)
         );
         watch(
             () => props.disabled,
-            (newVal) => picker?.setDisabled(newVal)
+            (newVal) => picker.value?.setDisabled(newVal)
         );
+
+        // Expose methods
+        expose({
+            getValue: () => picker.value?.getValue(),
+            setValue: (value) => picker.value?.setValue(value),
+            setTheme: (theme) => picker.value?.setTheme(theme),
+            setFormat: (format) => picker.value?.setFormat(format),
+            setSize: (size) => picker.value?.setSize(size),
+            setAlpha: (alpha) => picker.value?.setAlpha(alpha),
+            setDisabled: (disabled) => picker.value?.setDisabled(disabled),
+            focus: () => picker.value?.focus(),
+        });
 
         return {
             containerRef,
         };
     },
-    template: '<div ref="containerRef"></div>',
+    template: '<div ref="containerRef" class="whicker-vue-container"></div>',
 };
 
 /**
- * Vue 2 compatible version
+ * Vue 2 Options API Wrapper (for backward compatibility)
  */
 export const WhickerPickerVue2 = {
     name: 'WhickerPicker',
     props: {
-        value: {
-            type: String,
-            default: '#2563eb',
-        },
-        theme: {
-            type: String,
-            default: 'dark',
-        },
-        format: {
-            type: String,
-            default: 'hex',
-        },
-        size: {
-            type: [Number, String],
-            default: 240,
-        },
-        alpha: {
-            type: Boolean,
-            default: false,
-        },
-        disabled: {
-            type: Boolean,
-            default: false,
-        },
+        value: { type: String, default: '#2563eb' },
+        theme: { type: String, default: 'dark' },
+        format: { type: String, default: 'hex' },
+        size: { type: Number, default: 240 },
+        alpha: { type: Boolean, default: false },
+        disabled: { type: Boolean, default: false },
+    },
+    data() {
+        return {
+            picker: null,
+        };
     },
     mounted() {
-        this.picker = createWhickerPicker(this.$el, {
-            value: this.value,
-            theme: this.theme,
-            format: this.format,
-            size: typeof this.size === 'string' ? parseInt(this.size) : this.size,
-            alpha: this.alpha,
-            disabled: this.disabled,
-            onChange: (data) => {
-                this.$emit('input', data.value);
-                this.$emit('change', data);
-            },
-            onInput: (data) => {
-                this.$emit('input', data.value);
-            },
-        });
+        this.initializePicker();
     },
     beforeDestroy() {
-        this.picker?.destroy();
+        this.cleanup();
+    },
+    methods: {
+        initializePicker() {
+            if (!this.$el) return;
+
+            this.picker = createWhickerPicker(this.$el, {
+                value: this.value,
+                theme: this.theme,
+                format: this.format,
+                size: this.size,
+                alpha: this.alpha,
+                disabled: this.disabled,
+                onChange: (data) => {
+                    this.$emit('input', data.value); // Vue 2 v-model support
+                    this.$emit('change', data);
+                },
+                onInput: (data) => {
+                    this.$emit('input-event', data);
+                },
+            });
+        },
+        cleanup() {
+            if (this.picker) {
+                this.picker.destroy();
+                this.picker = null;
+            }
+        },
+        // Public methods
+        getValue() {
+            return this.picker?.getValue();
+        },
+        setValue(value) {
+            this.picker?.setValue(value);
+        },
+        setTheme(theme) {
+            this.picker?.setTheme(theme);
+        },
+        setFormat(format) {
+            this.picker?.setFormat(format);
+        },
+        setSize(size) {
+            this.picker?.setSize(size);
+        },
+        setAlpha(alpha) {
+            this.picker?.setAlpha(alpha);
+        },
+        setDisabled(disabled) {
+            this.picker?.setDisabled(disabled);
+        },
+        focus() {
+            this.picker?.focus();
+        },
     },
     watch: {
         value(newVal) {
-            if (this.picker && newVal !== this.picker.getValue()) {
+            if (this.picker && newVal !== this.picker.getValue().value) {
                 this.picker.setValue(newVal);
             }
         },
@@ -171,7 +184,7 @@ export const WhickerPickerVue2 = {
             this.picker?.setFormat(newVal);
         },
         size(newVal) {
-            this.picker?.setSize(typeof newVal === 'string' ? parseInt(newVal) : newVal);
+            this.picker?.setSize(newVal);
         },
         alpha(newVal) {
             this.picker?.setAlpha(newVal);
@@ -181,6 +194,11 @@ export const WhickerPickerVue2 = {
         },
     },
     render(h) {
-        return h('div');
+        return h('div', {
+            class: 'whicker-vue2-container',
+            attrs: {
+                'aria-label': 'Color picker',
+            },
+        });
     },
 };

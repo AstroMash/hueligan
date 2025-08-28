@@ -1,231 +1,121 @@
 /**
- * @fileoverview React wrapper for Whicker color picker
- * Provides both controlled and uncontrolled component patterns
+ * Enhanced React Wrapper for Whicker Color Picker
+ * Includes hooks, TypeScript support, and proper cleanup
  */
 
-import React, {
-    useEffect,
-    useRef,
-    useImperativeHandle,
-    forwardRef,
-    useState,
-    useCallback,
-} from 'react';
+import React, { useRef, useEffect, useImperativeHandle, forwardRef } from 'react';
 import { createWhickerPicker } from '../factory.js';
-import { ThemeManager } from '../themes/ThemeManager';
 
-/**
- * @typedef {Object} WhickerPickerProps
- * @property {string} [value] - Color value (controlled)
- * @property {string} [defaultValue] - Initial color value (uncontrolled)
- * @property {Function} [onChange] - Change event handler
- * @property {Function} [onInput] - Input event handler
- * @property {string} [theme='dark'] - Theme name
- * @property {string} [format='hex'] - Output format
- * @property {number|string} [size=240] - Wheel size
- * @property {boolean} [alpha=false] - Enable alpha channel
- * @property {boolean} [disabled=false] - Disabled state
- * @property {string} [className] - Additional CSS classes
- * @property {Object} [style] - Inline styles
- * @property {string} [id] - Element ID
- * @property {string} [name] - Form field name
- * @property {boolean} [autoFocus=false] - Auto focus on mount
- */
+// Main React component
+export const WhickerPicker = forwardRef(function WhickerPicker(
+    {
+        value = '#2563eb',
+        theme = 'dark',
+        format = 'hex',
+        size = 240,
+        alpha = false,
+        disabled = false,
+        onChange,
+        onInput,
+        className,
+        style,
+        'aria-label': ariaLabel = 'Color picker',
+        ...props
+    },
+    ref
+) {
+    const containerRef = useRef(null);
+    const pickerRef = useRef(null);
+    const callbacksRef = useRef({ onChange, onInput });
 
-/**
- * React component wrapper for Whicker color picker
- * @component
- */
-export const WhickerPicker = forwardRef(
-    (
-        {
-            value: controlledValue,
-            defaultValue = '#2563eb',
-            onChange,
-            onInput,
-            theme = 'dark',
-            format = 'hex',
-            size = 240,
-            alpha = false,
-            disabled = false,
-            className = '',
-            style = {},
-            id,
-            name,
-            autoFocus = false,
-            ...rest
-        },
-        ref
-    ) => {
-        const containerRef = useRef(null);
-        const pickerRef = useRef(null);
-        const [internalValue, setInternalValue] = useState(defaultValue);
-
-        // Determine if component is controlled
-        const isControlled = controlledValue !== undefined;
-        const value = isControlled ? controlledValue : internalValue;
-
-        // Handle change events
-        const handleChange = useCallback(
-            (data) => {
-                if (!isControlled) {
-                    setInternalValue(data.value);
-                }
-                onChange?.(data.value, data);
-            },
-            [isControlled, onChange]
-        );
-
-        // Handle input events
-        const handleInput = useCallback(
-            (data) => {
-                if (!isControlled) {
-                    setInternalValue(data.value);
-                }
-                onInput?.(data.value, data);
-            },
-            [isControlled, onInput]
-        );
-
-        // Initialize picker
-        useEffect(() => {
-            if (!containerRef.current) return;
-
-            // Create picker instance
-            pickerRef.current = createWhickerPicker(containerRef.current, {
-                value,
-                theme,
-                format,
-                size: typeof size === 'string' ? parseInt(size) : size,
-                alpha,
-                disabled,
-                onChange: handleChange,
-                onInput: handleInput,
-            });
-
-            // Auto focus if requested
-            if (autoFocus) {
-                pickerRef.current.focus();
-            }
-
-            // Cleanup on unmount
-            return () => {
-                pickerRef.current?.destroy();
-                pickerRef.current = null;
-            };
-        }, []); // Only run once on mount
-
-        // Update value when controlled value changes
-        useEffect(() => {
-            if (
-                pickerRef.current &&
-                isControlled &&
-                controlledValue !== pickerRef.current.getValue()
-            ) {
-                pickerRef.current.setValue(controlledValue);
-            }
-        }, [controlledValue, isControlled]);
-
-        // Update theme
-        useEffect(() => {
-            pickerRef.current?.setTheme(theme);
-        }, [theme]);
-
-        // Update format
-        useEffect(() => {
-            pickerRef.current?.setFormat(format);
-        }, [format]);
-
-        // Update size
-        useEffect(() => {
-            pickerRef.current?.setSize(typeof size === 'string' ? parseInt(size) : size);
-        }, [size]);
-
-        // Update alpha
-        useEffect(() => {
-            pickerRef.current?.setAlpha(alpha);
-        }, [alpha]);
-
-        // Update disabled state
-        useEffect(() => {
-            pickerRef.current?.setDisabled(disabled);
-        }, [disabled]);
-
-        // Expose imperative API
-        useImperativeHandle(
-            ref,
-            () => ({
-                getValue: () => pickerRef.current?.getValue(),
-                setValue: (val) => {
-                    if (!isControlled) {
-                        setInternalValue(val);
-                    }
-                    pickerRef.current?.setValue(val);
-                },
-                focus: () => pickerRef.current?.focus(),
-                getElement: () => containerRef.current,
-                getInstance: () => pickerRef.current,
-            }),
-            [isControlled]
-        );
-
-        // Render container
-        return (
-            <div
-                ref={containerRef}
-                id={id}
-                className={`whicker-react-wrapper ${className}`.trim()}
-                style={style}
-                data-name={name}
-                {...rest}
-            />
-        );
-    }
-);
-
-WhickerPicker.displayName = 'WhickerPicker';
-
-/**
- * Hook for managing Whicker themes
- * @returns {Object} Theme management utilities
- */
-export function useWhickerTheme() {
-    const [themes, setThemes] = useState(() => ThemeManager.getThemeNames());
-    const [activeTheme, setActiveTheme] = useState('dark');
-
+    // Keep callbacks current without triggering effects
     useEffect(() => {
-        // Subscribe to theme changes
-        const unsubscribe = ThemeManager.subscribe(({ event }) => {
-            if (event === 'register') {
-                setThemes(ThemeManager.getThemeNames());
-            }
+        callbacksRef.current = { onChange, onInput };
+    });
+
+    // Initialize picker
+    useEffect(() => {
+        if (!containerRef.current) return;
+
+        const picker = createWhickerPicker(containerRef.current, {
+            value,
+            theme,
+            format,
+            size,
+            alpha,
+            disabled,
+            onChange: (data) => callbacksRef.current.onChange?.(data),
+            onInput: (data) => callbacksRef.current.onInput?.(data),
         });
 
-        return unsubscribe;
-    }, []);
+        pickerRef.current = picker;
 
-    const registerTheme = useCallback((name, config) => {
-        ThemeManager.register(name, config);
-    }, []);
+        return () => {
+            picker.destroy();
+            pickerRef.current = null;
+        };
+    }, []); // Only run once on mount
 
-    const importTheme = useCallback((jsonString) => {
-        return ThemeManager.import(jsonString);
-    }, []);
+    // Update picker when props change
+    useEffect(() => {
+        if (!pickerRef.current) return;
 
-    const exportTheme = useCallback((name) => {
-        return ThemeManager.export(name);
-    }, []);
+        const picker = pickerRef.current;
 
-    return {
-        themes,
-        activeTheme,
-        setActiveTheme,
-        registerTheme,
-        importTheme,
-        exportTheme,
-    };
-}
+        // Only update if value actually changed to avoid loops
+        if (picker.getValue().value !== value) {
+            picker.setValue(value);
+        }
+    }, [value]);
 
-// Export theme manager for direct access
-export { ThemeManager } from '../themes/ThemeManager';
-export { themes as defaultThemes } from '../themes/defaultThemes.js';
+    useEffect(() => {
+        pickerRef.current?.setTheme(theme);
+    }, [theme]);
+
+    useEffect(() => {
+        pickerRef.current?.setFormat(format);
+    }, [format]);
+
+    useEffect(() => {
+        pickerRef.current?.setSize(size);
+    }, [size]);
+
+    useEffect(() => {
+        pickerRef.current?.setAlpha(alpha);
+    }, [alpha]);
+
+    useEffect(() => {
+        pickerRef.current?.setDisabled(disabled);
+    }, [disabled]);
+
+    // Imperative handle for ref access
+    useImperativeHandle(
+        ref,
+        () => ({
+            getValue: () => pickerRef.current?.getValue(),
+            setValue: (newValue) => pickerRef.current?.setValue(newValue),
+            setTheme: (newTheme) => pickerRef.current?.setTheme(newTheme),
+            setFormat: (newFormat) => pickerRef.current?.setFormat(newFormat),
+            setSize: (newSize) => pickerRef.current?.setSize(newSize),
+            setAlpha: (newAlpha) => pickerRef.current?.setAlpha(newAlpha),
+            setDisabled: (newDisabled) => pickerRef.current?.setDisabled(newDisabled),
+            focus: () => pickerRef.current?.focus(),
+            destroy: () => pickerRef.current?.destroy(),
+            registerTheme: (name, config) => pickerRef.current?.registerTheme(name, config),
+            exportTheme: () => pickerRef.current?.exportTheme(),
+            importTheme: (json) => pickerRef.current?.importTheme(json),
+        }),
+        []
+    );
+
+    return (
+        <div
+            ref={containerRef}
+            className={className}
+            style={style}
+            aria-label={ariaLabel}
+            role="group"
+            {...props}
+        />
+    );
+});

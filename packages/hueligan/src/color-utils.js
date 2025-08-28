@@ -300,8 +300,7 @@ export class ColorUtils {
         }
     }
 
-    // Utility functions from old library
-    static degreesToRadians(degrees) {
+        static degreesToRadians(degrees) {
         return degrees * (Math.PI / 180);
     }
 

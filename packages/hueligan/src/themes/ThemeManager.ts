@@ -33,7 +33,7 @@ export class ThemeManager {
     static #stylesheets: Map<string, string> = new Map();
 
     /** @type {Set<Function>} */
-    static #listeners: Set<(payload: { event: string; theme: string }) => void> = new Set();
+    static #listeners: Set<(_payload: { event: string; theme: string }) => void> = new Set();
 
     /** @type {string} */
     static #activeTheme: string = 'dark';
@@ -74,7 +74,7 @@ export class ThemeManager {
     static export(name) {
         const theme = this.#themes.get(name);
         if (!theme) {
-            throw new Error(`Theme "${name}" not found`);
+            throw new Error(`Theme '${name}' not found`);
         }
 
         return JSON.stringify(theme, null, 2);
@@ -135,12 +135,12 @@ export class ThemeManager {
     static applyTheme(name, target) {
         const stylesheet = this.#stylesheets.get(name);
         if (!stylesheet) {
-            throw new Error(`Theme "${name}" not found or not compiled`);
+            throw new Error(`Theme '${name}' not found or not compiled`);
         }
 
         if (target instanceof ShadowRoot) {
             // For shadow DOM, inject style element
-            const styleEl = target.querySelector(`style[data-whicker-theme="${name}"]`);
+            const styleEl = target.querySelector(`style[data-whicker-theme='${name}']`);
             if (styleEl) {
                 styleEl.remove();
             }
@@ -180,7 +180,9 @@ export class ThemeManager {
      * @param {Function} callback - Callback function
      * @returns {Function} Unsubscribe function
      */
-    static subscribe(callback: (payload: { event: string; theme: string }) => void): () => boolean {
+    static subscribe(
+        callback: (_payload: { event: string; theme: string }) => void
+    ): () => boolean {
         this.#listeners.add(callback);
         return () => this.#listeners.delete(callback);
     }
@@ -286,14 +288,14 @@ export class ThemeManager {
         let css = '';
 
         // For shadow DOM usage
-        css += `:host([theme="${name}"]) {\n`;
+        css += `:host([theme='${name}']) {\n`;
         Object.entries(cssVars).forEach(([key, value]) => {
             css += `  ${key}: ${value};\n`;
         });
         css += '}\n\n';
 
         // For regular DOM usage with data attribute
-        css += `[data-whicker-theme="${name}"] {\n`;
+        css += `[data-whicker-theme='${name}'] {\n`;
         Object.entries(cssVars).forEach(([key, value]) => {
             css += `  ${key}: ${value};\n`;
         });

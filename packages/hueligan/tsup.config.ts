@@ -9,7 +9,7 @@ export default defineConfig({
         factory: 'src/factory.js',
         'adapters/react': 'src/adapters/react.jsx',
         'adapters/vue': 'src/adapters/vue.js',
-        'adapters/angular': 'src/adapters/angular.js',
+        'adapters/angular': 'src/adapters/angular.ts',
     },
 
     // Output formats: ESM and CJS

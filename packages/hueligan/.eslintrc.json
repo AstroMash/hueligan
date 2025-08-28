@@ -13,6 +13,8 @@
             "jsx": true
         }
     },
+    "plugins": ["@typescript-eslint"],
+    "parser": "@typescript-eslint/parser",
     "ignorePatterns": ["dist/", "node_modules/"],
     "rules": {
         "no-console": "warn",

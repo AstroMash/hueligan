@@ -12,8 +12,7 @@ export function createWhickerPicker(container, options = {}) {
     pickerContainer.className = 'whicker-wrapper';
     container.appendChild(pickerContainer);
 
-    // Initialize Core instance - showThemeSelector defaults to true for factory mode
-    const instance = new WhickerCore({
+        const instance = new WhickerCore({
         container: pickerContainer,
         showThemeSelector: options.showThemeSelector !== false, // Default true for factory mode
         ...options,

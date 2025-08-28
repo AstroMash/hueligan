@@ -33,19 +33,19 @@ function initializeSplitTextAnimation() {
     const title = document.querySelector('.animated-title');
 
     if (!title) {
-        console.error('Title element not found');
+        // Title element not found; abort initialization quietly
         return;
     }
 
     const gsap = window.gsap;
     if (!gsap) {
-        console.error('GSAP library not found');
+        // GSAP library not found; abort initialization quietly
         return;
     }
 
     const SplitText = window.SplitText;
     if (!SplitText) {
-        console.error('SplitText plugin not found');
+        // SplitText plugin not found; abort initialization quietly
         return;
     }
 
@@ -68,30 +68,30 @@ function initializeSplitTextAnimation() {
     middleChars.forEach((char) => char.classList.add('char-group-middle'));
     endChars.forEach((char) => char.classList.add('char-group-end'));
 
-    let originalPositions = {};
+    const originalPositions = {};
     let titleRect = title.getBoundingClientRect();
     let titleCenterX = titleRect.width / 2;
 
     chars.forEach((char, index) => {
-        let rect = char.getBoundingClientRect();
-        let titleOffset = rect.left - titleRect.left;
+        const rect = char.getBoundingClientRect();
+        const titleOffset = rect.left - titleRect.left;
         originalPositions[index] = {
             x: titleOffset,
             centerOffset: titleOffset - titleCenterX,
         };
     });
 
-    let startGroupWidth = startChars.reduce((width, char) => {
+    const startGroupWidth = startChars.reduce((width, char) => {
         return width + char.getBoundingClientRect().width;
     }, 0);
 
-    let endGroupWidth = endChars.reduce((width, char) => {
+    const endGroupWidth = endChars.reduce((width, char) => {
         return width + char.getBoundingClientRect().width;
     }, 0);
 
-    let combinedWidth = startGroupWidth + endGroupWidth;
-    let targetStartX = (titleRect.width - combinedWidth) / 2;
-    let targetEndX = targetStartX + startGroupWidth;
+    const combinedWidth = startGroupWidth + endGroupWidth;
+    const targetStartX = (titleRect.width - combinedWidth) / 2;
+    const targetEndX = targetStartX + startGroupWidth;
 
     const startCharTargets = [];
     const endCharTargets = [];
@@ -322,8 +322,8 @@ function initializeSplitTextAnimation() {
             titleCenterX = titleRect.width / 2;
 
             chars.forEach((char, index) => {
-                let rect = char.getBoundingClientRect();
-                let titleOffset = rect.left - titleRect.left;
+                const rect = char.getBoundingClientRect();
+                const titleOffset = rect.left - titleRect.left;
                 originalPositions[index] = {
                     x: titleOffset,
                     centerOffset: titleOffset - titleCenterX,
