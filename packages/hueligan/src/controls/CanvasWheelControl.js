@@ -30,7 +30,6 @@ export class CanvasWheelControl {
         // Resize observer with debouncing
         this.setupResizeObserver();
 
-        // Initialize
         this.setupCanvas();
         this.setupEventListeners();
         this.render();

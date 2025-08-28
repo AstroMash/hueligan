@@ -45,10 +45,10 @@ export class WhickerElement extends HTMLElement {
     render() {
         this.shadowRoot.innerHTML = `
             <style>${whickerStyles}</style>
-            <div class="whicker-container" data-whicker-theme="${this.theme}">
-                <div class="whicker-wheel-container"></div>
-                <div class="whicker-brightness-container"></div>
-                <div class="whicker-inputs-container"></div>
+            <div class='whicker-container' data-whicker-theme='${this.theme}'>
+                <div class='whicker-wheel-container'></div>
+                <div class='whicker-brightness-container'></div>
+                <div class='whicker-inputs-container'></div>
             </div>
         `;
     }

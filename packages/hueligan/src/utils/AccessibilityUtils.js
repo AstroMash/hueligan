@@ -103,7 +103,6 @@ export class AccessibilityUtils {
  */
 export class AccessibleWhickerCore {
     constructor(_options = {}) {
-        // Initialize accessibility state
         this.a11y = {
             liveRegion: null,
             highContrast: AccessibilityUtils.prefersHighContrast(),
@@ -112,7 +111,6 @@ export class AccessibleWhickerCore {
             announceDelay: null,
         };
 
-        // Setup accessibility features
         this.setupAccessibility();
 
         // Monitor preference changes
@@ -443,7 +441,7 @@ export const accessibilityStyles = `
 
 /* Keyboard navigation hints */
 .whicker-container[data-keyboard-user] .wheel-canvas:focus::after {
-    content: "Use arrow keys to adjust";
+    content: 'Use arrow keys to adjust';
     position: absolute;
     bottom: -25px;
     left: 50%;

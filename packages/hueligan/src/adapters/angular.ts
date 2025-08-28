@@ -35,7 +35,7 @@ interface WhickerColorData {
 
 @Component({
     selector: 'whicker-picker',
-    template: '<div #container class="whicker-angular-container" [attr.aria-label]="ariaLabel"></div>',
+    template: '<div #container class='whicker-angular-container' [attr.aria-label]='ariaLabel'></div>',
     providers: [
         {
             provide: NG_VALUE_ACCESSOR,

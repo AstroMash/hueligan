@@ -24,7 +24,6 @@ export class WhickerCore {
             registerDefaultThemes();
         }
 
-        // Initialize container references
         this.container = options.container;
         this.wheelContainer = options.wheelContainer;
         this.brightnessContainer = options.brightnessContainer;
@@ -73,7 +72,6 @@ export class WhickerCore {
             announceDelay: null,
         };
 
-        // Initialize the picker
         this.init();
 
         // Set initial value if provided
@@ -93,7 +91,7 @@ export class WhickerCore {
         const availableThemes = ThemeManager.getThemeNames();
 
         if (!availableThemes.includes(theme)) {
-            console.warn(`Theme "${theme}" not found, falling back to "dark"`);
+            console.warn(`Theme '${theme}' not found, falling back to 'dark'`);
             return availableThemes.includes('dark') ? 'dark' : availableThemes[0] || 'dark';
         }
 
@@ -213,7 +211,6 @@ export class WhickerCore {
             throw new Error('inputsContainer must be a valid HTMLElement');
         }
 
-        // Initialize individual slot content
         if (this.wheelContainer) {
             this.wheelContainer.innerHTML = this.getWheelHTML();
         }
@@ -231,7 +228,6 @@ export class WhickerCore {
      * Initialize all control instances
      */
     initControls() {
-        // Initialize wheel control
         if (this.wheelContainer) {
             const canvas = this.wheelContainer.querySelector('.wheel-canvas');
             if (canvas) {
@@ -243,7 +239,6 @@ export class WhickerCore {
             }
         }
 
-        // Initialize brightness control
         if (this.brightnessContainer) {
             const canvas = this.brightnessContainer.querySelector('.brightness-canvas');
             if (canvas) {
@@ -255,7 +250,6 @@ export class WhickerCore {
             }
         }
 
-        // Initialize input controls
         this.initInputControls();
     }
 
@@ -310,8 +304,8 @@ export class WhickerCore {
      * HTML generation methods
      */
     getContainerHTML() {
-        return `
-            <div class="whicker-container" data-whicker-theme="${this.theme}">
+        return `;
+            <div class='whicker-container' data-whicker-theme='${this.theme}'>
                 ${this.getWheelHTML()}
                 ${this.getBrightnessHTML()}
                 ${this.getInputsHTML()}
@@ -320,27 +314,27 @@ export class WhickerCore {
     }
 
     getWheelHTML() {
-        return `
-            <div class="whicker-wheel-container">
-                <canvas class="wheel-canvas" tabindex="0" role="slider"
-                        aria-label="Color wheel" width="240" height="240"></canvas>
+        return `;
+            <div class='whicker-wheel-container'>
+                <canvas class='wheel-canvas' tabindex='0' role='slider'
+                        aria-label='Color wheel' width='240' height='240'></canvas>
             </div>
         `;
     }
 
     getBrightnessHTML() {
-        return `
-            <div class="whicker-brightness-container">
-                <canvas class="brightness-canvas" tabindex="0" role="slider"
-                        aria-label="Brightness" width="240" height="24"></canvas>
+        return `;
+            <div class='whicker-brightness-container'>
+                <canvas class='brightness-canvas' tabindex='0' role='slider'
+                        aria-label='Brightness' width='240' height='24'></canvas>
             </div>
         `;
     }
 
     getInputsHTML() {
-        return `
-            <div class="whicker-inputs-container">
-                <div class="whicker-input-controls">
+        return `;
+            <div class='whicker-inputs-container'>
+                <div class='whicker-input-controls'>
                     ${this.getTabsHTML()}
                     ${this.getInputTabsHTML()}
                     ${this.getHexInputHTML()}
@@ -350,77 +344,77 @@ export class WhickerCore {
     }
 
     getTabsHTML() {
-        return `
-            <div class="whicker-input-controls-tabs">
-                <div class="whicker-input-controls-tab selected" data-tab="hsv">HSL</div>
-                <div class="whicker-input-controls-tab" data-tab="rgb">RGB</div>
+        return `;
+            <div class='whicker-input-controls-tabs'>
+                <div class='whicker-input-controls-tab selected' data-tab='hsv'>HSL</div>
+                <div class='whicker-input-controls-tab' data-tab='rgb'>RGB</div>
             </div>
         `;
     }
 
     getInputTabsHTML() {
-        return `
-            <div class="whicker-input-controls-tab selected" data-tab="hsv">
-                <div class="whicker-hue-input range-input-control" data-value="0" data-step="1" data-min="0" data-max="360">
-                    <div class="range-input-enter-block">
-                        <input class="range-input" type="number">
+        return `;
+            <div class='whicker-input-controls-tab selected' data-tab='hsv'>
+                <div class='whicker-hue-input range-input-control' data-value='0' data-step='1' data-min='0' data-max='360'>
+                    <div class='range-input-enter-block'>
+                        <input class='range-input' type='number'>
                     </div>
-                    <div class="range-input-details-block">
-                        <span class="range-input-progress"></span>
-                        <span class="range-input-label">H:</span>
-                        <span class="range-input-value">0</span>
-                    </div>
-                </div>
-                <div class="whicker-saturation-input range-input-control" data-value="100" data-step="1" data-min="0" data-max="100">
-                    <div class="range-input-enter-block">
-                        <input class="range-input" type="number">
-                    </div>
-                    <div class="range-input-details-block">
-                        <span class="range-input-progress"></span>
-                        <span class="range-input-label">S:</span>
-                        <span class="range-input-value">100</span>
+                    <div class='range-input-details-block'>
+                        <span class='range-input-progress'></span>
+                        <span class='range-input-label'>H:</span>
+                        <span class='range-input-value'>0</span>
                     </div>
                 </div>
-                <div class="whicker-lightness-input range-input-control" data-value="50" data-step="1" data-min="0" data-max="100">
-                    <div class="range-input-enter-block">
-                        <input class="range-input" type="number">
+                <div class='whicker-saturation-input range-input-control' data-value='100' data-step='1' data-min='0' data-max='100'>
+                    <div class='range-input-enter-block'>
+                        <input class='range-input' type='number'>
                     </div>
-                    <div class="range-input-details-block">
-                        <span class="range-input-progress"></span>
-                        <span class="range-input-label">L:</span>
-                        <span class="range-input-value">50</span>
+                    <div class='range-input-details-block'>
+                        <span class='range-input-progress'></span>
+                        <span class='range-input-label'>S:</span>
+                        <span class='range-input-value'>100</span>
+                    </div>
+                </div>
+                <div class='whicker-lightness-input range-input-control' data-value='50' data-step='1' data-min='0' data-max='100'>
+                    <div class='range-input-enter-block'>
+                        <input class='range-input' type='number'>
+                    </div>
+                    <div class='range-input-details-block'>
+                        <span class='range-input-progress'></span>
+                        <span class='range-input-label'>L:</span>
+                        <span class='range-input-value'>50</span>
                     </div>
                 </div>
             </div>
-            <div class="whicker-input-controls-tab" data-tab="rgb">
-                <div class="whicker-red-input range-input-control" data-value="0" data-step="1" data-min="0" data-max="255">
-                    <div class="range-input-enter-block">
-                        <input class="range-input" type="number">
+            <div class='whicker-input-controls-tab' data-tab='rgb'>
+                <div class='whicker-red-input range-input-control' data-value='0' data-step='1' data-min='0' data-max='255'>
+                    <div class='range-input-enter-block'>
+                        <input class='range-input' type='number'>
                     </div>
-                    <div class="range-input-details-block">
-                        <span class="range-input-progress"></span>
-                        <span class="range-input-label">R:</span>
-                        <span class="range-input-value">0</span>
-                    </div>
-                </div>
-                <div class="whicker-green-input range-input-control" data-value="0" data-step="1" data-min="0" data-max="255">
-                    <div class="range-input-enter-block">
-                        <input class="range-input" type="number">
-                    </div>
-                    <div class="range-input-details-block">
-                        <span class="range-input-progress"></span>
-                        <span class="range-input-label">G:</span>
-                        <span class="range-input-value">0</span>
+                    <div class='range-input-details-block'>
+                        <span class='range-input-progress'></span>
+                        <span class='range-input-label'>R:</span>
+                        <span class='range-input-value'>0</span>
                     </div>
                 </div>
-                <div class="whicker-blue-input range-input-control" data-value="0" data-step="1" data-min="0" data-max="255">
-                    <div class="range-input-enter-block">
-                        <input class="range-input" type="number">
+                <div class='whicker-green-input range-input-control' data-value='0' data-step='1' data-min='0' data-max='255'>
+                    <div class='range-input-enter-block'>
+                        <input class='range-input' type='number'>
                     </div>
-                    <div class="range-input-details-block">
-                        <span class="range-input-progress"></span>
-                        <span class="range-input-label">B:</span>
-                        <span class="range-input-value">0</span>
+                    <div class='range-input-details-block'>
+                        <span class='range-input-progress'></span>
+                        <span class='range-input-label'>G:</span>
+                        <span class='range-input-value'>0</span>
+                    </div>
+                </div>
+                <div class='whicker-blue-input range-input-control' data-value='0' data-step='1' data-min='0' data-max='255'>
+                    <div class='range-input-enter-block'>
+                        <input class='range-input' type='number'>
+                    </div>
+                    <div class='range-input-details-block'>
+                        <span class='range-input-progress'></span>
+                        <span class='range-input-label'>B:</span>
+                        <span class='range-input-value'>0</span>
                     </div>
                 </div>
             </div>
@@ -428,14 +422,14 @@ export class WhickerCore {
     }
 
     getHexInputHTML() {
-        return `
-            <div class="whicker-hex-input text-input-control" data-is-alphanumeric="true" data-max-length="7">
-                <div class="text-input-enter-block">
-                    <input class="text-input" type="text">
+        return `;
+            <div class='whicker-hex-input text-input-control' data-is-alphanumeric='true' data-max-length='7'>
+                <div class='text-input-enter-block'>
+                    <input class='text-input' type='text'>
                 </div>
-                <div class="text-input-details-block">
-                    <span class="text-input-label">HEX:</span>
-                    <span class="text-input-value">#000000</span>
+                <div class='text-input-details-block'>
+                    <span class='text-input-label'>HEX:</span>
+                    <span class='text-input-value'>#000000</span>
                 </div>
             </div>
         `;

@@ -19,7 +19,6 @@ export const WhickerPickerVue3 = {
         const containerRef = ref(null);
         const picker = ref(null);
 
-        // Initialize picker
         onMounted(() => {
             if (!containerRef.value) return;
 

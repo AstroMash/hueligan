@@ -33,7 +33,6 @@ export const WhickerPicker = forwardRef(function WhickerPicker(
         callbacksRef.current = { onChange, onInput };
     });
 
-    // Initialize picker
     useEffect(() => {
         if (!containerRef.current) return;
 
