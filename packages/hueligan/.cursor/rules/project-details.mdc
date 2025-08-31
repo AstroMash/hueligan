@@ -16,7 +16,7 @@ Whicker is a zero-dependency color picker Web Component library. This is a monor
 ### Core Structure
 
 - **Web Component**: Custom element `<whicker-picker>` with full accessibility support
-- **Factory API**: `createWhickerPicker()` for programmatic instantiation
+- **Factory API**: `createPicker()` for programmatic instantiation
 - **Build System**: tsup for bundling, Sass for CSS compilation
 - **Testing**: Node.js built-in test runner
 - **Deployment**: Cloudflare Workers for demo hosting

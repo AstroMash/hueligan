@@ -1,11 +1,11 @@
 describe('Integration Tests', () => {
-    let createWhickerPicker;
+    let createPicker;
     let WhickerCore;
 
     beforeAll(async () => {
         const factoryModule = await import('../src/factory.js');
         const coreModule = await import('../src/core.js');
-        createWhickerPicker = factoryModule.createWhickerPicker;
+        createPicker = factoryModule.createPicker;
         WhickerCore = coreModule.WhickerCore;
     });
 
@@ -13,7 +13,7 @@ describe('Integration Tests', () => {
         const container = document.createElement('div');
         document.body.appendChild(container);
 
-        const picker = createWhickerPicker(container, {
+        const picker = createPicker(container, {
             value: '#ff0000',
             theme: 'dark',
             onChange: jest.fn(),
@@ -67,7 +67,7 @@ describe('Integration Tests', () => {
         const { registerDefaultThemes } = await import('../src/themes/defaultThemes.js');
         registerDefaultThemes();
 
-        const picker = createWhickerPicker(container, {
+        const picker = createPicker(container, {
             value: '#ff0000',
             theme: 'dark',
         });
@@ -92,7 +92,7 @@ describe('Integration Tests', () => {
             removeEventListener: jest.fn(),
         }));
 
-        const picker = createWhickerPicker(container, {
+        const picker = createPicker(container, {
             value: '#ff0000',
             theme: 'dark',
         });

@@ -1,5 +1,5 @@
 import { describe, test, expect } from '@jest/globals';
-import { createWhickerPicker } from '../src';
+import { createPicker } from '../src';
 
 describe('Performance Benchmarks', () => {
     test('picker creation is fast', () => {
@@ -7,7 +7,7 @@ describe('Performance Benchmarks', () => {
         document.body.appendChild(container);
 
         const start = performance.now();
-        const picker = createWhickerPicker(container);
+        const picker = createPicker(container);
         const end = performance.now();
 
         // Should create in under 100ms (generous threshold)
@@ -21,7 +21,7 @@ describe('Performance Benchmarks', () => {
         const container = document.createElement('div');
         document.body.appendChild(container);
 
-        const picker = createWhickerPicker(container);
+        const picker = createPicker(container);
 
         const start = performance.now();
         for (let i = 0; i < 100; i++) {
@@ -42,7 +42,7 @@ describe('Performance Benchmarks', () => {
 
         // Create and destroy multiple pickers to test for leaks
         for (let i = 0; i < 10; i++) {
-            const picker = createWhickerPicker(container, {
+            const picker = createPicker(container, {
                 value: `hsl(${i * 36}, 100%, 50%)`,
             });
 

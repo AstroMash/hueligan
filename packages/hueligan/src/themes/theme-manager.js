@@ -199,7 +199,7 @@ export class ThemeManager {
             .map(([key, value]) => `  ${key}: ${value};`)
             .join('\n');
 
-        return `;
+        return `
 [data-whicker-theme='${name}'] {
 ${cssVars}
 }

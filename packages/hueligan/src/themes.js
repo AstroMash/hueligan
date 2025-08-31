@@ -1,5 +1,5 @@
 export function getThemeStyles() {
-    return `;
+    return `
     :host {
       --wh-bg: #1a1b1f;
       --wh-surface: #25262b;

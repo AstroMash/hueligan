@@ -149,7 +149,7 @@ ThemeManager (Singleton)
 
 ```javascript
 // Core factory function handles all frameworks
-createWhickerPicker(container, options) → {
+createPicker(container, options) → {
   setValue(), getValue(), setTheme(),
   setFormat(), destroy(), on(), off()
 }

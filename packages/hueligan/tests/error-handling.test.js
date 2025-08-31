@@ -4,17 +4,17 @@
  */
 
 import { describe, test, expect } from '@jest/globals';
-import { createWhickerPicker } from '../src/factory.js';
+import { createPicker } from '../src/factory.js';
 
 // Error Handling Tests
 describe('Error Handling', () => {
     test('handles invalid container gracefully', () => {
         expect(() => {
-            createWhickerPicker(null);
+            createPicker(null);
         }).toThrow('valid HTMLElement container is required');
 
         expect(() => {
-            createWhickerPicker('not-an-element');
+            createPicker('not-an-element');
         }).toThrow('valid HTMLElement container is required');
     });
 
@@ -22,7 +22,7 @@ describe('Error Handling', () => {
         const container = document.createElement('div');
         document.body.appendChild(container);
 
-        const picker = createWhickerPicker(container);
+        const picker = createPicker(container);
 
         // Invalid values should not crash
         expect(() => {

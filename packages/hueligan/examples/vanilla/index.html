@@ -157,12 +157,12 @@
 
         <!-- Load Whicker -->
         <script type="module">
-            import { createWhickerPicker } from '../../src/index.js';
+            import { createPicker } from '../../src/index.js';
             import { ThemeManager } from '../../src/themes/ThemeManager.js';
             import '../../src/element.js';
 
             // Make available globally for demo
-            window.createWhickerPicker = createWhickerPicker;
+            window.createPicker = createPicker;
             window.ThemeManager = ThemeManager;
 
             // Web Component setup
@@ -200,7 +200,7 @@
             const factorySwatch = document.getElementById('factory-swatch');
             const factoryValue = document.getElementById('factory-value');
 
-            window.factoryPicker = createWhickerPicker(factoryContainer, {
+            window.factoryPicker = createPicker(factoryContainer, {
                 value: '#ff6b6b',
                 theme: 'vibrant',
                 format: 'hex',
@@ -213,7 +213,7 @@
 
             // Custom theme picker
             const customContainer = document.getElementById('custom-container');
-            window.customPicker = createWhickerPicker(customContainer, {
+            window.customPicker = createPicker(customContainer, {
                 value: '#4ecdc4',
                 theme: 'dark',
                 format: 'hex',

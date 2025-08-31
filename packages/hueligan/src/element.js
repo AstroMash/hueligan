@@ -1,17 +1,15 @@
-/**
- * Whicker Web Component with simplified attribute management
- */
-
 import { WhickerCore } from './core.js';
-import { whickerStyles } from './generated-styles.js';
+import { getThemeStyles } from './themes.js';
+import { ThemeManager } from './themes/theme-manager.js';
+import { whickerStyles } from './themes/runtime-styles.js';
 
-// Attribute configuration map for dynamic getter/setter generation
 const ATTRIBUTE_MAP = {
     theme: { default: 'dark', type: 'string' },
     format: { default: 'hex', type: 'string' },
-    size: { default: 240, type: 'number' },
+    size: { default: 215, type: 'number' },
     alpha: { default: false, type: 'boolean' },
     disabled: { default: false, type: 'boolean' },
+    value: { default: '#2563eb', type: 'string' },
 };
 
 export class WhickerElement extends HTMLElement {
@@ -44,20 +42,27 @@ export class WhickerElement extends HTMLElement {
 
     render() {
         this.shadowRoot.innerHTML = `
-            <style>${whickerStyles}</style>
-            <div class='whicker-container' data-whicker-theme='${this.theme}'>
-                <div class='whicker-wheel-container'></div>
-                <div class='whicker-brightness-container'></div>
-                <div class='whicker-inputs-container'></div>
+            <style>
+                ${getThemeStyles()}
+                ${whickerStyles}
+            </style>
+            <div class="whicker-container" data-whicker-theme="${this.theme}">
+                <div class="whicker-controls">
+                    <div class="whicker-controls-group">
+                        <div class="whicker-wheel-control"></div>
+                        <div class="whicker-brightness-control"></div>
+                    </div>
+                    <div class="whicker-input-controls"></div>
+                </div>
             </div>
         `;
     }
 
     initializeWhicker() {
         const container = this.shadowRoot.querySelector('.whicker-container');
-        const wheelContainer = this.shadowRoot.querySelector('.whicker-wheel-container');
-        const brightnessContainer = this.shadowRoot.querySelector('.whicker-brightness-container');
-        const inputsContainer = this.shadowRoot.querySelector('.whicker-inputs-container');
+        const wheelContainer = this.shadowRoot.querySelector('.whicker-wheel-control');
+        const brightnessContainer = this.shadowRoot.querySelector('.whicker-brightness-control');
+        const inputsContainer = this.shadowRoot.querySelector('.whicker-input-controls');
 
         this._whicker = new WhickerCore({
             container,
@@ -70,11 +75,13 @@ export class WhickerElement extends HTMLElement {
             size: this.size,
             alpha: this.alpha,
             disabled: this.disabled,
+            showThemeSelector: false,
             onChange: (data) => {
                 this.dispatchEvent(
                     new CustomEvent('whicker:change', {
                         detail: data,
                         bubbles: true,
+                        composed: true, // Allow event to cross shadow DOM boundary
                     })
                 );
             },
@@ -83,15 +90,21 @@ export class WhickerElement extends HTMLElement {
                     new CustomEvent('whicker:input', {
                         detail: data,
                         bubbles: true,
+                        composed: true, // Allow event to cross shadow DOM boundary
                     })
                 );
             },
         });
+
+        this._applyThemeToShadow();
+        if (this.hasAttribute('disabled')) {
+            const container = this.shadowRoot.querySelector('.whicker-container');
+            if (container) {
+                container.classList.add('whicker-disabled');
+            }
+        }
     }
 
-    /**
-     * Optimized attribute changed callback using ATTRIBUTE_MAP
-     */
     attributeChangedCallback(name, oldValue, newValue) {
         if (!this._whicker || oldValue === newValue) return;
 
@@ -106,30 +119,65 @@ export class WhickerElement extends HTMLElement {
         }
 
         const methodName = `set${name.charAt(0).toUpperCase() + name.slice(1)}`;
+        if (name === 'theme') {
+            this._applyThemeToShadow(value);
+        }
         if (typeof this._whicker[methodName] === 'function') {
             this._whicker[methodName](value);
         }
+    }
 
-        // Update theme attribute on container for CSS scoping
-        if (name === 'theme') {
-            const container = this.shadowRoot.querySelector('.whicker-container');
-            if (container) {
-                container.setAttribute('data-whicker-theme', value);
-            }
+    _applyThemeToShadow(theme) {
+        const selectedTheme = theme || this.getAttribute('theme') || 'dark';
+        // Inject scoped theme CSS into shadowRoot for the selected theme
+        if (this.shadowRoot) {
+            // Remove existing theme style tags
+            this.shadowRoot
+                .querySelectorAll('style[data-whicker-theme]')
+                .forEach((el) => el.remove());
+
+            const style = document.createElement('style');
+            style.dataset.whickerTheme = selectedTheme;
+            // Ensure ThemeManager has the theme compiled and get CSS
+            const css = ThemeManager.getCSSVariables
+                ? (() => {
+                      const vars = ThemeManager.getCSSVariables(selectedTheme) || {};
+                      const body = Object.entries(vars)
+                          .map(([k, v]) => `  ${k}: ${v};`)
+                          .join('\n');
+                      return `:host([theme="${selectedTheme}"]) {\n${body}\n}`;
+                  })()
+                : '';
+            style.textContent = css;
+            this.shadowRoot.appendChild(style);
+        }
+
+        if (this._whicker) {
+            this._whicker.theme = selectedTheme;
         }
     }
 
     // Public API methods
+    setValue(value) {
+        this.setAttribute('value', value);
+    }
     getValue() {
         return this._whicker ? this._whicker.getValue() : null;
     }
-
-    setValue(value) {
-        if (this._whicker) {
-            this._whicker.setValue(value);
-        } else {
-            this.setAttribute('value', value);
-        }
+    setTheme(theme) {
+        this.setAttribute('theme', theme);
+    }
+    setFormat(format) {
+        this.setAttribute('format', format);
+    }
+    setAlpha(alpha) {
+        alpha ? this.setAttribute('alpha', '') : this.removeAttribute('alpha');
+    }
+    setDisabled(disabled) {
+        disabled ? this.setAttribute('disabled', '') : this.removeAttribute('disabled');
+    }
+    setSize(size) {
+        this.setAttribute('size', size);
     }
 
     focus() {
@@ -137,9 +185,34 @@ export class WhickerElement extends HTMLElement {
             this._whicker.focus();
         }
     }
+
+    // Event handler methods for consistency with factory API
+    on(event, handler) {
+        // Map internal events to custom element events
+        const eventMap = {
+            change: 'whicker:change',
+            input: 'whicker:input',
+        };
+        const eventName = eventMap[event] || event;
+        this.addEventListener(eventName, handler);
+    }
+
+    off(event, handler) {
+        const eventMap = {
+            change: 'whicker:change',
+            input: 'whicker:input',
+        };
+        const eventName = eventMap[event] || event;
+        this.removeEventListener(eventName, handler);
+    }
 }
 
-// Generate dynamic getters and setters for all attributes
+// Register the custom element
+if (typeof customElements !== 'undefined' && !customElements.get('whicker-picker')) {
+    customElements.define('whicker-picker', WhickerElement);
+}
+
+// Generate attribute getters/setters dynamically on the prototype
 Object.entries(ATTRIBUTE_MAP).forEach(([attr, config]) => {
     const methodName = attr.charAt(0).toUpperCase() + attr.slice(1);
 
@@ -171,8 +244,6 @@ Object.entries(ATTRIBUTE_MAP).forEach(([attr, config]) => {
             } else {
                 this.setAttribute(attr, value);
             }
-
-            // Update Whicker instance if available
             if (this._whicker && typeof this._whicker[`set${methodName}`] === 'function') {
                 this._whicker[`set${methodName}`](value);
             }
@@ -181,7 +252,6 @@ Object.entries(ATTRIBUTE_MAP).forEach(([attr, config]) => {
         configurable: false,
     });
 
-    // Create property descriptors for direct property access
     Object.defineProperty(WhickerElement.prototype, attr, {
         get: function () {
             return this[`get${methodName}`]();
@@ -192,8 +262,3 @@ Object.entries(ATTRIBUTE_MAP).forEach(([attr, config]) => {
         configurable: false,
     });
 });
-
-// Register the custom element if not already registered
-if (!customElements.get('whicker-picker')) {
-    customElements.define('whicker-picker', WhickerElement);
-}

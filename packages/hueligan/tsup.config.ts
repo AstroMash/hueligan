@@ -81,7 +81,7 @@ export default defineConfig({
     },
 
     // ESBuild options
-    esbuildOptions(options, { format }) {
+    esbuildOptions(options) {
         // Preserve JSDoc comments for better DX
         options.legalComments = 'inline';
 

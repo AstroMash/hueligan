@@ -1,10 +1,10 @@
 import { describe, test, expect, beforeAll, jest } from '@jest/globals';
 
-let createWhickerPicker;
+let createPicker;
 let WhickerCore;
 
 beforeAll(async () => {
-    ({ createWhickerPicker } = await import('../src/factory.js'));
+    ({ createPicker } = await import('../src/factory.js'));
     ({ WhickerCore } = await import('../src/core.js'));
 });
 
@@ -19,7 +19,7 @@ describe('Whicker Integration Tests', () => {
             const container = document.createElement('div');
             document.body.appendChild(container);
 
-            const picker = createWhickerPicker(container);
+            const picker = createPicker(container);
 
             expect(picker).toBeDefined();
             expect(typeof picker.setValue).toBe('function');
@@ -33,7 +33,7 @@ describe('Whicker Integration Tests', () => {
 
         test('throws error for invalid container', () => {
             expect(() => {
-                createWhickerPicker(null);
+                createPicker(null);
             }).toThrow(/valid HTMLElement container is required/);
         });
 
@@ -41,7 +41,7 @@ describe('Whicker Integration Tests', () => {
             const container = document.createElement('div');
             document.body.appendChild(container);
 
-            const picker = createWhickerPicker(container, { value: '#ff0000' });
+            const picker = createPicker(container, { value: '#ff0000' });
 
             // Test initial value
             const initialValue = picker.getValue();
@@ -62,7 +62,7 @@ describe('Whicker Integration Tests', () => {
             const container = document.createElement('div');
             document.body.appendChild(container);
 
-            const picker = createWhickerPicker(container, {
+            const picker = createPicker(container, {
                 value: '#ff0000',
                 format: 'rgb',
             });
@@ -85,7 +85,7 @@ describe('Whicker Integration Tests', () => {
             document.body.appendChild(container);
 
             // Use rgba format with exact 0.5 alpha instead of hex
-            const picker = createWhickerPicker(container, {
+            const picker = createPicker(container, {
                 value: 'rgba(255, 0, 0, 0.5)',
                 alpha: true,
                 format: 'rgba',
@@ -107,7 +107,7 @@ describe('Whicker Integration Tests', () => {
             const container = document.createElement('div');
             document.body.appendChild(container);
 
-            const picker = createWhickerPicker(container, {
+            const picker = createPicker(container, {
                 value: '#ff0000',
                 onChange: (data) => {
                     expect(data.hex).toBeDefined();
@@ -155,7 +155,7 @@ describe('Whicker Integration Tests', () => {
             const container = document.createElement('div');
             document.body.appendChild(container);
 
-            const picker = createWhickerPicker(container, { theme: 'dark' });
+            const picker = createPicker(container, { theme: 'dark' });
 
             // Check that theme was applied (data-whicker-theme attribute)
             const whickerContainer = container.querySelector('[data-whicker-theme]');
@@ -173,7 +173,7 @@ describe('Whicker Integration Tests', () => {
             const container = document.createElement('div');
             document.body.appendChild(container);
 
-            const picker = createWhickerPicker(container);
+            const picker = createPicker(container);
 
             picker.setDisabled(true);
             const whickerContainer = container.querySelector('.whicker-container');
@@ -190,7 +190,7 @@ describe('Whicker Integration Tests', () => {
             const container = document.createElement('div');
             document.body.appendChild(container);
 
-            const picker = createWhickerPicker(container, { size: 'small' });
+            const picker = createPicker(container, { size: 'small' });
 
             // Check that canvases exist and are sized correctly
             const wheelCanvas = container.querySelector('.wheel-canvas');
@@ -214,7 +214,7 @@ describe('Whicker Integration Tests', () => {
             const container = document.createElement('div');
             document.body.appendChild(container);
 
-            const picker = createWhickerPicker(container);
+            const picker = createPicker(container);
 
             expect(() => {
                 picker.focus();
@@ -228,7 +228,7 @@ describe('Whicker Integration Tests', () => {
             const container = document.createElement('div');
             document.body.appendChild(container);
 
-            const picker = createWhickerPicker(container);
+            const picker = createPicker(container);
 
             expect(container.children.length).toBeGreaterThan(0);
 
@@ -508,7 +508,7 @@ describe('Whicker Integration Tests', () => {
             const container = document.createElement('div');
             document.body.appendChild(container);
 
-            const picker = createWhickerPicker(container, { theme: 'ocean' });
+            const picker = createPicker(container, { theme: 'ocean' });
 
             const whickerContainer = container.querySelector('[data-whicker-theme]');
             expect(whickerContainer).toBeTruthy();
@@ -527,7 +527,7 @@ describe('Whicker Integration Tests', () => {
             const container = document.createElement('div');
             document.body.appendChild(container);
 
-            const picker = createWhickerPicker(container, {
+            const picker = createPicker(container, {
                 showThemeSelector: true,
             });
 

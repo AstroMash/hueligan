@@ -4,7 +4,7 @@
  */
 
 import React, { useRef, useEffect, useImperativeHandle, forwardRef } from 'react';
-import { createWhickerPicker } from '../factory.js';
+import { createPicker } from '../factory.js';
 
 // Main React component
 export const WhickerPicker = forwardRef(function WhickerPicker(
@@ -36,7 +36,7 @@ export const WhickerPicker = forwardRef(function WhickerPicker(
     useEffect(() => {
         if (!containerRef.current) return;
 
-        const picker = createWhickerPicker(containerRef.current, {
+        const picker = createPicker(containerRef.current, {
             value,
             theme,
             format,

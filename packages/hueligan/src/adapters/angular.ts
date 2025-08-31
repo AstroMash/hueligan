@@ -17,7 +17,7 @@ import {
     ViewChild
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { createWhickerPicker } from 'whicker';
+import { createPicker } from 'whicker';
 
 interface WhickerColorData {
     hue: number;
@@ -114,7 +114,7 @@ export class WhickerPickerComponent implements OnInit, OnDestroy, OnChanges, Con
     private initializePicker(): void {
         if (!this.containerRef?.nativeElement) return;
 
-        this.picker = createWhickerPicker(this.containerRef.nativeElement, {
+        this.picker = createPicker(this.containerRef.nativeElement, {
             value: this.value,
             theme: this.theme,
             format: this.format,

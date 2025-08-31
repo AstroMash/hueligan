@@ -1,4 +1,4 @@
-import { createWhickerPicker } from '../factory.js';
+import { createPicker } from '../factory.js';
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 /**
@@ -22,7 +22,7 @@ export const WhickerPickerVue3 = {
         onMounted(() => {
             if (!containerRef.value) return;
 
-            picker.value = createWhickerPicker(containerRef.value, {
+            picker.value = createPicker(containerRef.value, {
                 value: props.value,
                 theme: props.theme,
                 format: props.format,
@@ -122,7 +122,7 @@ export const WhickerPickerVue2 = {
         initializePicker() {
             if (!this.$el) return;
 
-            this.picker = createWhickerPicker(this.$el, {
+            this.picker = createPicker(this.$el, {
                 value: this.value,
                 theme: this.theme,
                 format: this.format,

@@ -70,7 +70,7 @@ const ATTRIBUTE_MAP = {
 // Generate methods dynamically
 Object.entries(ATTRIBUTE_MAP).forEach(([attr, config]) => {
     const methodName = attr.charAt(0).toUpperCase() + attr.slice(1);
-    
+
     // Getter
     Object.defineProperty(WhickerElement.prototype, `get${methodName}`, {
         value: function() {
@@ -84,7 +84,7 @@ Object.entries(ATTRIBUTE_MAP).forEach(([attr, config]) => {
             return val || config.default;
         }
     });
-    
+
     // Setter
     Object.defineProperty(WhickerElement.prototype, `set${methodName}`, {
         value: function(value) {
@@ -110,17 +110,17 @@ Simplify the callback to use the same mapping:
 ```javascript
 attributeChangedCallback(name, oldValue, newValue) {
     if (!this._whicker || oldValue === newValue) return;
-    
+
     const config = ATTRIBUTE_MAP[name];
     if (!config) return;
-    
+
     let value = newValue;
     if (config.type === 'boolean') {
         value = newValue !== null;
     } else if (config.type === 'number') {
         value = parseInt(newValue) || config.default;
     }
-    
+
     const methodName = `set${name.charAt(0).toUpperCase() + name.slice(1)}`;
     this._whicker[methodName](value);
 }
@@ -147,7 +147,7 @@ attributeChangedCallback(name, oldValue, newValue) {
 export class ThemeManager {
     static themes = new Map();
     static styleElements = new Map();
-    
+
     /**
      * Register a new theme
      * @param {string} name - Theme name
@@ -157,7 +157,7 @@ export class ThemeManager {
         this.themes.set(name, config);
         this.updateThemeStyles(name, config);
     }
-    
+
     /**
      * Update or create theme styles
      * @private
@@ -167,10 +167,10 @@ export class ThemeManager {
         if (this.styleElements.has(name)) {
             this.styleElements.get(name).remove();
         }
-        
+
         // Create CSS from config
         const css = this.generateThemeCSS(name, config);
-        
+
         // Inject styles
         const style = document.createElement('style');
         style.textContent = css;
@@ -178,7 +178,7 @@ export class ThemeManager {
         document.head.appendChild(style);
         this.styleElements.set(name, style);
     }
-    
+
     /**
      * Generate CSS from theme config
      * @private
@@ -187,10 +187,10 @@ export class ThemeManager {
         const rules = Object.entries(config)
             .map(([key, value]) => `    --wh-${key}: ${value};`)
             .join('\n');
-        
+
         return `[data-whicker-theme="${name}"] {\n${rules}\n}`;
     }
-    
+
     /**
      * Export theme as JSON
      */
@@ -199,7 +199,7 @@ export class ThemeManager {
         if (!theme) throw new Error(`Theme "${name}" not found`);
         return JSON.stringify({ name, …theme }, null, 2);
     }
-    
+
     /**
      * Import theme from JSON
      */
@@ -208,14 +208,14 @@ export class ThemeManager {
         this.registerTheme(name, config);
         return name;
     }
-    
+
     /**
      * Get all registered theme names
      */
     static getThemeNames() {
         return Array.from(this.themes.keys());
     }
-    
+
     /**
      * Remove a theme
      */
@@ -316,12 +316,12 @@ setTheme(theme) {
 // Add to both classes
 setupResizeObserver() {
     if (!window.ResizeObserver) return;
-    
+
     let resizeTimeout;
     this.resizeObserver = new ResizeObserver(() => {
         // Clear any pending resize
         clearTimeout(resizeTimeout);
-        
+
         // Debounce resize operations
         resizeTimeout = setTimeout(() => {
             if (!this.isDragging) {
@@ -332,7 +332,7 @@ setupResizeObserver() {
             }
         }, 100); // 100ms debounce
     });
-    
+
     this.resizeObserver.observe(this.canvas.parentElement);
 }
 ```
@@ -365,19 +365,19 @@ constructor(canvas, options = {}) {
 
 generateColorWheel(callback) {
     const currentSize = this.wheelSize;
-    
+
     // Use cache if size hasn't changed
     if (this.wheelCache && this.wheelCacheSize === currentSize) {
         if (callback) callback();
         return;
     }
-    
+
     // … existing generation code
-    
+
     // Cache the result
     this.wheelCache = tempCanvas;
     this.wheelCacheSize = currentSize;
-    
+
     if (callback) callback();
 }
 ```
@@ -403,18 +403,18 @@ detectAccessibilityPreferences() {
     if (window.matchMedia('(prefers-contrast: high)').matches) {
         this.container.classList.add('whicker-high-contrast');
     }
-    
+
     // Reduced motion
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         this.container.classList.add('whicker-reduced-motion');
         this.disableAnimations = true;
     }
-    
+
     // Listen for changes
     window.matchMedia('(prefers-contrast: high)').addEventListener('change', (e) => {
         this.container.classList.toggle('whicker-high-contrast', e.matches);
     });
-    
+
     window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (e) => {
         this.container.classList.toggle('whicker-reduced-motion', e.matches);
         this.disableAnimations = e.matches;
@@ -432,7 +432,7 @@ detectAccessibilityPreferences() {
         outline: 2px solid currentColor !important;
         outline-offset: 2px !important;
     }
-    
+
     .range-input-control,
     .text-input-control {
         border-width: 2px !important;
@@ -457,7 +457,7 @@ Add live regions for value changes:
 // Add to both classes
 setupAccessibility() {
     // … existing code
-    
+
     // Add live region for announcements
     this.liveRegion = document.createElement('div');
     this.liveRegion.className = 'sr-only';
@@ -490,7 +490,7 @@ announceValue() {
 
 ```javascript
 import React, { useEffect, useRef, useImperativeHandle, forwardRef } from 'react';
-import { createWhickerPicker } from '../factory.js';
+import { createPicker } from '../factory.js';
 
 /**
  * React wrapper for Whicker color picker
@@ -509,12 +509,12 @@ export const WhickerPicker = forwardRef(({
 }, ref) => {
     const containerRef = useRef(null);
     const pickerRef = useRef(null);
-    
+
     // Initialize picker
     useEffect(() => {
         if (!containerRef.current) return;
-        
-        pickerRef.current = createWhickerPicker(containerRef.current, {
+
+        pickerRef.current = createPicker(containerRef.current, {
             value,
             theme,
             format,
@@ -524,52 +524,52 @@ export const WhickerPicker = forwardRef(({
             onChange: (data) => onChange?.(data.value, data),
             onInput: (data) => onInput?.(data.value, data)
         });
-        
+
         return () => {
             pickerRef.current?.destroy();
         };
     }, []); // Only run once on mount
-    
+
     // Update value
     useEffect(() => {
         if (pickerRef.current && value !== pickerRef.current.getValue()) {
             pickerRef.current.setValue(value);
         }
     }, [value]);
-    
+
     // Update other props
     useEffect(() => {
         if (!pickerRef.current) return;
         pickerRef.current.setTheme(theme);
     }, [theme]);
-    
+
     useEffect(() => {
         if (!pickerRef.current) return;
         pickerRef.current.setFormat(format);
     }, [format]);
-    
+
     useEffect(() => {
         if (!pickerRef.current) return;
         pickerRef.current.setSize(size);
     }, [size]);
-    
+
     useEffect(() => {
         if (!pickerRef.current) return;
         pickerRef.current.setAlpha(alpha);
     }, [alpha]);
-    
+
     useEffect(() => {
         if (!pickerRef.current) return;
         pickerRef.current.setDisabled(disabled);
     }, [disabled]);
-    
+
     // Expose methods via ref
     useImperativeHandle(ref, () => ({
         setValue: (val) => pickerRef.current?.setValue(val),
         getValue: () => pickerRef.current?.getValue(),
         focus: () => pickerRef.current?.focus()
     }));
-    
+
     return (
         <div ref={containerRef} className={className} {…rest} />
     );
@@ -582,7 +582,7 @@ WhickerPicker.displayName = 'WhickerPicker';
 **New file: src/adapters/vue.js**
 
 ```javascript
-import { createWhickerPicker } from '../factory.js';
+import { createPicker } from '../factory.js';
 
 /**
  * Vue 3 wrapper for Whicker color picker
@@ -619,11 +619,11 @@ export const WhickerPicker = {
     setup(props, { emit }) {
         const containerRef = ref(null);
         let picker = null;
-        
+
         onMounted(() => {
             if (!containerRef.value) return;
-            
-            picker = createWhickerPicker(containerRef.value, {
+
+            picker = createPicker(containerRef.value, {
                 value: props.modelValue,
                 theme: props.theme,
                 format: props.format,
@@ -639,24 +639,24 @@ export const WhickerPicker = {
                 }
             });
         });
-        
+
         onBeforeUnmount(() => {
             picker?.destroy();
         });
-        
+
         // Watch for prop changes
         watch(() => props.modelValue, (newVal) => {
             if (picker && newVal !== picker.getValue()) {
                 picker.setValue(newVal);
             }
         });
-        
+
         watch(() => props.theme, (newVal) => picker?.setTheme(newVal));
         watch(() => props.format, (newVal) => picker?.setFormat(newVal));
         watch(() => props.size, (newVal) => picker?.setSize(newVal));
         watch(() => props.alpha, (newVal) => picker?.setAlpha(newVal));
         watch(() => props.disabled, (newVal) => picker?.setDisabled(newVal));
-        
+
         return {
             containerRef
         };
@@ -677,7 +677,7 @@ export const WhickerPickerVue2 = {
         // … same props as Vue 3
     },
     mounted() {
-        this.picker = createWhickerPicker(this.$el, {
+        this.picker = createPicker(this.$el, {
             value: this.value,
             // … other props
             onChange: (data) => {
@@ -820,7 +820,7 @@ Add tests for:
 
 Recommended execution order:
 1. Code cleanup (Task 1) - 1.5 hours
-2. Attribute refactoring (Task 2) - 1.5 hours  
+2. Attribute refactoring (Task 2) - 1.5 hours
 3. Theme system (Task 3) - 2 hours
 4. Performance & Accessibility (Tasks 4, 5) - 2 hours
 5. Framework wrappers (Task 6) - 2 hours

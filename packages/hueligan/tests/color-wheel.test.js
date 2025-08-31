@@ -1,11 +1,11 @@
 import { describe, test, expect, beforeAll, jest } from '@jest/globals';
 
 describe('Performance Optimizations', () => {
-    let CanvasWheelControl;
+    let ColorWheel;
 
     beforeAll(async () => {
         const module = await import('../src/performance-optimizations.js');
-        CanvasWheelControl = module.CanvasWheelControl;
+        ColorWheel = module.ColorWheel;
     });
 
     test('debounces resize operations', (done) => {
@@ -13,7 +13,7 @@ describe('Performance Optimizations', () => {
         document.body.appendChild(canvas);
 
         const mockSetupCanvas = jest.fn();
-        const control = new CanvasWheelControl(canvas);
+        const control = new ColorWheel(canvas);
         control.setupCanvas = mockSetupCanvas;
 
         // Trigger multiple resize events rapidly
@@ -43,7 +43,7 @@ describe('Performance Optimizations', () => {
         canvas.height = 240;
         document.body.appendChild(canvas);
 
-        const control = new CanvasWheelControl(canvas);
+        const control = new ColorWheel(canvas);
 
         // First render should create cache entry
         control.render();
@@ -67,7 +67,7 @@ describe('Performance Optimizations', () => {
         const canvas = document.createElement('canvas');
         document.body.appendChild(canvas);
 
-        const control = new CanvasWheelControl(canvas);
+        const control = new ColorWheel(canvas);
 
         control.scheduleRender();
         expect(mockRAF).toHaveBeenCalled();
@@ -81,7 +81,7 @@ describe('Performance Optimizations', () => {
         const canvas = document.createElement('canvas');
         document.body.appendChild(canvas);
 
-        const control = new CanvasWheelControl(canvas);
+        const control = new ColorWheel(canvas);
 
         // Should have cache entries and potentially RAF scheduled
         control.render();

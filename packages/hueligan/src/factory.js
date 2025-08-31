@@ -1,7 +1,7 @@
 import { isValidHTMLElement, createElement } from './utils/dom-validation.js';
 import { WhickerCore } from './core.js';
 
-export function createWhickerPicker(container, options = {}) {
+export function createPicker(container, options = {}) {
     // Validate container
     if (!isValidHTMLElement(container)) {
         throw new Error('Whicker: A valid HTMLElement container is required');

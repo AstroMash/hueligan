@@ -1,10 +1,10 @@
 // Whicker Color Picker Library
 // Main entry point with all exports
 
-export { WhickerElement } from './element.js';
-export { createWhickerPicker } from './factory.js';
+export { PickerElement } from './element.js';
+export { createPicker } from './factory.js';
 export { WhickerCore } from './core.js';
-export { ColorUtils } from './color-utils.js';
+export { ColorUtils } from './utils/color-utils.js';
 
 // Auto-register Web Component if in browser environment with custom elements support
 if (typeof window !== 'undefined' && typeof customElements !== 'undefined') {

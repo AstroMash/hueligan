@@ -64,9 +64,9 @@ The simplest way to use Whicker is as a custom element:
 For programmatic creation with full control:
 
 ```javascript
-import { createWhickerPicker } from 'whicker';
+import { createPicker } from 'whicker';
 
-const picker = createWhickerPicker(document.getElementById('container'), {
+const picker = createPicker(document.getElementById('container'), {
     value: '#2563eb',
     theme: 'dark',
     format: 'hex',
@@ -200,26 +200,26 @@ All APIs (Web Component, Factory, Core) share these methods:
 
 ```javascript
 // Value management
-getValue();             // Returns {hex, rgb, hsl, hsv, value, format, ...}
-setValue(value);        // Set color from any format
-getHex();               // Get current hex value
-getRGB();               // Get RGB array [r, g, b]
-getHSL();               // Get HSL array [h, s, l]
+getValue(); // Returns {hex, rgb, hsl, hsv, value, format, ...}
+setValue(value); // Set color from any format
+getHex(); // Get current hex value
+getRGB(); // Get RGB array [r, g, b]
+getHSL(); // Get HSL array [h, s, l]
 
 // Appearance
-setTheme(name);         // Change theme
-setFormat(format);      // Change output format ('hex', 'rgb', 'hsl', 'hsv')
-setSize(pixels);        // Change picker size
-setAlpha(boolean);      // Enable/disable alpha channel
-setDisabled(boolean);   // Enable/disable picker
+setTheme(name); // Change theme
+setFormat(format); // Change output format ('hex', 'rgb', 'hsl', 'hsv')
+setSize(pixels); // Change picker size
+setAlpha(boolean); // Enable/disable alpha channel
+setDisabled(boolean); // Enable/disable picker
 
 // Events (Factory API only)
-on(event, handler);     // Add event listener
-off(event, handler);    // Remove event listener
+on(event, handler); // Add event listener
+off(event, handler); // Remove event listener
 
 // Lifecycle
-focus();                // Focus the picker
-destroy();              // Clean up resources
+focus(); // Focus the picker
+destroy(); // Clean up resources
 ```
 
 ### Event Data Structure
@@ -299,7 +299,7 @@ import { whickerStyles } from 'whicker/dist/styles';
 import WhickerCore from 'whicker/core';
 
 // New v2.x
-import { createWhickerPicker } from 'whicker';
+import { createPicker } from 'whicker';
 import { ThemeManager } from 'whicker/themes';
 ```
 
