@@ -1,7 +1,5 @@
 @use 'variables';
-@use 'themes';
 
-// Main Whicker container styling
 .whicker-container {
     background: var(--wh-bg);
     border-radius: var(--wh-radius);
@@ -553,65 +551,4 @@
     clip: rect(0, 0, 0, 0);
     white-space: nowrap;
     border: 0;
-}
-
-// Namespaced data attribute theming for factory mode (using data-whicker-theme instead of data-theme)
-[data-whicker-theme='dark'] {
-    --wh-bg: #1a1b1f;
-    --wh-surface: #25262b;
-    --wh-surface-raised: #2c2e33;
-    --wh-text: #f8f9fa;
-    --wh-text-secondary: #adb5bd;
-    --wh-border: #373a40;
-    --wh-focus-ring: #4c9aff;
-}
-
-[data-whicker-theme='light'] {
-    --wh-bg: #fafaf9;
-    --wh-surface: #ffffff;
-    --wh-surface-raised: #ffffff;
-    --wh-text: #1c1c1e;
-    --wh-text-secondary: #6e6e73;
-    --wh-border: #e5e5e7;
-    --wh-focus-ring: #0066ff;
-}
-
-[data-whicker-theme='ocean'] {
-    --wh-bg: #0f172a;
-    --wh-surface: #1e293b;
-    --wh-surface-raised: #334155;
-    --wh-text: #e2e8f0;
-    --wh-text-secondary: #94a3b8;
-    --wh-border: #334155;
-    --wh-focus-ring: #3b82f6;
-}
-
-[data-whicker-theme='forest'] {
-    --wh-bg: #14532d;
-    --wh-surface: #166534;
-    --wh-surface-raised: #15803d;
-    --wh-text: #f0fdf4;
-    --wh-text-secondary: #bbf7d0;
-    --wh-border: #22c55e;
-    --wh-focus-ring: #22c55e;
-}
-
-[data-whicker-theme='sunset'] {
-    --wh-bg: #7c2d12;
-    --wh-surface: #9a3412;
-    --wh-surface-raised: #c2410c;
-    --wh-text: #fed7aa;
-    --wh-text-secondary: #fdba74;
-    --wh-border: #f97316;
-    --wh-focus-ring: #f97316;
-}
-
-[data-whicker-theme='lavender'] {
-    --wh-bg: #581c87;
-    --wh-surface: #7c3aed;
-    --wh-surface-raised: #8b5cf6;
-    --wh-text: #f3e8ff;
-    --wh-text-secondary: #d8b4fe;
-    --wh-border: #a855f7;
-    --wh-focus-ring: #a855f7;
 }

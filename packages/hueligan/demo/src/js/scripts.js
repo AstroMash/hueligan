@@ -28,17 +28,24 @@ function populateThemeSelector() {
     whickerThemeSelect.innerHTML = ''; // Clear existing options
 
     const themes = ThemeManager.getThemeNames();
+    themes.sort();
+
     themes.forEach((name) => {
         const option = document.createElement('option');
         option.value = name;
-        option.textContent = name.replace(/-/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
+
+        const displayName = name
+            .replace(/-/g, ' ')
+            .replace(/\b\w/g, (l) => l.toUpperCase())
+            .replace(' 2', ' (Alt)'); // Handle renamed duplicates
+        option.textContent = displayName;
         if (name === 'dark') option.selected = true;
         whickerThemeSelect.appendChild(option);
     });
 }
 
-// Initialize theme selector
-populateThemeSelector();
+// Initialize theme selector after a short delay to ensure themes are registered
+setTimeout(populateThemeSelector, 100);
 
 // Initialize picker with default values
 updateDisplay();

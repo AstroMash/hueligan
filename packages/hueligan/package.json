@@ -53,7 +53,7 @@
         "dev:demo": "vite demo",
         "build": "npm run build:lib && npm run build:styles && npm run build:demo",
         "build:lib": "tsup",
-        "build:styles": "node scripts/generate-runtime-themes.mjs",
+        "build:styles": "node scripts/generate-runtime-styles.mjs",
         "build:demo": "vite build demo",
         "preview": "vite preview demo",
         "test": "jest",

@@ -1,5 +1,6 @@
 import { WhickerCore } from './core.js';
-import { ThemeManager, baseStyles, whickerStyles } from './themes/theme-manager.js';
+import { ThemeManager } from './themes/theme-manager.js';
+import { whickerStyles } from './themes/runtime-styles.js';
 
 const ATTRIBUTE_MAP = {
     theme: { default: 'dark', type: 'string' },
@@ -38,12 +39,13 @@ export class WhickerElement extends HTMLElement {
     }
 
     render() {
-        // Inject base styles and legacy styles
+        // For Web Components, we need the styles embedded
+        // The build process should inject the compiled CSS here
+        // For now, we'll use a placeholder that the build can replace
+        const styles = whickerStyles || '/* WHICKER_STYLES_PLACEHOLDER */';
+        
         this.shadowRoot.innerHTML = `
-            <style>
-                ${baseStyles}
-                ${whickerStyles}
-            </style>
+            <style>${styles}</style>
             <div class="whicker-container" data-whicker-theme="${this.getAttribute('theme') || 'dark'}">
                 <div class="whicker-controls">
                     <div class="whicker-controls-group">

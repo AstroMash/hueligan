@@ -681,6 +681,18 @@ export class WhickerCore {
         // Update canvas controls with new size
         const newSizeValue = this.getSizeValue();
 
+        // Update the CSS variable that drives all scaling
+        const target = this.isSlotMode ? this.container : this.root || this.container;
+        if (target) {
+            const container = target.classList?.contains('whicker-container')
+                ? target
+                : target.querySelector('.whicker-container');
+
+            if (container) {
+                container.style.setProperty('--wh-wheel-size', `${newSizeValue}px`);
+            }
+        }
+
         // Force update wheel control
         if (this.wheelControl) {
             if (this.wheelControl.setSize) {
