@@ -1,4 +1,5 @@
 // Demo page functionality (separate from Whicker theming)
+import { ThemeManager } from 'whicker-src/themes/theme-manager.js';
 
 let demoTheme = 'light';
 document.body.dataset.theme = demoTheme;
@@ -21,6 +22,23 @@ const formatSelect = document.getElementById('format');
 const sizeSelect = document.getElementById('size');
 const alphaCheckbox = document.getElementById('alpha');
 const disabledCheckbox = document.getElementById('disabled');
+
+// Populate theme selector dynamically from ThemeManager
+function populateThemeSelector() {
+    whickerThemeSelect.innerHTML = ''; // Clear existing options
+
+    const themes = ThemeManager.getThemeNames();
+    themes.forEach((name) => {
+        const option = document.createElement('option');
+        option.value = name;
+        option.textContent = name.replace(/-/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
+        if (name === 'dark') option.selected = true;
+        whickerThemeSelect.appendChild(option);
+    });
+}
+
+// Initialize theme selector
+populateThemeSelector();
 
 // Initialize picker with default values
 updateDisplay();

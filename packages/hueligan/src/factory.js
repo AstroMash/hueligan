@@ -1,7 +1,13 @@
-import { isValidHTMLElement, createElement } from './utils/dom-validation.js';
+import { isValidHTMLElement, createElement } from './utils/dom.js';
 import { WhickerCore } from './core.js';
+import { registerDefaultThemes } from './themes/default-themes.js';
 
 export function createPicker(container, options = {}) {
+    // Handle string selector
+    if (typeof container === 'string') {
+        container = document.querySelector(container);
+    }
+
     // Validate container
     if (!isValidHTMLElement(container)) {
         throw new Error('Whicker: A valid HTMLElement container is required');
@@ -12,20 +18,26 @@ export function createPicker(container, options = {}) {
     pickerContainer.className = 'whicker-wrapper';
     container.appendChild(pickerContainer);
 
-        const instance = new WhickerCore({
+    const instance = new WhickerCore({
         container: pickerContainer,
         showThemeSelector: options.showThemeSelector !== false, // Default true for factory mode
         ...options,
     });
 
     // Return public API
-    return {
+    const api = {
+        // Expose core instance for tests
+        _core: instance,
+        core: instance, // Alternate accessor
+
         // Value management
         setValue: (val) => instance.setValue(val),
         getValue: () => instance.getValue(),
 
         // Configuration
         setTheme: (theme) => instance.setTheme(theme),
+        getTheme: () => instance.theme, // Add getTheme method
+        registerDefaultThemes: () => registerDefaultThemes(),
         setFormat: (format) => instance.setFormat(format),
         setSize: (size) => instance.setSize(size),
         setAlpha: (alpha) => instance.setAlpha(alpha),
@@ -49,4 +61,6 @@ export function createPicker(container, options = {}) {
         on: (event, handler) => instance.on(event, handler),
         off: (event, handler) => instance.off(event, handler),
     };
+
+    return api;
 }

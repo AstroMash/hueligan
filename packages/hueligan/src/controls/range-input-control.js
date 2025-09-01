@@ -1,5 +1,5 @@
-import { ColorUtils } from '../utils/color-utils';
-import { createElement, getDocument } from '../utils/dom-validation';
+import { ColorUtils } from '../utils/color';
+import { createElement, getDocument } from '../utils/dom';
 
 export class RangeInputControl {
     constructor(element, options = {}) {

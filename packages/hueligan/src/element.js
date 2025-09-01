@@ -1,12 +1,10 @@
 import { WhickerCore } from './core.js';
-import { getThemeStyles } from './themes.js';
-import { ThemeManager } from './themes/theme-manager.js';
-import { whickerStyles } from './themes/runtime-styles.js';
+import { ThemeManager, baseStyles, whickerStyles } from './themes/theme-manager.js';
 
 const ATTRIBUTE_MAP = {
     theme: { default: 'dark', type: 'string' },
     format: { default: 'hex', type: 'string' },
-    size: { default: 215, type: 'number' },
+    size: { default: 'medium', type: 'string' }, // Changed from number to string to handle 'small', 'medium', 'large'
     alpha: { default: false, type: 'boolean' },
     disabled: { default: false, type: 'boolean' },
     value: { default: '#2563eb', type: 'string' },
@@ -19,7 +17,6 @@ export class WhickerElement extends HTMLElement {
 
     constructor() {
         super();
-
         this.attachShadow({ mode: 'open' });
         this._whicker = null;
         this._initialized = false;
@@ -41,12 +38,13 @@ export class WhickerElement extends HTMLElement {
     }
 
     render() {
+        // Inject base styles and legacy styles
         this.shadowRoot.innerHTML = `
             <style>
-                ${getThemeStyles()}
+                ${baseStyles}
                 ${whickerStyles}
             </style>
-            <div class="whicker-container" data-whicker-theme="${this.theme}">
+            <div class="whicker-container" data-whicker-theme="${this.getAttribute('theme') || 'dark'}">
                 <div class="whicker-controls">
                     <div class="whicker-controls-group">
                         <div class="whicker-wheel-control"></div>
@@ -70,18 +68,18 @@ export class WhickerElement extends HTMLElement {
             brightnessContainer,
             inputsContainer,
             value: this.getAttribute('value') || '#2563eb',
-            theme: this.theme,
-            format: this.format,
-            size: this.size,
-            alpha: this.alpha,
-            disabled: this.disabled,
+            theme: this.getAttribute('theme') || 'dark',
+            format: this.getAttribute('format') || 'hex',
+            size: this.getAttribute('size') || 'medium', // Use string directly
+            alpha: this.hasAttribute('alpha'),
+            disabled: this.hasAttribute('disabled'),
             showThemeSelector: false,
             onChange: (data) => {
                 this.dispatchEvent(
                     new CustomEvent('whicker:change', {
                         detail: data,
                         bubbles: true,
-                        composed: true, // Allow event to cross shadow DOM boundary
+                        composed: true,
                     })
                 );
             },
@@ -90,7 +88,7 @@ export class WhickerElement extends HTMLElement {
                     new CustomEvent('whicker:input', {
                         detail: data,
                         bubbles: true,
-                        composed: true, // Allow event to cross shadow DOM boundary
+                        composed: true,
                     })
                 );
             },
@@ -98,10 +96,7 @@ export class WhickerElement extends HTMLElement {
 
         this._applyThemeToShadow();
         if (this.hasAttribute('disabled')) {
-            const container = this.shadowRoot.querySelector('.whicker-container');
-            if (container) {
-                container.classList.add('whicker-disabled');
-            }
+            container.classList.add('whicker-disabled');
         }
     }
 
@@ -116,6 +111,8 @@ export class WhickerElement extends HTMLElement {
             value = newValue !== null;
         } else if (config.type === 'number') {
             value = parseInt(newValue) || config.default;
+        } else if (config.type === 'string') {
+            value = newValue || config.default;
         }
 
         const methodName = `set${name.charAt(0).toUpperCase() + name.slice(1)}`;
@@ -129,26 +126,29 @@ export class WhickerElement extends HTMLElement {
 
     _applyThemeToShadow(theme) {
         const selectedTheme = theme || this.getAttribute('theme') || 'dark';
-        // Inject scoped theme CSS into shadowRoot for the selected theme
-        if (this.shadowRoot) {
-            // Remove existing theme style tags
-            this.shadowRoot
-                .querySelectorAll('style[data-whicker-theme]')
-                .forEach((el) => el.remove());
 
+        // Update data attribute
+        const container = this.shadowRoot.querySelector('.whicker-container');
+        if (container) {
+            container.setAttribute('data-whicker-theme', selectedTheme);
+        }
+
+        // Apply theme CSS variables if ThemeManager has them
+        const vars = ThemeManager.getCSSVariables(selectedTheme);
+        if (vars && this.shadowRoot) {
+            // Remove existing theme style
+            const existingStyle = this.shadowRoot.querySelector('style[data-whicker-theme]');
+            if (existingStyle) {
+                existingStyle.remove();
+            }
+
+            // Add new theme style
             const style = document.createElement('style');
             style.dataset.whickerTheme = selectedTheme;
-            // Ensure ThemeManager has the theme compiled and get CSS
-            const css = ThemeManager.getCSSVariables
-                ? (() => {
-                      const vars = ThemeManager.getCSSVariables(selectedTheme) || {};
-                      const body = Object.entries(vars)
-                          .map(([k, v]) => `  ${k}: ${v};`)
-                          .join('\n');
-                      return `:host([theme="${selectedTheme}"]) {\n${body}\n}`;
-                  })()
-                : '';
-            style.textContent = css;
+            const cssVars = Object.entries(vars)
+                .map(([k, v]) => `  ${k}: ${v};`)
+                .join('\n');
+            style.textContent = `:host { \n${cssVars}\n }`;
             this.shadowRoot.appendChild(style);
         }
 
@@ -179,7 +179,6 @@ export class WhickerElement extends HTMLElement {
     setSize(size) {
         this.setAttribute('size', size);
     }
-
     focus() {
         if (this._whicker) {
             this._whicker.focus();
@@ -188,7 +187,6 @@ export class WhickerElement extends HTMLElement {
 
     // Event handler methods for consistency with factory API
     on(event, handler) {
-        // Map internal events to custom element events
         const eventMap = {
             change: 'whicker:change',
             input: 'whicker:input',
@@ -207,58 +205,34 @@ export class WhickerElement extends HTMLElement {
     }
 }
 
-// Register the custom element
-if (typeof customElements !== 'undefined' && !customElements.get('whicker-picker')) {
-    customElements.define('whicker-picker', WhickerElement);
-}
-
-// Generate attribute getters/setters dynamically on the prototype
+// Generate attribute properties dynamically using Object.defineProperty
 Object.entries(ATTRIBUTE_MAP).forEach(([attr, config]) => {
-    const methodName = attr.charAt(0).toUpperCase() + attr.slice(1);
-
-    // Getter
-    Object.defineProperty(WhickerElement.prototype, `get${methodName}`, {
-        value: function () {
+    // Define property getter/setter
+    Object.defineProperty(WhickerElement.prototype, attr, {
+        get() {
             if (config.type === 'boolean') {
                 return this.hasAttribute(attr);
             }
             const val = this.getAttribute(attr);
             if (config.type === 'number') {
                 return parseInt(val) || config.default;
+            } else if (config.type === 'string') {
+                return val || config.default;
             }
             return val || config.default;
         },
-        writable: false,
-        configurable: false,
-    });
-
-    // Setter
-    Object.defineProperty(WhickerElement.prototype, `set${methodName}`, {
-        value: function (value) {
+        set(value) {
             if (config.type === 'boolean') {
-                if (value) {
-                    this.setAttribute(attr, '');
-                } else {
-                    this.removeAttribute(attr);
-                }
+                value ? this.setAttribute(attr, '') : this.removeAttribute(attr);
             } else {
-                this.setAttribute(attr, value);
-            }
-            if (this._whicker && typeof this._whicker[`set${methodName}`] === 'function') {
-                this._whicker[`set${methodName}`](value);
+                this.setAttribute(attr, String(value));
             }
         },
-        writable: false,
-        configurable: false,
-    });
-
-    Object.defineProperty(WhickerElement.prototype, attr, {
-        get: function () {
-            return this[`get${methodName}`]();
-        },
-        set: function (value) {
-            this[`set${methodName}`](value);
-        },
-        configurable: false,
+        configurable: true,
     });
 });
+
+// Register the custom element
+if (typeof customElements !== 'undefined' && !customElements.get('whicker-picker')) {
+    customElements.define('whicker-picker', WhickerElement);
+}

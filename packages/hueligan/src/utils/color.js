@@ -189,6 +189,11 @@ export class ColorUtils {
         // Default color
         let hsv = { h: 0, s: 0, v: 100, a: 1 };
 
+        // Handle null/undefined
+        if (color == null) {
+            return hsv;
+        }
+
         if (typeof color === 'string') {
             color = color.trim();
 
@@ -249,7 +254,7 @@ export class ColorUtils {
             }
         }
         // Object format
-        else if (typeof color === 'object') {
+        else if (typeof color === 'object' && color !== null) {
             if ('r' in color && 'g' in color && 'b' in color) {
                 const hsvColor = this.rgbToHsv(color.r, color.g, color.b);
                 hsv = { ...hsvColor, a: color.a !== undefined ? color.a : 1 };
@@ -300,6 +305,19 @@ export class ColorUtils {
             default:
                 return '#' + this.hsvToHex(hsv.h, hsv.s, hsv.v);
         }
+    }
+
+    static isSameColor(a, b) {
+        if (!a || !b) return false;
+        const r = (x) => Math.round(x);
+        const ra = (x) => Math.round((x ?? 1) * 100);
+        return (
+            r(a.h) === r(b.h) &&
+            r(a.s) === r(b.s) &&
+            r(a.v) === r(b.v) &&
+            // treat missing alpha as 1 (opaque)
+            (a.a === undefined || b.a === undefined || ra(a.a) === ra(b.a))
+        );
     }
 
     static degreesToRadians(degrees) {

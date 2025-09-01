@@ -3,11 +3,11 @@ import { resolve } from 'path';
 
 export default defineConfig({
     root: __dirname,
-    base: '/whicker/', // For GitHub Pages deployment
+    base: '/whicker/',
     resolve: {
         alias: {
-            // Map 'whicker' imports to the source during development
             whicker: resolve(__dirname, '../src/index.js'),
+            'whicker-src': resolve(__dirname, '../src'),
             '@': resolve(__dirname, 'src'),
         },
     },

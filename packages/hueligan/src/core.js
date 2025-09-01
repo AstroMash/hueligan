@@ -1,7 +1,7 @@
-import { isValidHTMLElement, getDocument, createElement } from './utils/dom-validation.js';
+import { isValidHTMLElement, getDocument, createElement } from './utils/dom.js';
 import { ThemeManager } from './themes/theme-manager.js';
 import { registerDefaultThemes } from './themes/default-themes.js';
-import { ColorUtils } from './utils/color-utils.js';
+import { ColorUtils } from './utils/color.js';
 import { ColorWheel } from './controls/color-wheel.js';
 import { BrightnessControl } from './controls/brightness-control.js';
 import { RangeInputControl } from './controls/range-input-control.js';
@@ -840,9 +840,24 @@ export class WhickerCore {
 
     // Public API
     setValue(value) {
-        this.color = ColorUtils.parseColor(value);
+        const prev = this.color;
+        const parsed = ColorUtils.parseColor(value); // {h,s,v,a?}
+        // keep prior alpha if new value omits it; default to 1 if neither has it
+        const next = {
+            ...parsed,
+            a: parsed.a !== undefined ? parsed.a : prev?.a !== undefined ? prev.a : 1,
+        };
+
+        this.color = next;
         this.value = value;
         this.update();
+
+        // only emit if something actually changed
+        if (!ColorUtils.isSameColor(prev, next)) {
+            // Fire input first, then change (DOM convention)
+            this.triggerInput();
+            this.triggerChange();
+        }
     }
 
     getValue() {

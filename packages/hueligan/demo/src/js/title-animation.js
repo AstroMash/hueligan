@@ -30,6 +30,14 @@ function loadSplitText() {
 }
 
 function initializeSplitTextAnimation() {
+    if (!document?.fonts?.ready) {
+        // If fonts aren't ready, wait until they are and try again
+        document.fonts.ready.then(() => {
+            initializeSplitTextAnimation();
+        });
+        return;
+    }
+
     const title = document.querySelector('.animated-title');
 
     if (!title) {

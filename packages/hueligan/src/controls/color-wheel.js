@@ -250,6 +250,9 @@ export class ColorWheel {
     }
 
     performColorSelection(e) {
+        // Check if canvas still exists (may be disposed during async operations)
+        if (!this.canvas) return;
+        
         const rect = this.canvas.getBoundingClientRect();
         const pageX = e.touches ? e.touches[0].clientX : e.clientX;
         const pageY = e.touches ? e.touches[0].clientY : e.clientY;

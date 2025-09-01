@@ -468,5 +468,3 @@ export const accessibilityStyles = `
     border: 0 !important;
 }
 `;
-
-export { AccessibilityUtils, AccessibleWhickerCore };

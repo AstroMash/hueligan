@@ -35,15 +35,18 @@ describe('Integration Tests', () => {
     });
 
     test('core class handles slot-aware mode', () => {
+        const container = document.createElement('div'); // Need a container
         const wheelContainer = document.createElement('div');
         const brightnessContainer = document.createElement('div');
         const inputsContainer = document.createElement('div');
 
+        document.body.appendChild(container);
         document.body.appendChild(wheelContainer);
         document.body.appendChild(brightnessContainer);
         document.body.appendChild(inputsContainer);
 
         const core = new WhickerCore({
+            container, // Required for WhickerCore
             wheelContainer,
             brightnessContainer,
             inputsContainer,
@@ -54,6 +57,7 @@ describe('Integration Tests', () => {
         expect(core.getValue().hex).toBe('#0000FF');
 
         core.dispose();
+        document.body.removeChild(container);
         document.body.removeChild(wheelContainer);
         document.body.removeChild(brightnessContainer);
         document.body.removeChild(inputsContainer);
@@ -64,7 +68,7 @@ describe('Integration Tests', () => {
         document.body.appendChild(container);
 
         // Import and register default themes
-        const { registerDefaultThemes } = await import('../src/themes/defaultThemes.js');
+        const { registerDefaultThemes } = await import('../src/themes/default-themes.js');
         registerDefaultThemes();
 
         const picker = createPicker(container, {
@@ -97,8 +101,8 @@ describe('Integration Tests', () => {
             theme: 'dark',
         });
 
-        // Should respect reduced motion
-        expect(container.querySelector('[data-reduced-motion="true"]')).toBeTruthy();
+        // Should respect reduced motion - check for the class instead
+        expect(container.querySelector('.whicker-reduced-motion')).toBeTruthy();
 
         picker.destroy();
         document.body.removeChild(container);

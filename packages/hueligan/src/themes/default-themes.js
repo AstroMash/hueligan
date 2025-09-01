@@ -3,7 +3,7 @@
  * These themes are registered at runtime and can be extended or modified
  */
 
-import { ThemeManager } from './theme-manager';
+import { ThemeManager } from './theme-manager.js';
 
 /**
  * Built-in theme configurations
@@ -80,6 +80,21 @@ export const themes = {
             'text-secondary': '#8d6e63',
             border: '#ffb74d',
             'focus-ring': '#ff9800',
+        },
+    },
+
+    // Lavender theme
+    lavender: {
+        name: 'lavender',
+        extends: 'light',
+        colors: {
+            bg: '#f3e5f5',
+            surface: '#e1bee7',
+            'surface-raised': '#ce93d8',
+            text: '#4a148c',
+            'text-secondary': '#7b1fa2',
+            border: '#ab47bc',
+            'focus-ring': '#ba68c8',
         },
     },
 

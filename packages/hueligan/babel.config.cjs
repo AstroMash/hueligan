@@ -23,6 +23,12 @@ module.exports = {
         test: {
             presets: [
                 [
+                    '@babel/preset-react',
+                    {
+                        runtime: 'automatic',
+                    },
+                ],
+                [
                     '@babel/preset-env',
                     {
                         targets: {

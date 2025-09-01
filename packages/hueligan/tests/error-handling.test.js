@@ -38,7 +38,7 @@ describe('Error Handling', () => {
     });
 
     test('handles theme errors gracefully', async () => {
-        const { ThemeManager } = await import('../src/themes/ThemeManager.js');
+        const { ThemeManager } = await import('../src/themes/theme-manager.js');
 
         // Invalid theme registration should throw
         expect(() => {

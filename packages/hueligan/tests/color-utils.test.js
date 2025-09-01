@@ -1,4 +1,4 @@
-import { ColorUtils } from '../src/color-utils.js';
+import { ColorUtils } from '../src/utils/color.js';
 import { describe, test, expect } from '@jest/globals';
 
 describe('ColorUtils', () => {
@@ -165,6 +165,27 @@ describe('ColorUtils', () => {
         test('HSL to RGB', () => {
             const rgb = ColorUtils.hslToRgb(240, 100, 50);
             expect(rgb).toEqual({ r: 0, g: 0, b: 255 });
+        });
+    });
+
+    describe('Round-trip conversions', () => {
+        test('hex -> rgb -> hsv -> rgb -> hex remains stable', () => {
+            const testColors = ['#2563eb', '#ff0000', '#00ff00', '#123456', '#abcdef'];
+
+            testColors.forEach((original) => {
+                const rgb = ColorUtils.hexToRgb(original);
+                const hsv = ColorUtils.rgbToHsv(rgb.r, rgb.g, rgb.b);
+                const backToRgb = ColorUtils.hsvToRgb(hsv.h, hsv.s, hsv.v);
+                const final = ColorUtils.rgbToHex(backToRgb.r, backToRgb.g, backToRgb.b);
+
+                // Allow for small rounding differences
+                const originalRgb = ColorUtils.hexToRgb(original);
+                const finalRgb = ColorUtils.hexToRgb(final);
+
+                expect(Math.abs(originalRgb.r - finalRgb.r)).toBeLessThanOrEqual(1);
+                expect(Math.abs(originalRgb.g - finalRgb.g)).toBeLessThanOrEqual(1);
+                expect(Math.abs(originalRgb.b - finalRgb.b)).toBeLessThanOrEqual(1);
+            });
         });
     });
 

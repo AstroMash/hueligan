@@ -19,15 +19,14 @@ coverage/
 *.swp
 *.swo
 *~
-.DS_Store
-.claude/
-.prompts/
 
 # Environment
 .env
 .env.local
 .env.*.local
 .cursor/
+.claude/
+.history/
 .prompts/
 .github/instructions/
 .tool-versions/
@@ -46,3 +45,7 @@ demo/dist/
 *.tmp
 *.bak
 .cache/
+
+# OS files
+.DS_Store
+Thumbs.db

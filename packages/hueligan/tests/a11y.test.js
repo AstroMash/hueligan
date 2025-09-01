@@ -5,7 +5,7 @@ describe('Accessibility Features', () => {
     let mockMatchMedia;
 
     beforeAll(async () => {
-        const module = await import('../src/accessibility-enhancements.js');
+        const module = await import('../src/utils/accessibility.js');
         AccessibilityUtils = module.AccessibilityUtils;
     });
 
@@ -74,9 +74,14 @@ describe('Accessibility Features', () => {
             false
         );
 
-        // But might pass AA for large text
+        // But might pass AA for large text (actually doesn't - contrast is ~2.74:1)
         expect(
             AccessibilityUtils.meetsWCAGContrast([150, 150, 150], [255, 255, 255], 'AA', 'large')
+        ).toBe(false);
+        
+        // Dark gray on white should pass for large text (contrast ~4.6:1)
+        expect(
+            AccessibilityUtils.meetsWCAGContrast([100, 100, 100], [255, 255, 255], 'AA', 'large')
         ).toBe(true);
     });
 
