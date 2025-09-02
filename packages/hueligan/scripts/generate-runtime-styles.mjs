@@ -86,9 +86,6 @@ export function injectStyles(target, styles) {
 
 // Compiled CSS for Web Component usage
 export const whickerStyles = \`${result.css}\`;
-
-// Legacy exports for backward compatibility
-export const baseStyles = '';
 `;
 
         // Write the updated runtime-styles.js

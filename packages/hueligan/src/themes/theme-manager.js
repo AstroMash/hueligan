@@ -414,11 +414,3 @@ ${cssVars}
 
 // Export singleton convenience reference
 export const Themes = ThemeManager;
-
-// Legacy export for backward compatibility - this will be removed in v2.0
-// Base styles are now loaded from compiled CSS file
-export const baseStyles = '';
-
-// Legacy export for backward compatibility - this will be removed in v2.0
-// Runtime styles are now loaded from compiled CSS file
-export const whickerStyles = '';
