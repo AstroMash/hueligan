@@ -1,0 +1,55 @@
+{
+    "name": "@huetopia/hueligan",
+    "version": "1.0.0",
+    "description": "A React color picker with hue and alpha sliders.",
+    "license": "MIT",
+    "author": "Matt Shultz",
+    "keywords": [
+        "color-picker",
+        "react",
+        "color",
+        "hue",
+        "slider"
+    ],
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/AstroMash/huetopia.git",
+        "directory": "packages/hueligan"
+    },
+    "type": "module",
+    "main": "dist/index.js",
+    "types": "dist/types/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/types/index.d.ts",
+            "default": "./dist/index.js"
+        },
+        "./hueligan.css": "./dist/hueligan.css"
+    },
+    "files": [
+        "dist"
+    ],
+    "sideEffects": [
+        "./dist/index.js",
+        "**/*.css"
+    ],
+    "publishConfig": {
+        "access": "public"
+    },
+    "scripts": {
+        "clean": "rm -rf dist *.tsbuildinfo node_modules",
+        "prebuild": "yarn workspace @huetopia/huetils build",
+        "build": "rollup -c",
+        "dev": "rollup -c -w",
+        "pretest": "yarn workspace @huetopia/huetils build",
+        "test": "jest",
+        "test:watch": "jest --watch"
+    },
+    "dependencies": {
+        "@huetopia/huetils": "^1.0.0"
+    },
+    "peerDependencies": {
+        "react": "^18.0.0",
+        "react-dom": "^18.0.0"
+    }
+}

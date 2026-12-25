@@ -1,0 +1,43 @@
+{
+    "name": "@huetopia/huetils",
+    "version": "1.0.0",
+    "description": "Color math: convert, adjust and compare colors, and build schemes from them.",
+    "license": "MIT",
+    "author": "Matt Shultz",
+    "keywords": [
+        "color",
+        "convert",
+        "contrast",
+        "color-scheme",
+        "hsl",
+        "cmyk"
+    ],
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/AstroMash/huetopia.git",
+        "directory": "packages/huetils"
+    },
+    "type": "module",
+    "main": "dist/index.js",
+    "types": "dist/types/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/types/index.d.ts",
+            "default": "./dist/index.js"
+        }
+    },
+    "files": [
+        "dist",
+        "!dist/.tsbuildinfo"
+    ],
+    "sideEffects": false,
+    "publishConfig": {
+        "access": "public"
+    },
+    "scripts": {
+        "build": "tsc --build",
+        "clean": "rm -rf dist *.tsbuildinfo node_modules",
+        "test": "jest",
+        "test:watch": "jest --watch"
+    }
+}

@@ -1,0 +1,35 @@
+/* packages/demo/src/index.css */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Base styles */
+:root {
+    --primary: #014957;
+    --secondary: #bbbfc5;
+    --border: #dfe1e6;
+}
+
+body {
+    @apply bg-gray-50 text-gray-900 antialiased;
+}
+
+/* Import Hueligan styles */
+@import '@huetopia/hueligan/src/styles/color-picker.css';
+
+/* Demo-specific styles */
+.demo-container {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12;
+}
+
+.demo-header {
+    @apply bg-white border-b border-gray-200;
+}
+
+.demo-content {
+    @apply bg-white rounded-lg shadow-sm p-6;
+}
+
+.demo-footer {
+    @apply bg-white border-t border-gray-200 mt-12;
+}

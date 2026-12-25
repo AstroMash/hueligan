@@ -1,0 +1,94 @@
+.slicker {
+    --primary-color: #014957;
+    --secondary-color: #bbbfc5;
+    --background-color: #f5f6f7;
+    --border-color: #dfe1e6;
+    --active-color: #014957;
+    --hover-color: #f0f1f2;
+    --panel-background: #ecf0f3;
+    --border-gradient: linear-gradient(
+        135deg,
+        #5471bc,
+        #81cae9 20%,
+        #ecf0f3 30%
+    );
+    --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+        Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue', sans-serif;
+    --border-radius-lg: 16px;
+    --border-radius: 12px;
+    --border-radius-md: 8px;
+    --border-radius-sm: 4px;
+    --spacing-xs: 0.5rem;
+    --spacing-sm: 1rem;
+    --spacing-md: 1.5rem;
+    --spacing-lg: 2rem;
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+    --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+
+    /* Picker Options */
+    --pointer-size: 12px;
+
+    position: relative; /* For the ::before that holds the fancy border */
+    display: flex; /* Flexbox for the 2 column layout */
+    gap: var(--spacing-xs); /* Spacing between columns */
+    min-height: 600px;
+    width: 100%;
+
+    font-family: var(--font-family);
+    line-height: 1.5;
+
+    margin: 0 auto;
+    padding: 0;
+
+    border-radius: var(--border-radius);
+
+    box-sizing: border-box;
+}
+
+.slicker *,
+.slicker *::before,
+.slicker *::after {
+    box-sizing: inherit;
+}
+
+/* Fancy border */
+.slicker::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--spacing-xs) * -1);
+    border-radius: var(--border-radius-lg);
+    background-image: var(--border-gradient);
+    opacity: 0.8;
+    z-index: -1;
+    box-shadow: var(--shadow-md);
+}
+
+/**
+ ** Layout
+ */
+
+/* Columns */
+.sp-column {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: var(--spacing-md);
+    padding: var(--spacing-md);
+    background: var(--panel-background);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-sm);
+}
+
+/* Color Column */
+.sp-color {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+/* Gradient Column */
+.sp-gradient {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}

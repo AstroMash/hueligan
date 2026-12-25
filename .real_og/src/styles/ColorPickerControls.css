@@ -1,0 +1,152 @@
+/**
+ ** Slider Row (with Color Preview)
+ */
+
+.sc-controls__row {
+    --color-preview-size: 50px;
+    --slider-spacing: var(--spacing-xs);
+    --slider-height: calc(
+        (var(--color-preview-size) - var(--slider-spacing)) / 2
+    );
+    --slider-pointer-outset: 1px; /* Amount pointer sticks out of top & bottom of slider */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--spacing-sm);
+    margin-top: var(--spacing-sm);
+}
+
+.sc-preview {
+    width: var(--color-preview-size);
+    height: var(--color-preview-size);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+}
+
+.sp-slicker {
+}
+
+.sc-sliders {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--slider-spacing);
+}
+
+.sc-sliders__slider {
+    position: relative;
+    height: var(--slider-height);
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+.sc-sliders__slider--hue {
+    background: linear-gradient(
+        to right,
+        #ff0000 0%,
+        #ffff00 17%,
+        #00ff00 33%,
+        #00ffff 50%,
+        #0000ff 67%,
+        #ff00ff 83%,
+        #ff0000 100%
+    );
+}
+
+.sc-sliders__slider--alpha {
+    /* The following background styles create a checkerboard pattern */
+    background-image: linear-gradient(45deg, #ccc 25%, transparent 25%),
+        linear-gradient(-45deg, #ccc 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #ccc 75%),
+        linear-gradient(-45deg, transparent 75%, #ccc 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+}
+
+.sc-sliders__slider--alpha .bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 4px;
+}
+
+.sc-sliders__slider .pointer {
+    position: relative;
+    z-index: 3;
+}
+
+.sc-sliders__slider .pointer .shape {
+    position: absolute;
+    width: 12px;
+    margin-left: -6px;
+    margin-top: calc(var(--slider-pointer-outset) * -1);
+    height: calc(var(--slider-height) + var(--slider-pointer-outset) * 2);
+    border-radius: 4px;
+}
+/*
+.sc-sliders__slider .pointer .shape::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 2px solid #fff;
+    border-radius: 2px;
+} */
+
+.sc-sliders__slider .pointer .shape::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-style: solid;
+    border-color: white;
+    border-width: 1px 2px;
+    border-radius: 2px;
+    box-shadow: 0 0 2px 1px rgba(12, 12, 12, 0.3);
+}
+
+/**
+ ** Color Picker Controls
+ */
+
+.sc-controls {
+    display: flex;
+    flex-direction: column;
+}
+
+.sc-controls__title {
+    margin: 1em 0 22px;
+    font-weight: bold;
+    font-size: 12px;
+    color: #bbbfc5;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+}
+
+.sc-color-fields {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+}
+
+.sc-color-fields div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.sc-color-fields div input {
+    width: 50px;
+    padding: 5px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    text-align: center;
+}
+
+input[name='sc-color-value'] {
+    width: 100%;
+    margin-top: 10px;
+    padding: 5px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+}

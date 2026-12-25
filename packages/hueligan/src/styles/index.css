@@ -1,0 +1,129 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+    .hueligan-color-picker {
+        @apply relative w-full max-w-md bg-white rounded-lg shadow-sm p-4;
+        --color-transition: 120ms ease-out;
+        --thumb-active-scale: 1.1;
+    }
+
+    .hueligan-picker {
+        @apply relative w-full aspect-square mb-4;
+    }
+
+    .hueligan-picker-area {
+        @apply absolute inset-0 rounded-lg cursor-crosshair overflow-hidden;
+        transition: background-color var(--color-transition);
+    }
+
+    .hueligan-picker-area:focus-visible {
+        @apply outline-none ring-2 ring-primary ring-opacity-40;
+    }
+
+    .hueligan-picker-handle {
+        @apply absolute w-4 h-4 border-2 border-white rounded-full shadow pointer-events-none;
+        transform: translate(-50%, -50%);
+        transition: transform var(--color-transition),
+            background-color var(--color-transition),
+            box-shadow var(--color-transition);
+    }
+
+    .hueligan-controls {
+        @apply flex gap-4;
+    }
+
+    .hueligan-preview {
+        @apply relative w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 cursor-pointer;
+        transition: transform var(--color-transition);
+    }
+
+    .hueligan-preview:hover {
+        transform: scale(1.02);
+    }
+
+    .transparency-grid {
+        background-image: linear-gradient(45deg, #ccc 25%, transparent 25%),
+            linear-gradient(-45deg, #ccc 25%, transparent 25%),
+            linear-gradient(45deg, transparent 75%, #ccc 75%),
+            linear-gradient(-45deg, transparent 75%, #ccc 75%);
+        background-size: 8px 8px;
+        background-position: 0 0, 0 4px, 4px -4px, -4px 0;
+    }
+
+    .hueligan-slider {
+        @apply relative w-full h-4 rounded cursor-pointer overflow-hidden;
+        transition: box-shadow var(--color-transition);
+    }
+
+    .hueligan-slider:focus-visible {
+        @apply outline-none ring-2 ring-primary ring-opacity-40;
+    }
+
+    .hueligan-slider::before {
+        @apply absolute inset-0 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.1)] rounded-[inherit] pointer-events-none;
+        content: '';
+    }
+
+    .hueligan-slider-thumb {
+        @apply absolute top-0 h-full w-2 bg-white rounded shadow-sm border border-black/10;
+        transform: translateX(-50%);
+        transition: transform var(--color-transition),
+            box-shadow var(--color-transition);
+    }
+
+    .hueligan-slider:hover .hueligan-slider-thumb {
+        @apply shadow-md;
+        transform: translateX(-50%) scale(var(--thumb-active-scale));
+    }
+
+    .hueligan-slider:active .hueligan-slider-thumb {
+        @apply shadow-lg;
+        transform: translateX(-50%) scale(var(--thumb-active-scale));
+    }
+
+    /* Value indicator */
+    .hueligan-value-indicator {
+        @apply absolute bg-black/80 text-white px-2 py-1 rounded text-xs pointer-events-none z-10;
+        transform: translate(-50%, -100%);
+        transition: opacity 150ms ease-out;
+    }
+
+    /* Clipboard feedback */
+    .hueligan-clipboard-feedback {
+        @apply absolute px-2 py-1 rounded text-xs pointer-events-none bg-black/80 text-white;
+        bottom: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        opacity: 0;
+        transition: opacity 150ms ease-out;
+    }
+
+    .hueligan-clipboard-feedback.visible {
+        opacity: 1;
+    }
+
+    /* Active states */
+    [data-active='true'] {
+        @apply ring-2 ring-primary ring-opacity-40;
+    }
+
+    /* Touch optimization */
+    @media (hover: none) and (pointer: coarse) {
+        .hueligan-slider-thumb {
+            @apply w-6;
+        }
+
+        .hueligan-picker-handle {
+            @apply w-6 h-6;
+        }
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+        .hueligan-color-picker * {
+            transition-duration: 0ms !important;
+        }
+    }
+}

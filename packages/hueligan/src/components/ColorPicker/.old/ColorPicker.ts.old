@@ -1,0 +1,164 @@
+import { Huetils, type Color, type RGBColor } from '@huetopia/huetils';
+import type { ColorPickerConfig, ColorPickerState } from './types';
+import { ColorPreview } from './ColorPreview';
+import { ColorSliders } from './ColorSliders';
+import { ColorInputs } from './ColorInputs';
+import { Component } from '../../core/Component';
+
+export class ColorPicker extends Component<ColorPickerState> {
+    protected getInitialState(): ColorPickerState {
+        return {
+            color: this.currentColor,
+            activeComponent: null,
+            isDragging: false,
+        };
+    }
+    private container: HTMLElement;
+    private huetils: Huetils;
+    private currentColor: RGBColor;
+    private components: {
+        preview?: ColorPreview;
+        sliders?: ColorSliders;
+        inputs?: ColorInputs;
+    } = {};
+
+    constructor(config: ColorPickerConfig) {
+        super({
+            container: config.container,
+            className: 'hueligan-color-picker',
+        });
+        this.container = config.container;
+        this.huetils = new Huetils();
+        this.huetils = new Huetils();
+        this.currentColor = this.ensureRGBColor(
+            typeof config.color === 'string'
+                ? this.huetils.parse(config.color)
+                : config.color ?? { r: 0, g: 0, b: 0, a: 1 }
+        );
+
+        this.initializeComponents(config.components);
+        this.setupCallbacks(config.callbacks);
+        this.render();
+    }
+
+    private ensureRGBColor(color: Color): RGBColor {
+        if (typeof color === 'string') {
+            return this.huetils.parse(color);
+        }
+        return color as RGBColor;
+    }
+
+    private initializeComponents(
+        components: ColorPickerConfig['components'] = {}
+    ) {
+        // Get container elements
+        const previewContainer = this.container.querySelector(
+            '[data-testid="color-preview"]'
+        ) as HTMLElement;
+        const slidersContainer = this.container.querySelector(
+            '[data-testid="color-sliders"]'
+        ) as HTMLElement;
+        const inputsContainer = this.container.querySelector(
+            '[data-testid="color-inputs"]'
+        ) as HTMLElement;
+
+        // Initialize preview if enabled
+        if (components.preview !== false && previewContainer) {
+            // Create and append preview element with test ID
+            const previewEl = document.createElement('div');
+            previewEl.setAttribute('data-testid', 'preview-element');
+            previewContainer.appendChild(previewEl);
+
+            this.components.preview = new ColorPreview({
+                container: previewContainer,
+                onChange: (color) =>
+                    this.updateColor(this.ensureRGBColor(color)),
+            });
+        }
+
+        // Initialize sliders if enabled
+        if (components.sliders !== false && slidersContainer) {
+            // Create individual sliders with test IDs
+            ['hue', 'saturation', 'lightness', 'alpha'].forEach((type) => {
+                const sliderEl = document.createElement('div');
+                sliderEl.setAttribute('data-testid', `color-slider`);
+                sliderEl.className = `hueligan-color-slider hueligan-color-slider--${type}`;
+                slidersContainer.appendChild(sliderEl);
+            });
+
+            this.components.sliders = new ColorSliders({
+                container: slidersContainer,
+                onChange: (color) =>
+                    this.updateColor(this.ensureRGBColor(color)),
+            });
+        }
+
+        // Initialize inputs if enabled
+        if (components.inputs && inputsContainer) {
+            // Create input elements based on configuration
+            const inputTypes = ['hex', 'rgb', 'alpha'].filter((type) => {
+                if (type === 'hex') return components.inputs?.hex;
+                if (type === 'rgb') return components.inputs?.rgb;
+                return true; // Always include alpha
+            });
+
+            inputTypes.forEach((type) => {
+                const inputEl = document.createElement('div');
+                inputEl.setAttribute('data-testid', 'color-input');
+                inputEl.className = `hueligan-color-input hueligan-color-input--${type}`;
+                inputsContainer.appendChild(inputEl);
+            });
+
+            this.components.inputs = new ColorInputs({
+                container: inputsContainer,
+                config: components.inputs,
+                onChange: (color) =>
+                    this.updateColor(this.ensureRGBColor(color)),
+            });
+        }
+    }
+
+    private setupCallbacks(callbacks: ColorPickerConfig['callbacks'] = {}) {
+        if (callbacks.onChange) {
+            this.on('change', callbacks.onChange);
+        }
+        if (callbacks.onComplete) {
+            this.on('complete', callbacks.onComplete);
+        }
+    }
+
+    private updateColor(color: RGBColor) {
+        this.state.setState({ color });
+        this.events.emit('change', color);
+    }
+
+    protected render(): void {
+        const color = this.state.getState().color;
+
+        // Update all components with new color
+        Object.values(this.components).forEach((component) => {
+            component.updateColor(color);
+        });
+    }
+
+    // Public API
+    public getColor(): RGBColor {
+        return this.state.getState().color;
+    }
+
+    public setColor(color: Color): void {
+        if (typeof color === 'string') {
+            this.currentColor = this.huetils.parse(color);
+        } else {
+            this.currentColor = this.ensureRGBColor(color);
+        }
+        this.state.setState({ color: this.currentColor });
+    }
+
+    public destroy(): void {
+        Object.values(this.components).forEach((component) =>
+            component.destroy()
+        );
+        super.destroy();
+    }
+}

@@ -1,0 +1,19 @@
+node_modules/
+
+# Built files
+dist/
+*.tsbuildinfo
+.rollup.cache/
+.turbo/
+coverage/
+
+# The original Slicker's demo needs its built file
+!.real_og/dist/
+
+# Editor and system files
+.history/
+.vscode/
+.idea/
+.DS_Store
+._*
+*.log
