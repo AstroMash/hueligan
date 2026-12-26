@@ -225,11 +225,9 @@ describe('WhickerElement Web Component - Critical Path', () => {
             const container = shadowRoot.querySelector('.whicker-container');
             expect(container).toBeTruthy();
 
-            const wheelControl = shadowRoot.querySelector('.whicker-wheel-control');
-            expect(wheelControl).toBeTruthy();
-
-            const brightnessControl = shadowRoot.querySelector('.whicker-brightness-control');
-            expect(brightnessControl).toBeTruthy();
+            // The core puts the wheel or square in here, and it's mocked in this file
+            const area = shadowRoot.querySelector('.whicker-controls-group');
+            expect(area).toBeTruthy();
 
             const inputControls = shadowRoot.querySelector('.whicker-input-controls');
             expect(inputControls).toBeTruthy();

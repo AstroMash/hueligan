@@ -4,6 +4,7 @@
 export { WhickerElement } from './element.js';
 export { createPicker } from './factory.js';
 export { WhickerCore } from './core.js';
+export { registerArea } from './areas/registry.js';
 export { ColorUtils } from './utils/color.js';
 
 // Auto-register Web Component if in browser environment with custom elements support

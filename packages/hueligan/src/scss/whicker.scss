@@ -10,6 +10,11 @@
     box-shadow: var(--wh-shadow);
 }
 
+// Worked out here so it follows each picker's own size
+.whicker-wrapper .whicker-container {
+    --wh-input-width: calc(var(--wh-wheel-size) * 1.3);
+}
+
 .whicker-controls {
     display: flex;
     flex-direction: column;
@@ -20,6 +25,122 @@
     display: flex;
     gap: var(--wh-spacing);
     align-items: flex-start;
+}
+
+// Holds the space while the square is being fetched
+.whicker-controls-group:empty {
+    min-height: calc(var(--wh-wheel-size) * 0.95);
+}
+
+// Slicker's look: a square, with sliders under it
+// These use only variables that are also set inside the web component
+.whicker-square-area {
+    --wh-square-thumb: calc(var(--wh-wheel-size) * 0.074); // ~16px at 215px
+    display: flex;
+    flex-direction: column;
+    gap: var(--wh-spacing);
+    width: 100%;
+    min-width: calc(
+        var(--wh-wheel-size) * 1.074 + var(--wh-spacing)
+    ); // As wide as the wheel and its bar
+
+    [role='slider'] {
+        position: relative;
+        touch-action: none; // Dragging a finger here shouldn't scroll the page
+
+        &:focus-visible {
+            outline: 2px solid var(--wh-focus-ring);
+            outline-offset: 2px;
+        }
+    }
+
+    .whicker-thumb {
+        position: absolute;
+        top: 50%;
+        box-sizing: border-box;
+        width: var(--wh-square-thumb);
+        height: var(--wh-square-thumb);
+        border: 2px solid #fff;
+        border-radius: 50%;
+        box-shadow:
+            0 0 0 1px rgba(0, 0, 0, 0.4),
+            0 1px 4px rgba(0, 0, 0, 0.4);
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+    }
+}
+
+.whicker-square {
+    height: calc(var(--wh-wheel-size) * 0.75); // ~160px at 215px, as in Slicker
+    border-radius: var(--wh-radius-sm, 6px);
+    background:
+        linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent),
+        var(--wh-hue);
+    cursor: crosshair;
+
+    .whicker-thumb {
+        background: var(--wh-color);
+    }
+}
+
+.whicker-square-row {
+    display: flex;
+    align-items: center;
+    gap: var(--wh-spacing);
+}
+
+.whicker-preview,
+.whicker-alpha-slider {
+    background: repeating-conic-gradient(#ccc 0 25%, #fff 0 50%) 0 0 / 10px 10px;
+}
+
+.whicker-preview {
+    flex-shrink: 0;
+    width: calc(var(--wh-square-thumb) * 2.25);
+    height: calc(var(--wh-square-thumb) * 2.25);
+    border-radius: 50%;
+    overflow: hidden;
+    box-shadow: 0 0 0 1px var(--wh-border);
+
+    &-color {
+        height: 100%;
+        background: var(--wh-color-alpha);
+    }
+}
+
+.whicker-sliders {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: calc(var(--wh-spacing) * 0.6);
+}
+
+.whicker-slider {
+    height: calc(var(--wh-square-thumb) * 0.75);
+    border-radius: 999px;
+    cursor: ew-resize;
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.whicker-hue-slider {
+    background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+
+    .whicker-thumb {
+        background: var(--wh-hue);
+    }
+}
+
+.whicker-alpha-slider {
+    background:
+        linear-gradient(to right, var(--wh-color-clear), var(--wh-color)),
+        repeating-conic-gradient(#ccc 0 25%, #fff 0 50%) 0 0 / 10px 10px;
+
+    .whicker-thumb {
+        background: var(--wh-color);
+    }
 }
 
 .whicker-wheel-control {

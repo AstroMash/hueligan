@@ -14,6 +14,7 @@ jest.mock('../src/factory.js', () => ({
             setValue: jest.fn(),
             setTheme: jest.fn(),
             setFormat: jest.fn(),
+            setShape: jest.fn(),
             setSize: jest.fn(),
             setAlpha: jest.fn(),
             setDisabled: jest.fn(),

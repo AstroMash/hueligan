@@ -10,6 +10,7 @@ export const WhickerPickerVue3 = {
         value: { type: String, default: '#2563eb' },
         theme: { type: String, default: 'dark' },
         format: { type: String, default: 'hex' },
+        shape: { type: String, default: 'wheel' },
         size: { type: [String, Number], default: 'medium' },
         alpha: { type: Boolean, default: false },
         disabled: { type: Boolean, default: false },
@@ -26,6 +27,7 @@ export const WhickerPickerVue3 = {
                 value: props.value,
                 theme: props.theme,
                 format: props.format,
+                shape: props.shape,
                 size: props.size,
                 alpha: props.alpha,
                 disabled: props.disabled,
@@ -63,6 +65,11 @@ export const WhickerPickerVue3 = {
             (newVal) => picker.value?.setFormat(newVal)
         );
         watch(
+            () => props.shape,
+            (newVal) => picker.value?.setShape(newVal)
+        );
+
+        watch(
             () => props.size,
             (newVal) => picker.value?.setSize(newVal)
         );
@@ -81,6 +88,7 @@ export const WhickerPickerVue3 = {
             setValue: (value) => picker.value?.setValue(value),
             setTheme: (theme) => picker.value?.setTheme(theme),
             setFormat: (format) => picker.value?.setFormat(format),
+            setShape: (shape) => picker.value?.setShape(shape),
             setSize: (size) => picker.value?.setSize(size),
             setAlpha: (alpha) => picker.value?.setAlpha(alpha),
             setDisabled: (disabled) => picker.value?.setDisabled(disabled),
@@ -103,6 +111,7 @@ export const WhickerPickerVue2 = {
         value: { type: String, default: '#2563eb' },
         theme: { type: String, default: 'dark' },
         format: { type: String, default: 'hex' },
+        shape: { type: String, default: 'wheel' },
         size: { type: [String, Number], default: 'medium' },
         alpha: { type: Boolean, default: false },
         disabled: { type: Boolean, default: false },
@@ -126,6 +135,7 @@ export const WhickerPickerVue2 = {
                 value: this.value,
                 theme: this.theme,
                 format: this.format,
+                shape: this.shape,
                 size: this.size,
                 alpha: this.alpha,
                 disabled: this.disabled,
@@ -157,6 +167,9 @@ export const WhickerPickerVue2 = {
         setFormat(format) {
             this.picker?.setFormat(format);
         },
+        setShape(shape) {
+            this.picker?.setShape(shape);
+        },
         setSize(size) {
             this.picker?.setSize(size);
         },
@@ -181,6 +194,9 @@ export const WhickerPickerVue2 = {
         },
         format(newVal) {
             this.picker?.setFormat(newVal);
+        },
+        shape(newVal) {
+            this.picker?.setShape(newVal);
         },
         size(newVal) {
             this.picker?.setSize(newVal);

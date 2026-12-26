@@ -5,6 +5,7 @@ import { whickerStyles } from './themes/runtime-styles.js';
 const ATTRIBUTE_MAP = {
     theme: { default: 'dark', type: 'string' },
     format: { default: 'hex', type: 'string' },
+    shape: { default: 'wheel', type: 'string' }, // 'wheel' or 'square'
     size: { default: 'medium', type: 'size' }, // 'small', 'medium', 'large' or pixels
     alpha: { default: false, type: 'boolean' },
     disabled: { default: false, type: 'boolean' },
@@ -66,10 +67,7 @@ export class WhickerElement extends BaseElement {
             <style>${styles}</style>
             <div class="whicker-container" data-whicker-theme="${this.getAttribute('theme') || 'dark'}">
                 <div class="whicker-controls">
-                    <div class="whicker-controls-group">
-                        <div class="whicker-wheel-control"></div>
-                        <div class="whicker-brightness-control"></div>
-                    </div>
+                    <div class="whicker-controls-group"></div>
                     <div class="whicker-input-controls"></div>
                 </div>
             </div>
@@ -78,18 +76,17 @@ export class WhickerElement extends BaseElement {
 
     initializeWhicker() {
         const container = this.shadowRoot.querySelector('.whicker-container');
-        const wheelContainer = this.shadowRoot.querySelector('.whicker-wheel-control');
-        const brightnessContainer = this.shadowRoot.querySelector('.whicker-brightness-control');
+        const areaContainer = this.shadowRoot.querySelector('.whicker-controls-group');
         const inputsContainer = this.shadowRoot.querySelector('.whicker-input-controls');
 
         this._whicker = new WhickerCore({
             container,
-            wheelContainer,
-            brightnessContainer,
+            areaContainer,
             inputsContainer,
             value: this.getAttribute('value') || '#2563eb',
             theme: this.getAttribute('theme') || 'dark',
             format: this.getAttribute('format') || 'hex',
+            shape: this.getAttribute('shape') || 'wheel',
             size: this.getAttribute('size') || 'medium', // Use string directly
             alpha: this.hasAttribute('alpha'),
             disabled: this.hasAttribute('disabled'),
@@ -201,6 +198,9 @@ export class WhickerElement extends BaseElement {
     }
     setDisabled(disabled) {
         disabled ? this.setAttribute('disabled', '') : this.removeAttribute('disabled');
+    }
+    setShape(shape) {
+        this.setAttribute('shape', shape);
     }
     setSize(size) {
         this.setAttribute('size', size);

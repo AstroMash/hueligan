@@ -29,6 +29,11 @@
             "import": "./dist/factory.mjs",
             "require": "./dist/factory.cjs"
         },
+        "./square": {
+            "types": "./dist/square.d.ts",
+            "import": "./dist/square.mjs",
+            "require": "./dist/square.cjs"
+        },
         "./react": {
             "types": "./dist/adapters/react.d.ts",
             "import": "./dist/adapters/react.mjs",
@@ -51,7 +56,7 @@
         "dev": "concurrently \"npm:dev:*\"",
         "dev:lib": "tsup --watch",
         "dev:demo": "vite demo",
-        "build": "npm run build:lib && npm run build:styles && npm run build:demo",
+        "build": "npm run build:styles && npm run build:lib && npm run build:demo",
         "build:lib": "tsup",
         "build:styles": "node scripts/generate-runtime-styles.mjs",
         "build:demo": "vite build demo",
@@ -62,7 +67,7 @@
         "lint": "eslint src demo/src --ext .js,.jsx,.ts,.tsx",
         "format": "prettier --write \"**/*.{js,jsx,ts,tsx,json,css,scss,md}\"",
         "typecheck": "tsc --noEmit",
-        "prepublishOnly": "npm run build:lib && npm run build:styles && npm run test",
+        "prepublishOnly": "npm run build:styles && npm run build:lib && npm run test",
         "deploy:demo": "npm run build:demo && gh-pages -d demo/dist"
     },
     "keywords": [

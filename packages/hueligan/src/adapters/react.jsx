@@ -12,6 +12,7 @@ export const WhickerPicker = forwardRef(function WhickerPicker(
         value = '#2563eb',
         theme = 'dark',
         format = 'hex',
+        shape = 'wheel',
         size = 'medium',
         alpha = false,
         disabled = false,
@@ -40,6 +41,7 @@ export const WhickerPicker = forwardRef(function WhickerPicker(
             value,
             theme,
             format,
+            shape,
             size,
             alpha,
             disabled,
@@ -76,6 +78,10 @@ export const WhickerPicker = forwardRef(function WhickerPicker(
     }, [format]);
 
     useEffect(() => {
+        pickerRef.current?.setShape(shape);
+    }, [shape]);
+
+    useEffect(() => {
         pickerRef.current?.setSize(size);
     }, [size]);
 
@@ -95,6 +101,7 @@ export const WhickerPicker = forwardRef(function WhickerPicker(
             setValue: (newValue) => pickerRef.current?.setValue(newValue),
             setTheme: (newTheme) => pickerRef.current?.setTheme(newTheme),
             setFormat: (newFormat) => pickerRef.current?.setFormat(newFormat),
+            setShape: (newShape) => pickerRef.current?.setShape(newShape),
             setSize: (newSize) => pickerRef.current?.setSize(newSize),
             setAlpha: (newAlpha) => pickerRef.current?.setAlpha(newAlpha),
             setDisabled: (newDisabled) => pickerRef.current?.setDisabled(newDisabled),

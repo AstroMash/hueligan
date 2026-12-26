@@ -19,6 +19,7 @@ const clearConsoleBtn = document.getElementById('clear-console');
 const nativePickerInput = document.getElementById('native-picker');
 const whickerThemeSelect = document.getElementById('whicker-theme');
 const formatSelect = document.getElementById('format');
+const shapeSelect = document.getElementById('shape');
 const sizeSelect = document.getElementById('size');
 const alphaCheckbox = document.getElementById('alpha');
 const disabledCheckbox = document.getElementById('disabled');
@@ -157,6 +158,10 @@ whickerThemeSelect.addEventListener('change', (e) => {
 
 formatSelect.addEventListener('change', (e) => {
     picker.setAttribute('format', e.target.value);
+});
+
+shapeSelect.addEventListener('change', (e) => {
+    picker.setAttribute('shape', e.target.value);
 });
 
 sizeSelect.addEventListener('change', (e) => {

@@ -2,8 +2,8 @@ import { isValidHTMLElement, getDocument, createElement } from './utils/dom.js';
 import { ThemeManager } from './themes/theme-manager.js';
 import { registerDefaultThemes } from './themes/default-themes.js';
 import { ColorUtils } from './utils/color.js';
-import { ColorWheel } from './controls/color-wheel.js';
-import { BrightnessControl } from './controls/brightness-control.js';
+import { canLoadArea, getArea, loadArea } from './areas/registry.js';
+import './areas/wheel.js';
 import { RangeInputControl } from './controls/range-input-control.js';
 import { TextInputControl } from './controls/text-input-control.js';
 
@@ -18,16 +18,18 @@ export class WhickerCore {
         this.brightnessContainer = options.brightnessContainer;
         this.inputsContainer = options.inputsContainer;
 
+        this.areaContainer = options.areaContainer;
+
         this.isSlotMode = !!(
-            this.wheelContainer &&
-            this.brightnessContainer &&
-            this.inputsContainer
+            this.inputsContainer &&
+            (this.areaContainer || (this.wheelContainer && this.brightnessContainer))
         );
 
         this.value = options.value || '#2563eb';
         this.theme = options.theme || 'dark';
         this.format = options.format || 'hex';
         this.size = options.size || 'medium';
+        this.shape = this.checkShape(options.shape);
         this.alpha = options.alpha === true; // Explicitly check for true
         this.disabled = options.disabled || false;
         this.debug = options.debug || false;
@@ -48,8 +50,7 @@ export class WhickerCore {
         }
 
         // Control instances
-        this.wheelControl = null;
-        this.brightnessControl = null;
+        this.area = null;
         this.inputControls = {};
         this.themeDropdownOpen = false;
 
@@ -110,39 +111,7 @@ export class WhickerCore {
     }
 
     setupSlottedControls() {
-        // Slot mode: containers are always present and empty
-        // Mount wheel control
-        this.wheelContainer.innerHTML = '';
-        const wheelCanvas = createElement('canvas');
-        wheelCanvas.className = 'wheel-canvas';
-        this.wheelContainer.appendChild(wheelCanvas);
-        this.wheelControl = new ColorWheel(wheelCanvas, {
-            size: this.getSizeValue(),
-            debug: this.debug,
-            onChange: (hsv) => {
-                this.color = { ...this.color, h: hsv.h, s: hsv.s };
-                this.update(true);
-                this.triggerInput();
-            },
-            onCommit: () => this.triggerChange(),
-        });
-
-        // Mount brightness control
-        this.brightnessContainer.innerHTML = '';
-        const brightnessCanvas = createElement('canvas');
-        brightnessCanvas.className = 'brightness-canvas';
-        this.brightnessContainer.appendChild(brightnessCanvas);
-        this.brightnessControl = new BrightnessControl(brightnessCanvas, {
-            debug: this.debug,
-            color: this.color,
-            wheelSize: this.getSizeValue(),
-            onChange: (value) => {
-                this.color = { ...this.color, v: value };
-                this.update(true);
-                this.triggerInput();
-            },
-            onCommit: () => this.triggerChange(),
-        });
+        this.mountArea();
 
         // Mount input controls
         this.inputsContainer.innerHTML = '';
@@ -176,14 +145,7 @@ export class WhickerCore {
         const template = `
             <div class="whicker-container" ${themeAttribute}>
                 <div class="whicker-controls">
-                    <div class="whicker-controls-group">
-                        <div class="whicker-wheel-control">
-                            <canvas class="wheel-canvas"></canvas>
-                        </div>
-                        <div class="whicker-brightness-control">
-                            <canvas class="brightness-canvas"></canvas>
-                        </div>
-                    </div>
+                    <div class="whicker-controls-group"></div>
                     <div class="whicker-input-controls">
                         <div class="whicker-input-controls-tab-headers">
                             <button data-tab="rgb">RGB</button>
@@ -201,6 +163,7 @@ export class WhickerCore {
 
         this.container.innerHTML = template;
         this.root = this.container.querySelector('.whicker-container');
+        this.areaContainer = this.root.querySelector('.whicker-controls-group');
 
         // Add shake animation styles if not present
         const doc = getDocument();
@@ -364,41 +327,79 @@ export class WhickerCore {
     }
 
     setupControls() {
-        const wheelCanvas = this.container.querySelector('.wheel-canvas');
-        const brightnessCanvas = this.container.querySelector('.brightness-canvas');
-
-        // Setup wheel control with larger size for better visual balance
-        if (wheelCanvas) {
-            this.wheelControl = new ColorWheel(wheelCanvas, {
-                size: this.getSizeValue(),
-                debug: this.debug,
-                onChange: (hsv) => {
-                    this.color = { ...this.color, h: hsv.h, s: hsv.s };
-                    this.update(true); // Update inputs when wheel changes
-                    this.triggerInput();
-                },
-                onCommit: () => this.triggerChange(),
-            });
-        }
-
-        // Setup brightness control with proportional width
-        if (brightnessCanvas) {
-            this.brightnessControl = new BrightnessControl(brightnessCanvas, {
-                debug: this.debug,
-                color: this.color,
-                wheelSize: this.getSizeValue(),
-                onChange: (value) => {
-                    this.color = { ...this.color, v: value };
-                    this.update(true); // Update inputs when brightness changes
-                    this.triggerInput();
-                },
-                onCommit: () => this.triggerChange(),
-            });
-        }
+        this.mountArea();
 
         // Setup input controls
         this.setupInputControls();
         this.setupTabSwitching();
+    }
+
+    // The wheel's two parts, when that's the area in use
+    get wheelControl() {
+        return this.area?.wheelControl || null;
+    }
+
+    get brightnessControl() {
+        return this.area?.brightnessControl || null;
+    }
+
+    checkShape(shape) {
+        return getArea(shape) || canLoadArea(shape) ? shape : 'wheel';
+    }
+
+    mountArea() {
+        const shape = this.shape;
+        const Area = getArea(shape);
+        if (Area) {
+            this.showArea(Area);
+            return;
+        }
+
+        // Whatever is showing stays until the new one is here
+        loadArea(shape)
+            .then((Loaded) => {
+                if (this.disposed || this.shape !== shape) return;
+                this.showArea(Loaded);
+            })
+            .catch((error) => {
+                // eslint-disable-next-line no-console
+                console.error(`Whicker: couldn't load the ${shape} picker`, error);
+                if (this.disposed || this.shape !== shape || this.area) return;
+                this.shape = 'wheel';
+                this.mountArea();
+            });
+    }
+
+    showArea(Area) {
+        this.area?.dispose();
+        this.area = new Area(this.areaContainer || this.wheelContainer, {
+            // Containers of the page's own are made for the wheel, so only it uses both
+            wheelContainer: this.wheelContainer,
+            brightnessContainer: this.brightnessContainer,
+            size: this.getSizeValue(),
+            color: this.color,
+            alpha: this.alpha,
+            debug: this.debug,
+            onInput: (change) => {
+                this.color = { ...this.color, ...change };
+                this.update(true);
+                this.triggerInput();
+            },
+            onCommit: () => this.triggerChange(),
+        });
+        this.area.setColor(this.color);
+
+        if (this.focusWhenReady) {
+            this.focusWhenReady = false;
+            this.area.focus();
+        }
+    }
+
+    setShape(shape) {
+        const next = this.checkShape(shape);
+        if (next === this.shape) return;
+        this.shape = next;
+        this.mountArea();
     }
 
     setupInputControls() {
@@ -585,7 +586,7 @@ export class WhickerCore {
         });
 
         // Close dropdown on outside click
-        getDocument().addEventListener('click', (e) => {
+        this.closeThemeMenu = (e) => {
             if (!e.target.closest('.whicker-theme-selector')) {
                 this.themeDropdownOpen = false;
                 if (themeDropdown) {
@@ -597,7 +598,8 @@ export class WhickerCore {
                     inputControls.classList.remove('theme-dropdown-open');
                 }
             }
-        });
+        };
+        getDocument().addEventListener('click', this.closeThemeMenu);
     }
 
     // Input handlers
@@ -701,44 +703,11 @@ export class WhickerCore {
 
         this.applySizeVariable();
 
-        // Force update wheel control
-        if (this.wheelControl) {
-            if (this.wheelControl.setSize) {
-                this.wheelControl.setSize(newSizeValue);
-            } else {
-                // Fallback: recreate the wheel control if setSize doesn't exist
-                this.wheelControl.size = newSizeValue;
-                this.wheelControl.setupCanvas();
-                this.wheelControl.generateColorWheel(() => {
-                    this.wheelControl.render();
-                });
-            }
-        }
-
-        // Force update brightness control
-        if (this.brightnessControl) {
-            if (this.brightnessControl.setSize) {
-                this.brightnessControl.setSize(newSizeValue);
-            } else {
-                // Fallback: manually update brightness control
-                this.brightnessControl.options.wheelSize = newSizeValue;
-                this.brightnessControl.setupCanvas();
-                this.brightnessControl.render();
-            }
-        }
+        this.area?.setSize(newSizeValue);
     }
 
     update(updateInputs = true) {
-        // Update wheel
-        if (this.wheelControl) {
-            this.wheelControl.setColor(this.color);
-        }
-
-        // Update brightness
-        if (this.brightnessControl) {
-            this.brightnessControl.setColor(this.color);
-            this.brightnessControl.setValue(this.color.v);
-        }
+        this.area?.setColor(this.color);
 
         // Update input values
         if (updateInputs) {
@@ -941,6 +910,7 @@ export class WhickerCore {
 
     setAlpha(alpha) {
         this.alpha = alpha;
+        this.area?.setAlpha(alpha);
 
         // Toggle visibility of alpha controls
         const searchRoot = this.inputsContainer || this.container;
@@ -1007,6 +977,8 @@ export class WhickerCore {
         } else {
             target.classList.remove('whicker-disabled');
         }
+        // Keeps the keyboard out too
+        target.toggleAttribute('inert', !!disabled);
 
         // In slot mode, also check for the container element inside shadowRoot
         if (this.isSlotMode && this.container) {
@@ -1022,10 +994,8 @@ export class WhickerCore {
     }
 
     focus() {
-        const wheelCanvas =
-            this.wheelContainer?.querySelector('.wheel-canvas') ||
-            this.container?.querySelector('.wheel-canvas');
-        if (wheelCanvas) wheelCanvas.focus();
+        if (this.area) this.area.focus();
+        else this.focusWhenReady = true;
     }
 
     on(event, handler) {
@@ -1045,13 +1015,13 @@ export class WhickerCore {
 
     dispose() {
         // Dispose controls
-        if (this.wheelControl) {
-            this.wheelControl.dispose();
-            this.wheelControl = null;
-        }
-        if (this.brightnessControl) {
-            this.brightnessControl.dispose();
-            this.brightnessControl = null;
+        this.disposed = true;
+        this.area?.dispose();
+        this.area = null;
+
+        if (this.closeThemeMenu) {
+            getDocument().removeEventListener('click', this.closeThemeMenu);
+            this.closeThemeMenu = null;
         }
 
         // Dispose input controls
@@ -1071,13 +1041,12 @@ export class WhickerCore {
         }
         // In slot mode, clean up slotted containers (but not shadow root itself)
         if (this.isSlotMode) {
-            if (this.wheelContainer) this.wheelContainer.innerHTML = '';
-            if (this.brightnessContainer) this.brightnessContainer.innerHTML = '';
             if (this.inputsContainer) this.inputsContainer.innerHTML = '';
         }
 
         // Clear references
         this.container = null;
+        this.areaContainer = null;
         this.wheelContainer = null;
         this.brightnessContainer = null;
         this.inputsContainer = null;

@@ -39,6 +39,7 @@ export function createPicker(container, options = {}) {
         getTheme: () => instance.theme, // Add getTheme method
         registerDefaultThemes: () => registerDefaultThemes(),
         setFormat: (format) => instance.setFormat(format),
+        setShape: (shape) => instance.setShape(shape),
         setSize: (size) => instance.setSize(size),
         setAlpha: (alpha) => instance.setAlpha(alpha),
         setDisabled: (disabled) => instance.setDisabled(disabled),

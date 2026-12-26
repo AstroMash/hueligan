@@ -83,6 +83,16 @@ picker.focus();
 picker.destroy();
 ```
 
+### Wheel or square
+
+Set `shape` to choose what people pick from. `wheel` is the default. `square` has a hue slider under it, and an opacity slider when `alpha` is on.
+
+```html
+<whicker-picker shape="square" alpha></whicker-picker>
+```
+
+The square's code is only downloaded when a picker asks for it. To have it ready from the start, add `import 'whicker/square'`.
+
 ## Framework Integration
 
 ### React
@@ -209,7 +219,8 @@ getHSL(); // Get HSL array [h, s, l]
 // Appearance
 setTheme(name); // Change theme
 setFormat(format); // Change output format ('hex', 'rgb', 'hsl', 'hsv')
-setSize(pixels); // Change picker size
+setShape(shape); // 'wheel' or 'square'
+setSize(size); // 'small', 'medium', 'large' or the wheel's size in pixels
 setAlpha(boolean); // Enable/disable alpha channel
 setDisabled(boolean); // Enable/disable picker
 

@@ -7,6 +7,7 @@ export default defineConfig({
         element: 'src/element.js',
         core: 'src/core.js',
         factory: 'src/factory.js',
+        square: 'src/areas/square.js',
         'adapters/react': 'src/adapters/react.jsx',
         'adapters/vue': 'src/adapters/vue.js',
         'adapters/angular': 'src/adapters/angular.ts',
@@ -43,8 +44,8 @@ export default defineConfig({
     // Source maps for debugging
     sourcemap: true,
 
-    // Clean output directory before building
-    clean: true,
+    // Clean output directory before building, but keep the stylesheets build:styles just made
+    clean: ['!*.css'],
 
     // Minification settings
     minify: process.env.NODE_ENV === 'production',
