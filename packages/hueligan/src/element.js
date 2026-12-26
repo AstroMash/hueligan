@@ -5,13 +5,22 @@ import { whickerStyles } from './themes/runtime-styles.js';
 const ATTRIBUTE_MAP = {
     theme: { default: 'dark', type: 'string' },
     format: { default: 'hex', type: 'string' },
-    size: { default: 'medium', type: 'string' }, // Changed from number to string to handle 'small', 'medium', 'large'
+    size: { default: 'medium', type: 'size' }, // 'small', 'medium', 'large' or pixels
     alpha: { default: false, type: 'boolean' },
     disabled: { default: false, type: 'boolean' },
     value: { default: '#2563eb', type: 'string' },
 };
 
-export class WhickerElement extends HTMLElement {
+function parseSize(value, fallback) {
+    if (['small', 'medium', 'large'].includes(value)) return value;
+    const pixels = parseInt(value, 10);
+    return pixels > 0 ? pixels : fallback;
+}
+
+// Lets the package be imported on a server, where there are no elements
+const BaseElement = typeof HTMLElement === 'undefined' ? class {} : HTMLElement;
+
+export class WhickerElement extends BaseElement {
     static get observedAttributes() {
         return Object.keys(ATTRIBUTE_MAP);
     }
@@ -28,13 +37,22 @@ export class WhickerElement extends HTMLElement {
             this.render();
             this.initializeWhicker();
             this._initialized = true;
+
+            // Moved to another place on the page: keep the picked color
+            if (this._savedColor) {
+                this._whicker.color = this._savedColor;
+                this._whicker.update();
+                this._savedColor = null;
+            }
         }
     }
 
     disconnectedCallback() {
         if (this._whicker) {
+            this._savedColor = this._whicker.color;
             this._whicker.dispose();
             this._whicker = null;
+            this._initialized = false;
         }
     }
 
@@ -103,6 +121,7 @@ export class WhickerElement extends HTMLElement {
     }
 
     attributeChangedCallback(name, oldValue, newValue) {
+        if (name === 'value') this._savedColor = null;
         if (!this._whicker || oldValue === newValue) return;
 
         const config = ATTRIBUTE_MAP[name];
@@ -111,8 +130,8 @@ export class WhickerElement extends HTMLElement {
         let value = newValue;
         if (config.type === 'boolean') {
             value = newValue !== null;
-        } else if (config.type === 'number') {
-            value = parseInt(newValue) || config.default;
+        } else if (config.type === 'size') {
+            value = parseSize(newValue, config.default);
         } else if (config.type === 'string') {
             value = newValue || config.default;
         }
@@ -161,6 +180,11 @@ export class WhickerElement extends HTMLElement {
 
     // Public API methods
     setValue(value) {
+        // The attribute doesn't follow what the user picks, so it can already hold this value
+        if (this._whicker && this.getAttribute('value') === value) {
+            this._whicker.setValue(value);
+            return;
+        }
         this.setAttribute('value', value);
     }
     getValue() {
@@ -216,8 +240,8 @@ Object.entries(ATTRIBUTE_MAP).forEach(([attr, config]) => {
                 return this.hasAttribute(attr);
             }
             const val = this.getAttribute(attr);
-            if (config.type === 'number') {
-                return parseInt(val) || config.default;
+            if (config.type === 'size') {
+                return parseSize(val, config.default);
             } else if (config.type === 'string') {
                 return val || config.default;
             }

@@ -12,7 +12,7 @@ export const WhickerPicker = forwardRef(function WhickerPicker(
         value = '#2563eb',
         theme = 'dark',
         format = 'hex',
-        size = 240,
+        size = 'medium',
         alpha = false,
         disabled = false,
         onChange,

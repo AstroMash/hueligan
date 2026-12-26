@@ -110,15 +110,14 @@ describe('Performance Optimizations', () => {
 
         const control = new ColorWheel(canvas);
 
-        // Should have wheel cache after render
-        control.render();
-        const hasCache = control.wheelCache !== null;
-        expect(hasCache).toBe(true);
+        // The wheel image loads later in a browser, and never in jsdom
+        control.wheelImage = control.wheelCache = new Image();
 
         control.dispose();
 
         // After dispose, resources should be cleared
         expect(control.wheelImage).toBe(null);
+        expect(control.wheelCache).toBe(null);
         expect(control.ctx).toBe(null);
         expect(control.canvas).toBe(null);
         expect(control.liveRegion).toBe(null);

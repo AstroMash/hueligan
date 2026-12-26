@@ -107,12 +107,15 @@ describe('WhickerElement Web Component - Critical Path', () => {
             expect(element.disabled).toBe(false);
         });
 
-        test('number attributes parse correctly', () => {
+        test('size takes a name or a number of pixels', () => {
+            element.setAttribute('size', 'large');
+            expect(element.size).toBe('large');
+
             element.setAttribute('size', '300');
             expect(element.size).toBe(300);
 
             element.setAttribute('size', 'invalid');
-            expect(element.size).toBe(215); // Default
+            expect(element.size).toBe('medium'); // Default
         });
     });
 

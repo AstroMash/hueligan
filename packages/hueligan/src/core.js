@@ -63,6 +63,7 @@ export class WhickerCore {
         }
 
         this.mount();
+        this.applySizeVariable();
 
         // Accessibility preferences
         this.detectAccessibilityPreferences();
@@ -123,6 +124,7 @@ export class WhickerCore {
                 this.update(true);
                 this.triggerInput();
             },
+            onCommit: () => this.triggerChange(),
         });
 
         // Mount brightness control
@@ -139,6 +141,7 @@ export class WhickerCore {
                 this.update(true);
                 this.triggerInput();
             },
+            onCommit: () => this.triggerChange(),
         });
 
         // Mount input controls
@@ -374,6 +377,7 @@ export class WhickerCore {
                     this.update(true); // Update inputs when wheel changes
                     this.triggerInput();
                 },
+                onCommit: () => this.triggerChange(),
             });
         }
 
@@ -388,6 +392,7 @@ export class WhickerCore {
                     this.update(true); // Update inputs when brightness changes
                     this.triggerInput();
                 },
+                onCommit: () => this.triggerChange(),
             });
         }
 
@@ -668,11 +673,24 @@ export class WhickerCore {
 
     getSizeValue() {
         const sizeMap = {
-            small: 160, // Back to original
-            medium: 215, // Back to original
-            large: 280, // Back to original
+            small: 160,
+            medium: 215,
+            large: 280,
         };
-        return sizeMap[this.size] || 215;
+        if (sizeMap[this.size]) return sizeMap[this.size];
+
+        // Anything else is a wheel size in pixels
+        const pixels = parseInt(this.size, 10);
+        return pixels > 0 ? pixels : sizeMap.medium;
+    }
+
+    // The rest of the layout scales from this variable
+    applySizeVariable() {
+        const target = this.isSlotMode ? this.container : this.root || this.container;
+        const container = target?.classList.contains('whicker-container')
+            ? target
+            : target?.querySelector('.whicker-container');
+        container?.style.setProperty('--wh-wheel-size', `${this.getSizeValue()}px`);
     }
 
     setSize(size) {
@@ -681,17 +699,7 @@ export class WhickerCore {
         // Update canvas controls with new size
         const newSizeValue = this.getSizeValue();
 
-        // Update the CSS variable that drives all scaling
-        const target = this.isSlotMode ? this.container : this.root || this.container;
-        if (target) {
-            const container = target.classList?.contains('whicker-container')
-                ? target
-                : target.querySelector('.whicker-container');
-
-            if (container) {
-                container.style.setProperty('--wh-wheel-size', `${newSizeValue}px`);
-            }
-        }
+        this.applySizeVariable();
 
         // Force update wheel control
         if (this.wheelControl) {

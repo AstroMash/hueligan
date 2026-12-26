@@ -4,6 +4,7 @@ export class BrightnessControl {
         this.canvas = canvas;
         this.options = options;
         this.onChange = options.onChange || (() => {});
+        this.onCommit = options.onCommit || (() => {});
         this.debug = options.debug || false;
         this.color = options.color || { h: 0, s: 100, v: 100 };
 
@@ -102,13 +103,15 @@ export class BrightnessControl {
         this.handleMouseLeave = this.handleMouseLeave.bind(this);
 
         this.canvas.addEventListener('mousedown', this.handleMouseDown);
-        this.canvas.addEventListener('touchstart', this.handleMouseDown, { passive: true });
+        // Not passive: it has to stop the page scrolling and the extra mouse events after a tap
+        this.canvas.addEventListener('touchstart', this.handleMouseDown, { passive: false });
         this.canvas.addEventListener('mouseenter', this.handleMouseEnter);
         this.canvas.addEventListener('mouseleave', this.handleMouseLeave);
         document.addEventListener('mousemove', this.handleMouseMove);
         document.addEventListener('touchmove', this.handleMouseMove, { passive: true });
         document.addEventListener('mouseup', this.handleMouseUp);
         document.addEventListener('touchend', this.handleMouseUp);
+        document.addEventListener('touchcancel', this.handleMouseUp);
         this.canvas.addEventListener('keydown', this.handleKeyDown);
     }
 
@@ -161,6 +164,7 @@ export class BrightnessControl {
 
         if (handled) {
             this.onChange(this.value);
+            this.onCommit(this.value);
             this.render();
             this.updateAccessibility();
             this.announceValueChange();
@@ -169,30 +173,51 @@ export class BrightnessControl {
 
     handleMouseDown(e) {
         this.isDragging = true;
+        this.dragStartValue = this.value;
         this.handleBrightnessSelection(e);
         e.preventDefault();
+        // preventDefault also stops the browser focusing it, and the arrow keys need focus
+        this.canvas.focus({ preventScroll: true });
     }
 
     handleMouseMove(e) {
         if (!this.isDragging) return;
         this.handleBrightnessSelection(e);
-        e.preventDefault();
+        if (!e.touches) e.preventDefault();
     }
 
     handleMouseUp() {
+        if (!this.isDragging) return;
         this.isDragging = false;
+
+        // Apply the last position now, so the final value goes out before the commit
+        if (this.rafId) {
+            cancelAnimationFrame(this.rafId);
+            this.rafId = null;
+            this.performBrightnessSelection(this.pendingEvent);
+        }
+
+        if (this.value !== this.dragStartValue) {
+            this.onCommit(this.value);
+        }
+        this.render();
     }
 
+    // Runs at most once per frame, using the latest position
     handleBrightnessSelection(e) {
+        this.pendingEvent = e;
         if (this.rafId) return;
 
         this.rafId = requestAnimationFrame(() => {
-            this.performBrightnessSelection(e);
             this.rafId = null;
+            this.performBrightnessSelection(this.pendingEvent);
         });
     }
 
     performBrightnessSelection(e) {
+        // The picker may have been removed since this was scheduled
+        if (!this.canvas) return;
+
         const rect = this.canvas.getBoundingClientRect();
         const pageY = e.touches ? e.touches[0].clientY : e.clientY;
         const y = pageY - rect.top;
@@ -403,6 +428,7 @@ export class BrightnessControl {
         document.removeEventListener('touchmove', this.handleMouseMove);
         document.removeEventListener('mouseup', this.handleMouseUp);
         document.removeEventListener('touchend', this.handleMouseUp);
+        document.removeEventListener('touchcancel', this.handleMouseUp);
         this.canvas.removeEventListener('keydown', this.handleKeyDown);
 
         // Remove live region if it exists
@@ -412,6 +438,7 @@ export class BrightnessControl {
         this.liveRegion = null;
 
         // Clear references
+        this.pendingEvent = null;
         this.ctx = null;
         this.canvas = null;
     }

@@ -5,8 +5,8 @@
     "author": "Matt Shultz",
     "license": "MIT",
     "type": "module",
-    "main": "./dist/whicker.cjs",
-    "module": "./dist/whicker.mjs",
+    "main": "./dist/index.cjs",
+    "module": "./dist/index.mjs",
     "types": "./dist/index.d.ts",
     "exports": {
         ".": {
@@ -45,7 +45,7 @@
         "src",
         "README.md",
         "LICENSE",
-        "CHANGELOG.md"
+        "THIRD-PARTY.md"
     ],
     "scripts": {
         "dev": "concurrently \"npm:dev:*\"",

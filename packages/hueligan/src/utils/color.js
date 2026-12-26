@@ -1,3 +1,5 @@
+// Some of these conversions are adapted from Pickr (MIT). See THIRD-PARTY.md.
+
 // Enhanced color utils with parsing, formatting, and manipulation
 // Supports HSV, RGB, HSL, HEX, and RGBA/HSLA/HEXA formats
 

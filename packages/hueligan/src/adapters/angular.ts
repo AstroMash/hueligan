@@ -50,7 +50,7 @@ export class WhickerPickerComponent implements OnInit, OnDestroy, OnChanges, Con
     @Input() value = '#2563eb';
     @Input() theme = 'dark';
     @Input() format = 'hex';
-    @Input() size = 240;
+    @Input() size: string | number = 'medium';
     @Input() alpha = false;
     @Input() disabled = false;
     @Input() ariaLabel = 'Color picker';
@@ -146,7 +146,7 @@ export class WhickerPickerComponent implements OnInit, OnDestroy, OnChanges, Con
     setValue(value: string) { this.picker?.setValue(value); }
     setTheme(theme: string) { this.picker?.setTheme(theme); }
     setFormat(format: string) { this.picker?.setFormat(format); }
-    setSize(size: number) { this.picker?.setSize(size); }
+    setSize(size: string | number) { this.picker?.setSize(size); }
     setAlpha(alpha: boolean) { this.picker?.setAlpha(alpha); }
     focus() { this.picker?.focus(); }
 }

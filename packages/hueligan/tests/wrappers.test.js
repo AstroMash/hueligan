@@ -89,7 +89,7 @@ describe('Framework Wrappers', () => {
             expect(VueComponent.props.value.default).toBe('#2563eb');
             expect(VueComponent.props.theme.default).toBe('dark');
             expect(VueComponent.props.format.default).toBe('hex');
-            expect(VueComponent.props.size.default).toBe(240);
+            expect(VueComponent.props.size.default).toBe('medium');
             expect(VueComponent.props.alpha.default).toBe(false);
             expect(VueComponent.props.disabled.default).toBe(false);
         });
@@ -101,7 +101,7 @@ describe('Framework Wrappers', () => {
             expect(VueComponent.props.value.default).toBe('#2563eb');
             expect(VueComponent.props.theme.default).toBe('dark');
             expect(VueComponent.props.format.default).toBe('hex');
-            expect(VueComponent.props.size.default).toBe(240);
+            expect(VueComponent.props.size.default).toBe('medium');
             expect(VueComponent.props.alpha.default).toBe(false);
             expect(VueComponent.props.disabled.default).toBe(false);
         });

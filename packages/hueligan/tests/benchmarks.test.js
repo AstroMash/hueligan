@@ -10,8 +10,8 @@ describe('Performance Benchmarks', () => {
         const picker = createPicker(container);
         const end = performance.now();
 
-        // Should create in under 1000ms (test environment overhead)
-        expect(end - start).toBeLessThan(1000);
+        // Generous, so a slow machine doesn't fail. This only catches big slowdowns.
+        expect(end - start).toBeLessThan(5000);
 
         picker.destroy();
         document.body.removeChild(container);
@@ -29,8 +29,7 @@ describe('Performance Benchmarks', () => {
         }
         const end = performance.now();
 
-        // 100 updates should complete in under 200ms (test environment overhead)
-        expect(end - start).toBeLessThan(200);
+        expect(end - start).toBeLessThan(2000);
 
         picker.destroy();
         document.body.removeChild(container);

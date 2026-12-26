@@ -4,6 +4,7 @@ export class ColorWheel {
         this.options = options;
         this.size = options.size || 215;
         this.onChange = options.onChange || (() => {});
+        this.onCommit = options.onCommit || (() => {});
         this.debug = options.debug || false;
 
         this.color = { h: 0, s: 0, v: 100 };
@@ -20,10 +21,10 @@ export class ColorWheel {
     init() {
         this.setupCanvas();
         this.setupAccessibility();
+        this.bindEvents();
+        this.setupResizeObserver();
         this.generateColorWheel(() => {
             this.render();
-            this.bindEvents();
-            this.setupResizeObserver();
         });
     }
 
@@ -162,6 +163,8 @@ export class ColorWheel {
         // Convert to image for fast rendering and cache
         const img = new Image();
         img.onload = () => {
+            // The picker may have been removed while the image was loading
+            if (!this.canvas) return;
             this.wheelImage = img;
             this.wheelCache = img;
             this.wheelCacheSize = this.size;
@@ -178,13 +181,14 @@ export class ColorWheel {
         this.handleKeyDown = this.handleKeyDown.bind(this);
 
         this.canvas.addEventListener('mousedown', this.handleMouseDown);
-        this.canvas.addEventListener('touchstart', this.handleMouseDown, { passive: true });
+        // Not passive: it has to stop the page scrolling and the extra mouse events after a tap
+        this.canvas.addEventListener('touchstart', this.handleMouseDown, { passive: false });
         document.addEventListener('mousemove', this.handleMouseMove);
         document.addEventListener('touchmove', this.handleMouseMove, { passive: true });
         document.addEventListener('mouseup', this.handleMouseUp);
         document.addEventListener('touchend', this.handleMouseUp);
+        document.addEventListener('touchcancel', this.handleMouseUp);
         this.canvas.addEventListener('keydown', this.handleKeyDown);
-        this.canvas.addEventListener('wheel', (e) => e.preventDefault(), { passive: true });
     }
 
     handleKeyDown(e) {
@@ -217,6 +221,7 @@ export class ColorWheel {
 
         if (handled) {
             this.onChange(this.color);
+            this.onCommit(this.color);
             this.render();
             this.updateAccessibility();
             this.announceValueChange();
@@ -225,27 +230,44 @@ export class ColorWheel {
 
     handleMouseDown(e) {
         this.isDragging = true;
+        this.dragStartColor = { ...this.color };
         this.handleColorSelection(e);
         e.preventDefault();
+        // preventDefault also stops the browser focusing it, and the arrow keys need focus
+        this.canvas.focus({ preventScroll: true });
     }
 
     handleMouseMove(e) {
         if (!this.isDragging) return;
         this.handleColorSelection(e);
-        e.preventDefault();
+        if (!e.touches) e.preventDefault();
     }
 
     handleMouseUp() {
+        if (!this.isDragging) return;
         this.isDragging = false;
+
+        // Apply the last position now, so the final color goes out before the commit
+        if (this.rafId) {
+            cancelAnimationFrame(this.rafId);
+            this.rafId = null;
+            this.performColorSelection(this.pendingEvent);
+        }
+
+        const { h, s } = this.dragStartColor;
+        if (this.color.h !== h || this.color.s !== s) {
+            this.onCommit(this.color);
+        }
     }
 
-    // Throttled color selection with RAF
+    // Runs at most once per frame, using the latest position
     handleColorSelection(e) {
+        this.pendingEvent = e;
         if (this.rafId) return;
 
         this.rafId = requestAnimationFrame(() => {
-            this.performColorSelection(e);
             this.rafId = null;
+            this.performColorSelection(this.pendingEvent);
         });
     }
 
@@ -491,6 +513,7 @@ export class ColorWheel {
         document.removeEventListener('touchmove', this.handleMouseMove);
         document.removeEventListener('mouseup', this.handleMouseUp);
         document.removeEventListener('touchend', this.handleMouseUp);
+        document.removeEventListener('touchcancel', this.handleMouseUp);
         this.canvas.removeEventListener('keydown', this.handleKeyDown);
 
         // Remove live region if it exists
@@ -501,6 +524,8 @@ export class ColorWheel {
 
         // Clear references
         this.wheelImage = null;
+        this.wheelCache = null;
+        this.pendingEvent = null;
         this.ctx = null;
         this.canvas = null;
     }
