@@ -419,4 +419,66 @@ describe('Huetils', () => {
             });
         });
     });
+
+    describe('input formats', () => {
+        it.each([
+            ['rgb(255 0 0 / 50%)', { r: 255, g: 0, b: 0, a: 0.5 }],
+            ['rgb(100%, 0%, 0%)', { r: 255, g: 0, b: 0, a: 1 }],
+            ['hsl(-120deg 100% 50%)', { r: 0, g: 0, b: 255, a: 1 }],
+            ['hsl(0.5turn, 100%, 50%)', { r: 0, g: 255, b: 255, a: 1 }],
+            ['rgb(300, -20, 0)', { r: 255, g: 0, b: 0, a: 1 }],
+            [' #FF0000 ', { r: 255, g: 0, b: 0, a: 1 }],
+        ])('reads %s', (input, expected) => {
+            expect(hue(input).toRgb()).toEqual(expected);
+        });
+
+        it('reads CMYK and hex objects', () => {
+            expect(hue({ c: 0, m: 100, y: 100, k: 0 }).toHex().hex).toBe(
+                '#ff0000'
+            );
+            expect(hue({ hex: '#0393af' }).toHex().hex).toBe('#0393af');
+        });
+
+        it.each(['#zzzzzz', '#12345', 'rgb(1, 2)', 'rgb(a, b, c)'])(
+            'throws on %s',
+            (input) => {
+                expect(() => hue(input)).toThrow();
+            }
+        );
+    });
+
+    describe('setters', () => {
+        it('accept zero', () => {
+            const color = hue('#0393af');
+            expect((color.hue(0) as Huetils).toHsl().h).toBe(0);
+            expect((color.saturation(0) as Huetils).toHsl().s).toBe(0);
+            expect((color.lightness(0) as Huetils).toHex().hex).toBe('#000000');
+            expect((color.alpha(0) as Huetils).toRgb().a).toBe(0);
+            expect((color.red(0) as Huetils).toRgb().r).toBe(0);
+            expect((color.green(0) as Huetils).toRgb().g).toBe(0);
+            expect((color.blue(0) as Huetils).toRgb().b).toBe(0);
+        });
+    });
+
+    describe('precision', () => {
+        it('changes that cancel out give the same color back', () => {
+            for (let i = 0; i < 0x1000000; i += 4099) {
+                const hex = '#' + i.toString(16).padStart(6, '0');
+                expect(hue(hex).lighten(0).toHex().hex).toBe(hex);
+                expect(hue(hex).adjustHue(77).adjustHue(-77).toHex().hex).toBe(
+                    hex
+                );
+            }
+        });
+
+        it('stops desaturating at gray', () => {
+            expect(hue('#806060').desaturate(0.9).toHsl().s).toBe(0);
+        });
+    });
+
+    it('toHexa keeps the transparency', () => {
+        expect(hue('rgba(255, 0, 0, 0.5)').toHexa()).toEqual({
+            hex: '#ff000080',
+        });
+    });
 });

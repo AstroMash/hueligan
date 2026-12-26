@@ -1,4 +1,4 @@
-export { Huetils, hue } from './color';
+export { Huetils, hue } from './color.js';
 export type {
     Color,
     ColorFormat,
@@ -7,4 +7,4 @@ export type {
     HSVColor,
     CMYKColor,
     ColorConfig,
-} from './color';
+} from './color.js';

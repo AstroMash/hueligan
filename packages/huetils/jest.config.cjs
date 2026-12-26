@@ -8,6 +8,7 @@ module.exports = {
     setupFilesAfterEnv: ['<rootDir>/packages/huetils/src/setupTests.ts'],
     moduleNameMapper: {
         '^@huetopia/(.*)$': '<rootDir>/packages/$1/src',
+        '^(\\.{1,2}/.*)\\.js$': '$1',
     },
     transform: {
         '^.+\\.(ts|tsx)$': 'ts-jest',
