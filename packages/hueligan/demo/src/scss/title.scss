@@ -1,0 +1,79 @@
+.demo-header {
+    text-align: center;
+    padding: 2rem 0;
+    font-family: 'transducer', sans-serif;
+}
+
+.animated-title {
+    font-size: 3.5rem;
+    font-weight: 100;
+    font-style: normal;
+    margin: 0;
+    line-height: 1.2;
+    color: var(--text-primary);
+    cursor: pointer;
+    display: inline-block;
+    position: relative;
+    overflow: visible;
+    font-kerning: none;
+    text-rendering: optimizeSpeed;
+}
+
+.animated-title .char {
+    display: inline-block;
+    position: relative;
+    transform-style: preserve-3d;
+    backface-visibility: hidden;
+    white-space: pre;
+}
+
+.animated-title .word {
+    display: inline-block;
+    position: relative;
+}
+
+.char-group-start,
+.char-group-end {
+    color: var(--text-primary);
+    transition: color 0.2s ease;
+}
+
+.char-group-middle {
+    color: var(--text-primary);
+    opacity: 1;
+    transition: all 0.2s ease;
+}
+
+.animated-title:hover .char-group-middle {
+    opacity: 0.4;
+    color: var(--text-secondary);
+}
+
+.animated-title:hover .char-group-start,
+.animated-title:hover .char-group-end {
+    color: var(--brand);
+}
+
+.subtitle {
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+    margin: 1rem 0 0 0;
+    font-weight: 400;
+}
+
+@media (max-width: 768px) {
+    .animated-title {
+        font-size: 2.5rem;
+    }
+
+    .subtitle {
+        font-size: 1rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animated-title .char {
+        transform: none !important;
+        opacity: 1 !important;
+    }
+}
