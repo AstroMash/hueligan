@@ -1,5 +1,5 @@
 /**
- * Comprehensive Test Suite for Whicker v2.0
+ * Comprehensive Test Suite for Hueligan v2.0
  * Tests ThemeManager, accessibility features, performance optimizations, and framework wrappers
  */
 

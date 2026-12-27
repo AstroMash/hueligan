@@ -2,11 +2,11 @@
  * Web Component tests - Critical path
  */
 
-import { WhickerElement } from '../src/element.js';
+import { HueliganElement } from '../src/element.js';
 
-// Mock WhickerCore since we're testing the element wrapper
+// Mock HueliganCore since we're testing the element wrapper
 jest.mock('../src/core.js', () => ({
-    WhickerCore: jest.fn().mockImplementation(function (_options) {
+    HueliganCore: jest.fn().mockImplementation(function (_options) {
         this.getValue = jest.fn().mockReturnValue({
             hex: '#2563eb',
             rgb: [37, 99, 235],
@@ -26,16 +26,16 @@ jest.mock('../src/core.js', () => ({
     }),
 }));
 
-describe('WhickerElement Web Component - Critical Path', () => {
+describe('HueliganElement Web Component - Critical Path', () => {
     let element;
 
     beforeEach(() => {
         // Define custom element if not already defined
-        if (!customElements.get('whicker-picker')) {
-            customElements.define('whicker-picker', WhickerElement);
+        if (!customElements.get('hueligan-picker')) {
+            customElements.define('hueligan-picker', HueliganElement);
         }
 
-        element = document.createElement('whicker-picker');
+        element = document.createElement('hueligan-picker');
     });
 
     afterEach(() => {
@@ -49,22 +49,22 @@ describe('WhickerElement Web Component - Critical Path', () => {
             document.body.appendChild(element);
 
             expect(element.shadowRoot).toBeTruthy();
-            expect(element._whicker).toBeTruthy();
+            expect(element._hueligan).toBeTruthy();
             expect(element._initialized).toBe(true);
         });
 
         test('cleans up when disconnected from DOM', () => {
             document.body.appendChild(element);
-            const whicker = element._whicker;
+            const hueligan = element._hueligan;
 
             document.body.removeChild(element);
 
-            expect(whicker.dispose).toHaveBeenCalled();
-            expect(element._whicker).toBeNull();
+            expect(hueligan.dispose).toHaveBeenCalled();
+            expect(element._hueligan).toBeNull();
         });
 
         test('observed attributes are correct', () => {
-            const observed = WhickerElement.observedAttributes;
+            const observed = HueliganElement.observedAttributes;
             expect(observed).toContain('theme');
             expect(observed).toContain('format');
             expect(observed).toContain('size');
@@ -163,7 +163,7 @@ describe('WhickerElement Web Component - Critical Path', () => {
 
         test('focus method delegates to core', () => {
             element.focus();
-            expect(element._whicker.focus).toHaveBeenCalled();
+            expect(element._hueligan.focus).toHaveBeenCalled();
         });
     });
 
@@ -172,8 +172,8 @@ describe('WhickerElement Web Component - Critical Path', () => {
             document.body.appendChild(element);
         });
 
-        test('dispatches whicker:change event', (done) => {
-            element.addEventListener('whicker:change', (e) => {
+        test('dispatches hueligan:change event', (done) => {
+            element.addEventListener('hueligan:change', (e) => {
                 expect(e.detail).toBeTruthy();
                 expect(e.bubbles).toBe(true);
                 expect(e.composed).toBe(true);
@@ -181,12 +181,12 @@ describe('WhickerElement Web Component - Critical Path', () => {
             });
 
             // Simulate change from core
-            const changeHandler = element._whicker.constructor.mock.calls[0][0].onChange;
+            const changeHandler = element._hueligan.constructor.mock.calls[0][0].onChange;
             changeHandler({ hex: '#ff0000' });
         });
 
-        test('dispatches whicker:input event', (done) => {
-            element.addEventListener('whicker:input', (e) => {
+        test('dispatches hueligan:input event', (done) => {
+            element.addEventListener('hueligan:input', (e) => {
                 expect(e.detail).toBeTruthy();
                 expect(e.bubbles).toBe(true);
                 expect(e.composed).toBe(true);
@@ -194,7 +194,7 @@ describe('WhickerElement Web Component - Critical Path', () => {
             });
 
             // Simulate input from core
-            const inputHandler = element._whicker.constructor.mock.calls[0][0].onInput;
+            const inputHandler = element._hueligan.constructor.mock.calls[0][0].onInput;
             inputHandler({ hex: '#00ff00' });
         });
 
@@ -202,13 +202,13 @@ describe('WhickerElement Web Component - Critical Path', () => {
             const handler = jest.fn();
 
             element.on('change', handler);
-            element.dispatchEvent(new CustomEvent('whicker:change'));
+            element.dispatchEvent(new CustomEvent('hueligan:change'));
             expect(handler).toHaveBeenCalled();
 
             handler.mockClear();
 
             element.off('change', handler);
-            element.dispatchEvent(new CustomEvent('whicker:change'));
+            element.dispatchEvent(new CustomEvent('hueligan:change'));
             expect(handler).not.toHaveBeenCalled();
         });
     });
@@ -222,21 +222,21 @@ describe('WhickerElement Web Component - Critical Path', () => {
             const shadowRoot = element.shadowRoot;
             expect(shadowRoot).toBeTruthy();
 
-            const container = shadowRoot.querySelector('.whicker-container');
+            const container = shadowRoot.querySelector('.hueligan-container');
             expect(container).toBeTruthy();
 
             // The core puts the wheel or square in here, and it's mocked in this file
-            const area = shadowRoot.querySelector('.whicker-controls-group');
+            const area = shadowRoot.querySelector('.hueligan-controls-group');
             expect(area).toBeTruthy();
 
-            const inputControls = shadowRoot.querySelector('.whicker-input-controls');
+            const inputControls = shadowRoot.querySelector('.hueligan-input-controls');
             expect(inputControls).toBeTruthy();
         });
 
         test('applies theme data attribute', () => {
             element.setAttribute('theme', 'ocean');
-            const container = element.shadowRoot.querySelector('.whicker-container');
-            expect(container.getAttribute('data-whicker-theme')).toBe('ocean');
+            const container = element.shadowRoot.querySelector('.hueligan-container');
+            expect(container.getAttribute('data-hueligan-theme')).toBe('ocean');
         });
     });
 });

@@ -4,14 +4,15 @@ import { BrightnessControl } from '../controls/brightness-control.js';
 import { registerArea } from './registry.js';
 
 /**
- * Whicker's look: a hue and saturation wheel with a brightness bar beside it
+ * Hueligan's look: a hue and saturation wheel with a brightness bar beside it
  */
 export class WheelArea {
     constructor(host, options) {
         // The two parts can go in containers the page already has, or be made here
-        this.wheelContainer = options.wheelContainer || this.addPart(host, 'whicker-wheel-control');
+        this.wheelContainer =
+            options.wheelContainer || this.addPart(host, 'hueligan-wheel-control');
         this.brightnessContainer =
-            options.brightnessContainer || this.addPart(host, 'whicker-brightness-control');
+            options.brightnessContainer || this.addPart(host, 'hueligan-brightness-control');
 
         this.wheelControl = new ColorWheel(this.addCanvas(this.wheelContainer, 'wheel-canvas'), {
             size: options.size,

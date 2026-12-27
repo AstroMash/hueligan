@@ -1,23 +1,14 @@
 import { createElement, getDocument, getWindow } from './utils/dom.js';
-import { ColorUtils } from './utils/color.js';
+import { ColorUtils, readColor } from './utils/color.js';
 
 const GAP = 8; // Between the picker and what opened it, and around the edge of the window
 
-const NUMBER = '\\s*\\d*\\.?\\d+';
-const READABLE = [
-    /^#?([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i,
-    new RegExp(`^rgba?\\(${NUMBER}(\\s*,${NUMBER}){2}(\\s*,${NUMBER})?\\s*\\)$`),
-    new RegExp(`^hs[lv]a?\\(${NUMBER}(deg)?(\\s*,${NUMBER}%?){2}(\\s*,${NUMBER})?\\s*\\)$`),
-];
-
-/**
- * Reads a color someone typed. Gives null for anything that isn't one yet.
- */
-export function readColor(text) {
-    const clean = text.trim().toLowerCase();
-    if (!READABLE.some((pattern) => pattern.test(clean))) return null;
-    const { h, s, v, a } = ColorUtils.parseColor(clean);
-    return s <= 100 && v <= 100 && a <= 1 ? { h: h > 360 ? h % 360 : h, s, v, a } : null;
+// What's in a field, or null when it isn't a color yet
+export function readField(text) {
+    const color = readColor(text);
+    if (!color) return null;
+    const { s, v, a } = color;
+    return Math.min(s, v, a) >= 0 && s <= 100 && v <= 100 && a <= 1 ? color : null;
 }
 
 /**
@@ -35,7 +26,7 @@ export class Opener {
         this.cleanups = [];
 
         this.popup = createElement('div');
-        this.popup.className = 'whicker-popup';
+        this.popup.className = 'hueligan-popup';
         this.popup.setAttribute('role', 'dialog');
         this.popup.setAttribute('aria-label', 'Color picker');
         this.popup.setAttribute('tabindex', '-1');
@@ -65,20 +56,20 @@ export class Opener {
 
     makeTrigger(mode) {
         this.trigger = createElement('div');
-        this.trigger.className = `whicker-trigger whicker-trigger--${mode}`;
-        this.trigger.setAttribute('data-whicker-theme', this.core.theme);
+        this.trigger.className = `hueligan-trigger hueligan-trigger--${mode}`;
+        this.trigger.setAttribute('data-hueligan-theme', this.core.theme);
 
         this.button = createElement('button');
         this.button.type = 'button';
-        this.button.className = 'whicker-swatch';
-        this.button.appendChild(createElement('span')).className = 'whicker-swatch-color';
+        this.button.className = 'hueligan-swatch';
+        this.button.appendChild(createElement('span')).className = 'hueligan-swatch-color';
         this.trigger.appendChild(this.button);
         this.useButton(this.button);
 
         if (mode === 'input') {
             this.field = createElement('input');
             this.field.type = 'text';
-            this.field.className = 'whicker-field';
+            this.field.className = 'hueligan-field';
             this.field.setAttribute('aria-label', 'Color');
             this.trigger.appendChild(this.field);
             this.useField(this.field);
@@ -101,7 +92,7 @@ export class Opener {
                 if (value === null) element.removeAttribute(name);
                 else element.setAttribute(name, value);
             });
-            element.style.removeProperty('--whicker-color');
+            element.style.removeProperty('--hueligan-color');
         });
 
         if (element.localName !== 'input') {
@@ -111,7 +102,7 @@ export class Opener {
         }
 
         // The field's own color wins. An empty field stays empty until something is picked.
-        const color = readColor(element.value);
+        const color = readField(element.value);
         if (color) this.core.color = this.withAlphaSetting(color);
         this.core.update();
         this.field = element;
@@ -162,7 +153,7 @@ export class Opener {
 
     readField() {
         if (this.sending) return;
-        const color = readColor(this.field.value);
+        const color = readField(this.field.value);
         const empty = this.attached && !this.field.value.trim();
         this.field.setAttribute('aria-invalid', String(!color && !empty));
         if (!color) return;
@@ -224,7 +215,7 @@ export class Opener {
     update() {
         const { h, s, v, a } = this.core.color;
         const { r, g, b } = ColorUtils.hsvToRgb(h, s, v);
-        this.trigger.style.setProperty('--whicker-color', `rgba(${r}, ${g}, ${b}, ${a ?? 1})`);
+        this.trigger.style.setProperty('--hueligan-color', `rgba(${r}, ${g}, ${b}, ${a ?? 1})`);
 
         if (this.attached) return;
         const text = ColorUtils.formatColor(this.core.color, this.core.format);
@@ -233,7 +224,7 @@ export class Opener {
     }
 
     setTheme(theme) {
-        if (!this.attached) this.trigger.setAttribute('data-whicker-theme', theme);
+        if (!this.attached) this.trigger.setAttribute('data-hueligan-theme', theme);
     }
 
     setDisabled(disabled) {

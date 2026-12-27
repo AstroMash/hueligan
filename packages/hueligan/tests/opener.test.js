@@ -1,6 +1,6 @@
 import '../src/element.js';
 import { createPicker } from '../src/factory.js';
-import { readColor } from '../src/opener.js';
+import { readField } from '../src/opener.js';
 import { ColorUtils } from '../src/utils/color.js';
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -54,8 +54,8 @@ describe('Ways to open the picker', () => {
 
     test('inline is the default, and always open', async () => {
         await make();
-        expect($('.whicker-popup')).toBeNull();
-        expect($('.whicker-container').hidden).toBe(false);
+        expect($('.hueligan-popup')).toBeNull();
+        expect($('.hueligan-container').hidden).toBe(false);
         expect($('.wheel-canvas')).toBeTruthy();
         expect(picker.isOpen()).toBe(true);
     });
@@ -63,9 +63,9 @@ describe('Ways to open the picker', () => {
     describe('swatch', () => {
         test('starts closed, without drawing the wheel yet', async () => {
             await make({ mode: 'swatch' });
-            expect($('.whicker-swatch')).toBeTruthy();
-            expect($('.whicker-field')).toBeNull();
-            expect($('.whicker-popup').hidden).toBe(true);
+            expect($('.hueligan-swatch')).toBeTruthy();
+            expect($('.hueligan-field')).toBeNull();
+            expect($('.hueligan-popup').hidden).toBe(true);
             expect($('canvas')).toBeNull();
             expect(picker.isOpen()).toBe(false);
             expect(picker.getValue().hex).toBe('#2563EB');
@@ -73,14 +73,14 @@ describe('Ways to open the picker', () => {
 
         test('a click opens it and moves the focus in, and another closes it', async () => {
             await make({ mode: 'swatch' });
-            const swatch = $('.whicker-swatch');
+            const swatch = $('.hueligan-swatch');
             swatch.click();
-            expect($('.whicker-popup').hidden).toBe(false);
+            expect($('.hueligan-popup').hidden).toBe(false);
             expect(swatch.getAttribute('aria-expanded')).toBe('true');
             expect(document.activeElement).toBe($('.wheel-canvas'));
             expect(on.onOpen).toHaveBeenCalledTimes(1);
             swatch.click();
-            expect($('.whicker-popup').hidden).toBe(true);
+            expect($('.hueligan-popup').hidden).toBe(true);
             expect(swatch.getAttribute('aria-expanded')).toBe('false');
             expect(on.onClose).toHaveBeenCalledTimes(1);
         });
@@ -92,7 +92,7 @@ describe('Ways to open the picker', () => {
             picker.open();
             press($('.wheel-canvas'), 'Escape');
             expect(picker.isOpen()).toBe(false);
-            expect(document.activeElement).toBe($('.whicker-swatch'));
+            expect(document.activeElement).toBe($('.hueligan-swatch'));
             expect(outer).not.toHaveBeenCalled();
             document.body.removeEventListener('keydown', outer);
         });
@@ -100,7 +100,7 @@ describe('Ways to open the picker', () => {
         test('a press outside closes it, and one inside does not', async () => {
             await make({ mode: 'swatch' });
             picker.open();
-            fire($('.whicker-input-controls'), 'pointerdown');
+            fire($('.hueligan-input-controls'), 'pointerdown');
             expect(picker.isOpen()).toBe(true);
             fire(document.body, 'pointerdown');
             expect(picker.isOpen()).toBe(false);
@@ -109,10 +109,10 @@ describe('Ways to open the picker', () => {
         test('shows the color, in the button and to screen readers', async () => {
             await make({ mode: 'swatch' });
             picker.setValue('#ff0000');
-            expect($('.whicker-trigger').style.getPropertyValue('--whicker-color')).toBe(
+            expect($('.hueligan-trigger').style.getPropertyValue('--hueligan-color')).toBe(
                 'rgba(255, 0, 0, 1)'
             );
-            expect($('.whicker-swatch').getAttribute('aria-label')).toContain('#FF0000');
+            expect($('.hueligan-swatch').getAttribute('aria-label')).toContain('#FF0000');
         });
 
         test('disabling closes it and keeps it closed', async () => {
@@ -120,18 +120,18 @@ describe('Ways to open the picker', () => {
             picker.open();
             picker.setDisabled(true);
             expect(picker.isOpen()).toBe(false);
-            expect($('.whicker-swatch').disabled).toBe(true);
+            expect($('.hueligan-swatch').disabled).toBe(true);
             picker.open();
             expect(picker.isOpen()).toBe(false);
         });
 
         test('works with the square', async () => {
             await make({ mode: 'swatch', shape: 'square' });
-            expect($('.whicker-square')).toBeNull();
+            expect($('.hueligan-square')).toBeNull();
             picker.open();
             await flush();
-            expect($('.whicker-square')).toBeTruthy();
-            expect(document.activeElement).toBe($('.whicker-square'));
+            expect($('.hueligan-square')).toBeTruthy();
+            expect(document.activeElement).toBe($('.hueligan-square'));
         });
 
         test('asked to open before it is ready, it opens once it is', async () => {
@@ -145,7 +145,7 @@ describe('Ways to open the picker', () => {
     describe('input', () => {
         test('typing a color picks it, and leaving the field commits once', async () => {
             await make({ mode: 'input' });
-            const field = $('.whicker-field');
+            const field = $('.hueligan-field');
             expect(field.value).toBe('#2563EB');
             type(field, 'f00');
             expect(on.onInput).toHaveBeenCalledTimes(1);
@@ -160,7 +160,7 @@ describe('Ways to open the picker', () => {
 
         test('something that is not a color is marked, then put back', async () => {
             await make({ mode: 'input' });
-            const field = $('.whicker-field');
+            const field = $('.hueligan-field');
             type(field, 'blurple');
             expect(field.getAttribute('aria-invalid')).toBe('true');
             expect(on.onInput).not.toHaveBeenCalled();
@@ -172,7 +172,7 @@ describe('Ways to open the picker', () => {
 
         test('a click opens it but leaves the focus in the field; arrow down moves in', async () => {
             await make({ mode: 'input' });
-            const field = $('.whicker-field');
+            const field = $('.hueligan-field');
             field.focus();
             field.click();
             expect(picker.isOpen()).toBe(true);
@@ -183,7 +183,7 @@ describe('Ways to open the picker', () => {
 
         test('follows the format, and shows opacity when there is some', async () => {
             await make({ mode: 'input', format: 'rgb', alpha: true });
-            const field = $('.whicker-field');
+            const field = $('.hueligan-field');
             expect(field.value).toBe('rgb(37, 99, 235)');
             picker.setValue('#2563eb80');
             expect(field.value).toBe('rgba(37, 99, 235, 0.5)');
@@ -196,7 +196,7 @@ describe('Ways to open the picker', () => {
         test('opens from a button on the page, and leaves it as it was', async () => {
             const button = onPage('<button id="mine">Color</button>');
             await make({ attach: '#mine' });
-            expect($('.whicker-swatch')).toBeNull();
+            expect($('.hueligan-swatch')).toBeNull();
             button.click();
             expect(picker.isOpen()).toBe(true);
             expect(button.getAttribute('aria-expanded')).toBe('true');
@@ -256,7 +256,7 @@ describe('Ways to open the picker', () => {
             const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
             await make({ attach: '#nope' });
             expect(warn).toHaveBeenCalledWith(expect.stringContaining('#nope'));
-            expect($('.whicker-swatch')).toBeTruthy();
+            expect($('.hueligan-swatch')).toBeTruthy();
         });
     });
 
@@ -265,13 +265,13 @@ describe('Ways to open the picker', () => {
         picker.setValue('#ff0000');
         picker.setMode('input');
         await flush();
-        expect($('.whicker-field').value).toBe('#FF0000');
-        expect(host.querySelectorAll('.whicker-trigger')).toHaveLength(1);
+        expect($('.hueligan-field').value).toBe('#FF0000');
+        expect(host.querySelectorAll('.hueligan-trigger')).toHaveLength(1);
         picker.setMode('inline');
         await flush();
-        expect($('.whicker-trigger')).toBeNull();
-        expect($('.whicker-popup')).toBeNull();
-        expect($('.whicker-container').hidden).toBe(false);
+        expect($('.hueligan-trigger')).toBeNull();
+        expect($('.hueligan-popup')).toBeNull();
+        expect($('.hueligan-container').hidden).toBe(false);
         expect(host.querySelectorAll('.wheel-canvas')).toHaveLength(1);
         expect(picker.getValue().hex).toBe('#FF0000');
     });
@@ -286,7 +286,7 @@ describe('Ways to open the picker', () => {
 
     test('a button outside the web component can open it and hand over the focus', async () => {
         const button = onPage('<button id="mine">Color</button>');
-        const element = document.createElement('whicker-picker');
+        const element = document.createElement('hueligan-picker');
         element.setAttribute('attach', '#mine');
         document.body.appendChild(element);
         await flush();
@@ -298,14 +298,14 @@ describe('Ways to open the picker', () => {
     });
 
     test('works on the web component', async () => {
-        const element = document.createElement('whicker-picker');
+        const element = document.createElement('hueligan-picker');
         element.setAttribute('mode', 'swatch');
         const seen = [];
         ['open', 'close'].forEach((name) => element.on(name, () => seen.push(name)));
         document.body.appendChild(element);
         await flush();
         const inside = element.shadowRoot;
-        inside.querySelector('.whicker-swatch').click();
+        inside.querySelector('.hueligan-swatch').click();
         expect(element.isOpen).toBe(true);
         expect(inside.activeElement).toBe(inside.querySelector('.wheel-canvas'));
         press(inside.querySelector('.wheel-canvas'), 'Escape');
@@ -322,14 +322,17 @@ test.each([
     ['rgba(255,0,0,.5)', '#FF0000'],
     ['hsl(120, 100%, 50%)', '#00FF00'],
     ['hsv(480deg, 100%, 100%)', '#00FF00'],
+    ['rgb(255 0 0 / 50%)', '#FF0000'],
+    ['rgb(100%, 0%, 0%)', '#FF0000'],
+    ['hsl(-0.5turn 100% 50%)', '#00FFFF'],
 ])('reads %s', (text, hex) => {
-    const { h, s, v } = readColor(text);
+    const { h, s, v } = readField(text);
     expect('#' + ColorUtils.hsvToHex(h, s, v)).toBe(hex);
 });
 
 test.each(['', '#', '#ff', '#fffff', '#zzz', 'rgb(1, 2)', 'rgb(300, 0, 0)', 'hsl(0, 200%, 50%)'])(
     'does not read "%s"',
-    (text) => expect(readColor(text)).toBeNull()
+    (text) => expect(readField(text)).toBeNull()
 );
 
 test('no opacity stays no opacity when written out', () => {

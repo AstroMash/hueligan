@@ -58,22 +58,22 @@ export class SquareArea {
         this.color = { a: 1, ...options.color };
 
         this.root = createElement('div');
-        this.root.className = 'whicker-square-area';
+        this.root.className = 'hueligan-square-area';
         this.root.innerHTML = `
-            <div class="whicker-square"><div class="whicker-thumb"></div></div>
-            <div class="whicker-square-row">
-                <div class="whicker-preview"><div class="whicker-preview-color"></div></div>
-                <div class="whicker-sliders">
-                    <div class="whicker-slider whicker-hue-slider"><div class="whicker-thumb"></div></div>
-                    <div class="whicker-slider whicker-alpha-slider"><div class="whicker-thumb"></div></div>
+            <div class="hueligan-square"><div class="hueligan-thumb"></div></div>
+            <div class="hueligan-square-row">
+                <div class="hueligan-preview"><div class="hueligan-preview-color"></div></div>
+                <div class="hueligan-sliders">
+                    <div class="hueligan-slider hueligan-hue-slider"><div class="hueligan-thumb"></div></div>
+                    <div class="hueligan-slider hueligan-alpha-slider"><div class="hueligan-thumb"></div></div>
                 </div>
             </div>
         `;
         host.appendChild(this.root);
 
-        this.square = this.root.querySelector('.whicker-square');
-        this.hue = this.root.querySelector('.whicker-hue-slider');
-        this.alpha = this.root.querySelector('.whicker-alpha-slider');
+        this.square = this.root.querySelector('.hueligan-square');
+        this.hue = this.root.querySelector('.hueligan-hue-slider');
+        this.alpha = this.root.querySelector('.hueligan-alpha-slider');
 
         this.makeSlider(this.square, 'Color saturation and brightness selector', 100, {
             onMove: (x, y) => this.pick({ s: x * 100, v: (1 - y) * 100 }),
@@ -168,7 +168,7 @@ export class SquareArea {
     }
 
     setSize() {
-        // Sized by CSS, from --wh-wheel-size
+        // Sized by CSS, from --hg-wheel-size
     }
 
     setAlpha(shown) {
@@ -183,10 +183,10 @@ export class SquareArea {
         const { h, s, v, a } = this.color;
         const { r, g, b } = ColorUtils.hsvToRgb(h, s, v);
         const style = this.root.style;
-        style.setProperty('--wh-hue', `hsl(${h}, 100%, 50%)`);
-        style.setProperty('--wh-color', `rgb(${r}, ${g}, ${b})`);
-        style.setProperty('--wh-color-clear', `rgba(${r}, ${g}, ${b}, 0)`);
-        style.setProperty('--wh-color-alpha', `rgba(${r}, ${g}, ${b}, ${a})`);
+        style.setProperty('--hg-hue', `hsl(${h}, 100%, 50%)`);
+        style.setProperty('--hg-color', `rgb(${r}, ${g}, ${b})`);
+        style.setProperty('--hg-color-clear', `rgba(${r}, ${g}, ${b}, 0)`);
+        style.setProperty('--hg-color-alpha', `rgba(${r}, ${g}, ${b}, ${a})`);
 
         this.place(this.square, s / 100, 1 - v / 100);
         this.place(this.hue, h / 360);

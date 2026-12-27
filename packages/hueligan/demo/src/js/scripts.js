@@ -1,5 +1,5 @@
-// Demo page functionality (separate from Whicker theming)
-import { ThemeManager } from 'whicker-src/themes/theme-manager.js';
+// Demo page functionality (separate from Hueligan theming)
+import { ThemeManager } from 'hueligan-src/themes/theme-manager.js';
 
 let demoTheme = 'light';
 document.body.dataset.theme = demoTheme;
@@ -17,7 +17,7 @@ const clearConsoleBtn = document.getElementById('clear-console');
 
 // Option controls
 const nativePickerInput = document.getElementById('native-picker');
-const whickerThemeSelect = document.getElementById('whicker-theme');
+const hueliganThemeSelect = document.getElementById('hueligan-theme');
 const formatSelect = document.getElementById('format');
 const modeSelect = document.getElementById('mode');
 const shapeSelect = document.getElementById('shape');
@@ -27,7 +27,7 @@ const disabledCheckbox = document.getElementById('disabled');
 
 // Populate theme selector dynamically from ThemeManager
 function populateThemeSelector() {
-    whickerThemeSelect.innerHTML = ''; // Clear existing options
+    hueliganThemeSelect.innerHTML = ''; // Clear existing options
 
     const themes = ThemeManager.getThemeNames();
     themes.sort();
@@ -42,7 +42,7 @@ function populateThemeSelector() {
             .replace(' 2', ' (Alt)'); // Handle renamed duplicates
         option.textContent = displayName;
         if (name === 'dark') option.selected = true;
-        whickerThemeSelect.appendChild(option);
+        hueliganThemeSelect.appendChild(option);
     });
 }
 
@@ -76,13 +76,13 @@ function logEvent(eventType, data) {
 }
 
 // Listen to picker events
-picker.addEventListener('whicker:change', (e) => {
-    logEvent('whicker:change', e.detail);
+picker.addEventListener('hueligan:change', (e) => {
+    logEvent('hueligan:change', e.detail);
     updateDisplay(e.detail);
 });
 
-picker.addEventListener('whicker:input', (e) => {
-    logEvent('whicker:input', e.detail);
+picker.addEventListener('hueligan:input', (e) => {
+    logEvent('hueligan:input', e.detail);
     updateDisplay(e.detail);
 });
 
@@ -153,7 +153,7 @@ nativePickerInput.addEventListener('input', (e) => {
     picker.setValue(e.target.value);
 });
 
-whickerThemeSelect.addEventListener('change', (e) => {
+hueliganThemeSelect.addEventListener('change', (e) => {
     picker.setTheme(e.target.value);
 });
 
@@ -189,7 +189,7 @@ disabledCheckbox.addEventListener('change', (e) => {
     }
 });
 
-// Demo theme toggle (separate from Whicker theme)
+// Demo theme toggle (separate from Hueligan theme)
 let isDarkDemoTheme = demoTheme === 'dark';
 demoThemeToggle.addEventListener('click', () => {
     isDarkDemoTheme = !isDarkDemoTheme;

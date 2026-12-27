@@ -7,8 +7,7 @@ export default defineConfig({
     resolve: {
         alias: {
             '@huetopia/huetils': resolve(__dirname, '../huetils/src'),
-            '@huetopia/hueligan': resolve(__dirname, '../hueligan/src'),
-            '@huetopia/gradiator': resolve(__dirname, '../gradiator/src'),
+            'hueligan/react': resolve(__dirname, '../hueligan/src/adapters/react.jsx'),
         },
     },
 });

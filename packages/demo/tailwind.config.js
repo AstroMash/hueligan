@@ -1,7 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-    // hueligan's own classes are in its source, so scan that too.
-    content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}', '../hueligan/src/**/*.{ts,tsx}'],
+    content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
     theme: {
         extend: {
             colors: {

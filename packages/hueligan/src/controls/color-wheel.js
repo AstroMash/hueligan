@@ -72,7 +72,7 @@ export class ColorWheel {
             this.liveRegion = document.createElement('div');
             this.liveRegion.setAttribute('aria-live', 'polite');
             this.liveRegion.setAttribute('aria-atomic', 'true');
-            this.liveRegion.className = 'sr-only';
+            this.liveRegion.className = 'hueligan-sr-only';
             const parent = this.canvas.parentElement || document.body;
             parent.appendChild(this.liveRegion);
         }
@@ -274,7 +274,7 @@ export class ColorWheel {
     performColorSelection(e) {
         // Check if canvas still exists (may be disposed during async operations)
         if (!this.canvas) return;
-        
+
         const rect = this.canvas.getBoundingClientRect();
         const pageX = e.touches ? e.touches[0].clientX : e.clientX;
         const pageY = e.touches ? e.touches[0].clientY : e.clientY;

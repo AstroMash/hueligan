@@ -77,11 +77,11 @@ describe('input while dragging, change when you let go', () => {
     });
 });
 
-describe('<whicker-picker>', () => {
-    test('sends whicker:change, and keeps working after it is moved', () => {
-        const element = document.createElement('whicker-picker');
+describe('<hueligan-picker>', () => {
+    test('sends hueligan:change, and keeps working after it is moved', () => {
+        const element = document.createElement('hueligan-picker');
         const onChange = jest.fn();
-        element.addEventListener('whicker:change', (e) => onChange(e.detail.hex));
+        element.addEventListener('hueligan:change', (e) => onChange(e.detail.hex));
         document.body.appendChild(element);
 
         const click = () => {
@@ -110,15 +110,15 @@ describe('<whicker-picker>', () => {
     });
 
     test('a size in pixels reaches the wheel and the layout', () => {
-        const element = document.createElement('whicker-picker');
+        const element = document.createElement('hueligan-picker');
         element.setAttribute('size', '300');
         document.body.appendChild(element);
-        const box = element.shadowRoot.querySelector('.whicker-container');
-        expect(element._whicker.wheelControl.size).toBe(300);
-        expect(box.style.getPropertyValue('--wh-wheel-size')).toBe('300px');
+        const box = element.shadowRoot.querySelector('.hueligan-container');
+        expect(element._hueligan.wheelControl.size).toBe(300);
+        expect(box.style.getPropertyValue('--hg-wheel-size')).toBe('300px');
         element.size = 'small';
-        expect(element._whicker.wheelControl.size).toBe(160);
-        expect(box.style.getPropertyValue('--wh-wheel-size')).toBe('160px');
+        expect(element._hueligan.wheelControl.size).toBe(160);
+        expect(box.style.getPropertyValue('--hg-wheel-size')).toBe('160px');
         element.remove();
     });
 });

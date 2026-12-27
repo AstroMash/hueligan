@@ -92,7 +92,7 @@ export class TextInputControl {
                     this.hiddenInput.blur();
 
                     // Shake animation
-                    this.root.style.animation = 'shake 200ms ease-in-out';
+                    this.root.style.animation = 'hueligan-shake 200ms ease-in-out';
                     setTimeout(() => {
                         this.root.style.animation = '';
                     }, 200);

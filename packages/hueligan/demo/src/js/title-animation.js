@@ -67,7 +67,7 @@ function initializeSplitTextAnimation() {
 
     const chars = splitText.chars;
 
-    // "Whicker Playground" character breakdown
+    // "Hueligan Playground" character breakdown
     const startChars = chars.slice(0, 2); // "Wh"
     const middleChars = chars.slice(2, 6); // "icke"
     const endChars = chars.slice(6); // "r Playground"

@@ -16,13 +16,13 @@ describe('ThemeManager - Critical Path', () => {
                 name: 'test',
                 colors: {
                     bg: '#000000',
-                    text: '#ffffff'
-                }
+                    text: '#ffffff',
+                },
             };
 
             ThemeManager.register('test', theme);
             const retrieved = ThemeManager.getTheme('test');
-            
+
             expect(retrieved).toBeTruthy();
             expect(retrieved.name).toBe('test');
             expect(retrieved.colors.bg).toBe('#000000');
@@ -32,7 +32,7 @@ describe('ThemeManager - Critical Path', () => {
         test('returns theme names', () => {
             ThemeManager.register('theme1', { colors: { bg: '#000' } });
             ThemeManager.register('theme2', { colors: { bg: '#fff' } });
-            
+
             const names = ThemeManager.getThemeNames();
             expect(names).toContain('theme1');
             expect(names).toContain('theme2');
@@ -56,15 +56,15 @@ describe('ThemeManager - Critical Path', () => {
                 colors: {
                     bg: '#000000',
                     text: '#ffffff',
-                    border: '#333333'
-                }
+                    border: '#333333',
+                },
             });
 
             ThemeManager.register('child', {
                 extends: 'base',
                 colors: {
-                    bg: '#111111' // Override only bg
-                }
+                    bg: '#111111', // Override only bg
+                },
             });
 
             const child = ThemeManager.getTheme('child');
@@ -76,7 +76,7 @@ describe('ThemeManager - Critical Path', () => {
         test('handles missing parent gracefully', () => {
             ThemeManager.register('orphan', {
                 extends: 'non-existent',
-                colors: { bg: '#000' }
+                colors: { bg: '#000' },
             });
 
             const orphan = ThemeManager.getTheme('orphan');
@@ -88,7 +88,7 @@ describe('ThemeManager - Critical Path', () => {
         test('exports theme as JSON', () => {
             const theme = {
                 name: 'exportable',
-                colors: { bg: '#123456' }
+                colors: { bg: '#123456' },
             };
 
             ThemeManager.register('exportable', theme);
@@ -104,8 +104,8 @@ describe('ThemeManager - Critical Path', () => {
                 name: 'imported',
                 colors: {
                     bg: '#abcdef',
-                    text: '#123456'
-                }
+                    text: '#123456',
+                },
             };
 
             const json = JSON.stringify(themeData);
@@ -134,19 +134,19 @@ describe('ThemeManager - Critical Path', () => {
             ThemeManager.register('css-test', {
                 colors: {
                     bg: '#ffffff',
-                    'focus-ring': '#0066ff'
+                    'focus-ring': '#0066ff',
                 },
                 dimensions: {
                     'wheel-size': 240,
-                    spacing: '16px'
-                }
+                    spacing: '16px',
+                },
             });
 
             const vars = ThemeManager.getCSSVariables('css-test');
-            expect(vars['--wh-bg']).toBe('#ffffff');
-            expect(vars['--wh-focus-ring']).toBe('#0066ff');
-            expect(vars['--wh-wheel-size']).toBe('240px');
-            expect(vars['--wh-spacing']).toBe('16px');
+            expect(vars['--hg-bg']).toBe('#ffffff');
+            expect(vars['--hg-focus-ring']).toBe('#0066ff');
+            expect(vars['--hg-wheel-size']).toBe('240px');
+            expect(vars['--hg-spacing']).toBe('16px');
         });
 
         test('returns null for non-existent theme', () => {
@@ -164,7 +164,7 @@ describe('ThemeManager - Critical Path', () => {
 
             expect(callback).toHaveBeenCalledWith({
                 event: 'register',
-                theme: 'event-test'
+                theme: 'event-test',
             });
 
             unsubscribe();

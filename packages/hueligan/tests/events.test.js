@@ -1,11 +1,11 @@
 import { describe, test, expect, beforeAll, jest } from '@jest/globals';
 
 let createPicker;
-let WhickerCore;
+let HueliganCore;
 
 beforeAll(async () => {
     ({ createPicker } = await import('../src/factory.js'));
-    ({ WhickerCore } = await import('../src/core.js'));
+    ({ HueliganCore } = await import('../src/core.js'));
 });
 
 function assertAlphaClose(actual, expected, tolerance = 0.01) {
@@ -13,7 +13,7 @@ function assertAlphaClose(actual, expected, tolerance = 0.01) {
     expect(diff).toBeLessThanOrEqual(tolerance);
 }
 
-describe('Whicker Integration Tests', () => {
+describe('Hueligan Integration Tests', () => {
     describe('Factory API', () => {
         test('creates picker with default options', () => {
             const container = document.createElement('div');
@@ -127,7 +127,7 @@ describe('Whicker Integration Tests', () => {
 
             // Programmatically trigger a change through the input controls
             // Get the hue input control and trigger a change
-            const hueInput = container.querySelector('.whicker-hue-input');
+            const hueInput = container.querySelector('.hueligan-hue-input');
             if (hueInput) {
                 // Find the actual range input element
                 const rangeElement = hueInput.querySelector('.range-input');
@@ -157,13 +157,13 @@ describe('Whicker Integration Tests', () => {
 
             const picker = createPicker(container, { theme: 'dark' });
 
-            // Check that theme was applied (data-whicker-theme attribute)
-            const whickerContainer = container.querySelector('[data-whicker-theme]');
-            expect(whickerContainer).toBeTruthy();
-            expect(whickerContainer.getAttribute('data-whicker-theme')).toBe('dark');
+            // Check that theme was applied (data-hueligan-theme attribute)
+            const hueliganContainer = container.querySelector('[data-hueligan-theme]');
+            expect(hueliganContainer).toBeTruthy();
+            expect(hueliganContainer.getAttribute('data-hueligan-theme')).toBe('dark');
 
             picker.setTheme('light');
-            expect(whickerContainer.getAttribute('data-whicker-theme')).toBe('light');
+            expect(hueliganContainer.getAttribute('data-hueligan-theme')).toBe('light');
 
             picker.destroy();
             document.body.removeChild(container);
@@ -176,11 +176,11 @@ describe('Whicker Integration Tests', () => {
             const picker = createPicker(container);
 
             picker.setDisabled(true);
-            const whickerContainer = container.querySelector('.whicker-container');
-            expect(whickerContainer.classList.contains('whicker-disabled')).toBe(true);
+            const hueliganContainer = container.querySelector('.hueligan-container');
+            expect(hueliganContainer.classList.contains('hueligan-disabled')).toBe(true);
 
             picker.setDisabled(false);
-            expect(whickerContainer.classList.contains('whicker-disabled')).toBe(false);
+            expect(hueliganContainer.classList.contains('hueligan-disabled')).toBe(false);
 
             picker.destroy();
             document.body.removeChild(container);
@@ -246,12 +246,12 @@ describe('Whicker Integration Tests', () => {
             document.body.appendChild(container);
 
             // Test normal mode (Factory-style)
-            const normalCore = new WhickerCore({
+            const normalCore = new HueliganCore({
                 container,
                 value: '#ff0000',
             });
 
-            expect(container.querySelector('.whicker-container')).toBeTruthy();
+            expect(container.querySelector('.hueligan-container')).toBeTruthy();
             normalCore.dispose();
 
             // Test slot mode (Web Component-style)
@@ -259,7 +259,7 @@ describe('Whicker Integration Tests', () => {
             const brightnessContainer = document.createElement('div');
             const inputsContainer = document.createElement('div');
 
-            const slotCore = new WhickerCore({
+            const slotCore = new HueliganCore({
                 container,
                 wheelContainer,
                 brightnessContainer,
@@ -271,7 +271,7 @@ describe('Whicker Integration Tests', () => {
             expect(wheelContainer.querySelector('canvas')).toBeTruthy();
             expect(brightnessContainer.querySelector('canvas')).toBeTruthy();
             expect(
-                inputsContainer.querySelector('.whicker-input-controls-tab-headers')
+                inputsContainer.querySelector('.hueligan-input-controls-tab-headers')
             ).toBeTruthy();
 
             slotCore.dispose();
@@ -282,7 +282,7 @@ describe('Whicker Integration Tests', () => {
             const container = document.createElement('div');
             document.body.appendChild(container);
 
-            const core = new WhickerCore({
+            const core = new HueliganCore({
                 container,
                 value: '#2563eb',
             });
@@ -333,21 +333,21 @@ describe('Whicker Integration Tests', () => {
             const container = document.createElement('div');
             document.body.appendChild(container);
 
-            const smallCore = new WhickerCore({
+            const smallCore = new HueliganCore({
                 container: container.cloneNode(),
                 size: 'small',
             });
             expect(smallCore.getSizeValue()).toBe(160);
             smallCore.dispose();
 
-            const mediumCore = new WhickerCore({
+            const mediumCore = new HueliganCore({
                 container: container.cloneNode(),
                 size: 'medium',
             });
             expect(mediumCore.getSizeValue()).toBe(215);
             mediumCore.dispose();
 
-            const largeCore = new WhickerCore({
+            const largeCore = new HueliganCore({
                 container: container.cloneNode(),
                 size: 'large',
             });
@@ -361,7 +361,7 @@ describe('Whicker Integration Tests', () => {
             const container = document.createElement('div');
             document.body.appendChild(container);
 
-            const core = new WhickerCore({
+            const core = new HueliganCore({
                 container,
                 size: 'medium',
             });
@@ -385,7 +385,7 @@ describe('Whicker Integration Tests', () => {
             const container = document.createElement('div');
             document.body.appendChild(container);
 
-            const core = new WhickerCore({ container });
+            const core = new HueliganCore({ container });
 
             const testCases = [
                 { input: '#ff0000', format: 'hex', expected: '#FF0000' },
@@ -409,7 +409,7 @@ describe('Whicker Integration Tests', () => {
             const container = document.createElement('div');
             document.body.appendChild(container);
 
-            const core = new WhickerCore({
+            const core = new HueliganCore({
                 container,
                 alpha: true,
             });
@@ -432,7 +432,7 @@ describe('Whicker Integration Tests', () => {
             const container = document.createElement('div');
             document.body.appendChild(container);
 
-            const core = new WhickerCore({ container });
+            const core = new HueliganCore({ container });
 
             const wheelCanvas = container.querySelector('.wheel-canvas');
             const brightnessCanvas = container.querySelector('.brightness-canvas');
@@ -458,13 +458,13 @@ describe('Whicker Integration Tests', () => {
             const container = document.createElement('div');
             document.body.appendChild(container);
 
-            const core = new WhickerCore({ container });
+            const core = new HueliganCore({ container });
 
             const rangeInputs = container.querySelectorAll(
-                '.range-input-control:not(.whicker-hidden)'
+                '.range-input-control:not(.hueligan-hidden)'
             );
             const textInputs = container.querySelectorAll(
-                '.text-input-control:not(.whicker-hidden)'
+                '.text-input-control:not(.hueligan-hidden)'
             );
 
             rangeInputs.forEach((input) => {
@@ -472,7 +472,7 @@ describe('Whicker Integration Tests', () => {
 
                 // Only check tabindex for visible controls
                 if (
-                    !input.classList.contains('whicker-hidden') &&
+                    !input.classList.contains('hueligan-hidden') &&
                     input.getAttribute('aria-hidden') !== 'true'
                 ) {
                     expect(input.getAttribute('tabindex')).toBe('0');
@@ -488,7 +488,7 @@ describe('Whicker Integration Tests', () => {
 
                 // Only check tabindex for visible controls
                 if (
-                    !input.classList.contains('whicker-hidden') &&
+                    !input.classList.contains('hueligan-hidden') &&
                     input.getAttribute('aria-hidden') !== 'true'
                 ) {
                     expect(input.getAttribute('tabindex')).toBe('0');
@@ -504,19 +504,19 @@ describe('Whicker Integration Tests', () => {
     });
 
     describe('Theming', () => {
-        test('Factory mode uses namespaced data-whicker-theme', () => {
+        test('Factory mode uses namespaced data-hueligan-theme', () => {
             const container = document.createElement('div');
             document.body.appendChild(container);
 
             const picker = createPicker(container, { theme: 'ocean' });
 
-            const whickerContainer = container.querySelector('[data-whicker-theme]');
-            expect(whickerContainer).toBeTruthy();
-            expect(whickerContainer.getAttribute('data-whicker-theme')).toBe('ocean');
+            const hueliganContainer = container.querySelector('[data-hueligan-theme]');
+            expect(hueliganContainer).toBeTruthy();
+            expect(hueliganContainer.getAttribute('data-hueligan-theme')).toBe('ocean');
 
             // Verify no generic data-theme attribute on the main container
             // (theme options in dropdown can have data-theme, but not the container)
-            const mainContainer = container.querySelector('.whicker-container');
+            const mainContainer = container.querySelector('.hueligan-container');
             expect(mainContainer.hasAttribute('data-theme')).toBe(false);
 
             picker.destroy();
@@ -531,10 +531,10 @@ describe('Whicker Integration Tests', () => {
                 showThemeSelector: true,
             });
 
-            const themeSelector = container.querySelector('.whicker-theme-selector');
+            const themeSelector = container.querySelector('.hueligan-theme-selector');
             expect(themeSelector).toBeTruthy();
 
-            const themeButton = container.querySelector('.whicker-theme-button');
+            const themeButton = container.querySelector('.hueligan-theme-button');
             expect(themeButton).toBeTruthy();
 
             picker.destroy();
@@ -549,7 +549,7 @@ describe('Whicker Integration Tests', () => {
 
             document.body.appendChild(container);
 
-            const core = new WhickerCore({
+            const core = new HueliganCore({
                 container,
                 wheelContainer,
                 brightnessContainer,
@@ -557,7 +557,7 @@ describe('Whicker Integration Tests', () => {
                 showThemeSelector: true, // Should be ignored in slot mode
             });
 
-            const themeSelector = inputsContainer.querySelector('.whicker-theme-selector');
+            const themeSelector = inputsContainer.querySelector('.hueligan-theme-selector');
             expect(themeSelector).toBeFalsy();
 
             core.dispose();
@@ -571,7 +571,7 @@ describe('Whicker Integration Tests', () => {
             document.body.appendChild(container);
 
             // Test small size
-            const smallCore = new WhickerCore({
+            const smallCore = new HueliganCore({
                 container: container.cloneNode(),
                 size: 'small',
             });
@@ -584,7 +584,7 @@ describe('Whicker Integration Tests', () => {
             }
             smallCore.dispose();
 
-            const largeCore = new WhickerCore({
+            const largeCore = new HueliganCore({
                 container: container.cloneNode(),
                 size: 'large',
             });
@@ -604,7 +604,7 @@ describe('Whicker Integration Tests', () => {
             const container = document.createElement('div');
             document.body.appendChild(container);
 
-            const core = new WhickerCore({
+            const core = new HueliganCore({
                 container,
                 size: 'medium',
             });

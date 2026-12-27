@@ -51,14 +51,14 @@ describe('Square shape', () => {
 
     test('shows the square and not the wheel', async () => {
         await make();
-        expect($('.whicker-square')).toBeTruthy();
-        expect($('.whicker-hue-slider')).toBeTruthy();
+        expect($('.hueligan-square')).toBeTruthy();
+        expect($('.hueligan-hue-slider')).toBeTruthy();
         expect($('canvas')).toBeNull();
     });
 
     test('dragging sends input as it moves and change once at the end', async () => {
         await make();
-        const square = sized($('.whicker-square'), 200, 100);
+        const square = sized($('.hueligan-square'), 200, 100);
         pointer(square, 'pointerdown', 100, 0);
         pointer(square, 'pointermove', 100, 50);
         expect(onInput).toHaveBeenCalledTimes(2);
@@ -71,7 +71,7 @@ describe('Square shape', () => {
 
     test('dragging past the edge stops at the edge', async () => {
         await make();
-        const square = sized($('.whicker-square'), 200, 100);
+        const square = sized($('.hueligan-square'), 200, 100);
         pointer(square, 'pointerdown', 100, 50);
         pointer(square, 'pointermove', 900, -900);
         pointer(square, 'pointerup', 900, -900);
@@ -80,7 +80,7 @@ describe('Square shape', () => {
 
     test('clicking where the color already is sends nothing', async () => {
         await make();
-        const square = sized($('.whicker-square'), 200, 100);
+        const square = sized($('.hueligan-square'), 200, 100);
         pointer(square, 'pointerdown', 200, 0);
         pointer(square, 'pointerup', 200, 0);
         expect(onInput).not.toHaveBeenCalled();
@@ -89,7 +89,7 @@ describe('Square shape', () => {
 
     test('the hue stays put when the color goes to gray or black', async () => {
         await make({ value: '#0000ff' });
-        const square = sized($('.whicker-square'), 200, 100);
+        const square = sized($('.hueligan-square'), 200, 100);
         pointer(square, 'pointerdown', 0, 100);
         pointer(square, 'pointermove', 200, 0);
         pointer(square, 'pointerup', 200, 0);
@@ -98,12 +98,12 @@ describe('Square shape', () => {
 
     test('hue and opacity sliders', async () => {
         await make({ alpha: true });
-        const hue = sized($('.whicker-hue-slider'), 360, 10);
+        const hue = sized($('.hueligan-hue-slider'), 360, 10);
         pointer(hue, 'pointerdown', 120);
         pointer(hue, 'pointerup', 120);
         expect(picker.getValue().hex.toLowerCase()).toBe('#00ff00');
 
-        const alpha = sized($('.whicker-alpha-slider'), 100, 10);
+        const alpha = sized($('.hueligan-alpha-slider'), 100, 10);
         pointer(alpha, 'pointerdown', 25);
         pointer(alpha, 'pointerup', 25);
         expect(picker.getValue().alpha).toBe(0.25);
@@ -112,26 +112,26 @@ describe('Square shape', () => {
 
     test('the opacity slider follows the alpha setting', async () => {
         await make();
-        expect($('.whicker-alpha-slider').hidden).toBe(true);
+        expect($('.hueligan-alpha-slider').hidden).toBe(true);
         picker.setAlpha(true);
-        expect($('.whicker-alpha-slider').hidden).toBe(false);
+        expect($('.hueligan-alpha-slider').hidden).toBe(false);
     });
 
     test('works from the keyboard', async () => {
         await make({ alpha: true });
-        const square = $('.whicker-square');
+        const square = $('.hueligan-square');
         press(square, 'ArrowLeft');
         press(square, 'ArrowDown', { shiftKey: true });
         expect(picker.getValue().hsv).toEqual([0, 99, 90]);
-        press($('.whicker-hue-slider'), 'End');
+        press($('.hueligan-hue-slider'), 'End');
         expect(picker.getValue().hsv[0]).toBe(360);
-        press($('.whicker-hue-slider'), 'Home');
-        press($('.whicker-alpha-slider'), 'PageDown');
+        press($('.hueligan-hue-slider'), 'Home');
+        press($('.hueligan-alpha-slider'), 'PageDown');
         expect(picker.getValue().alpha).toBeCloseTo(0.9);
         expect(onChange).toHaveBeenCalledTimes(5);
 
         // Already at the end, and a key it doesn't use
-        press($('.whicker-hue-slider'), 'Home');
+        press($('.hueligan-hue-slider'), 'Home');
         press(square, 'a');
         expect(onChange).toHaveBeenCalledTimes(5);
         expect(square.getAttribute('aria-valuetext')).toBe('Saturation: 99%, Brightness: 90%');
@@ -145,7 +145,7 @@ describe('Square shape', () => {
         await flush();
         expect($('canvas')).toBeNull();
         picker.setShape('wheel');
-        expect($('.whicker-square')).toBeNull();
+        expect($('.hueligan-square')).toBeNull();
         expect(host.querySelectorAll('canvas')).toHaveLength(2);
         expect(picker.getValue().hex).toBe(before);
         expect(onChange).not.toHaveBeenCalled();
@@ -158,18 +158,18 @@ describe('Square shape', () => {
 
     test('a disabled picker is closed to the keyboard too', async () => {
         await make({ disabled: true });
-        expect($('.whicker-container').hasAttribute('inert')).toBe(true);
+        expect($('.hueligan-container').hasAttribute('inert')).toBe(true);
         picker.setDisabled(false);
-        expect($('.whicker-container').hasAttribute('inert')).toBe(false);
+        expect($('.hueligan-container').hasAttribute('inert')).toBe(false);
     });
 
     test('works as an attribute on the web component', async () => {
-        const element = document.createElement('whicker-picker');
+        const element = document.createElement('hueligan-picker');
         element.setAttribute('shape', 'square');
         document.body.appendChild(element);
         await flush();
         expect(element.shape).toBe('square');
-        expect(element.shadowRoot.querySelector('.whicker-square')).toBeTruthy();
+        expect(element.shadowRoot.querySelector('.hueligan-square')).toBeTruthy();
         element.shape = 'wheel';
         expect(element.shadowRoot.querySelector('.wheel-canvas')).toBeTruthy();
         element.remove();
@@ -190,7 +190,7 @@ describe('Loading the square', () => {
     test('a picker removed while it loads stays removed', async () => {
         const { createPicker: create } = await import('../src/factory.js');
         const picker = create(host, { shape: 'square' });
-        expect(host.querySelector('.whicker-square')).toBeNull();
+        expect(host.querySelector('.hueligan-square')).toBeNull();
         picker.destroy();
         await flush();
         expect(host.innerHTML).toBe('');
@@ -201,7 +201,7 @@ describe('Loading the square', () => {
         const picker = create(host, { shape: 'square' });
         picker.focus();
         await flush();
-        expect(document.activeElement).toBe(host.querySelector('.whicker-square'));
+        expect(document.activeElement).toBe(host.querySelector('.hueligan-square'));
         picker.destroy();
     });
 
@@ -211,7 +211,7 @@ describe('Loading the square', () => {
         picker.setShape('square');
         picker.setShape('wheel');
         await flush();
-        expect(host.querySelector('.whicker-square')).toBeNull();
+        expect(host.querySelector('.hueligan-square')).toBeNull();
         expect(host.querySelectorAll('.wheel-canvas')).toHaveLength(1);
         picker.destroy();
     });

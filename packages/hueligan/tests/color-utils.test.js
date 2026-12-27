@@ -264,6 +264,29 @@ describe('ColorUtils', () => {
             expect(hsv.v).toBeCloseTo(100);
         });
 
+        test('keeps numbers past the end in range', () => {
+            expect(ColorUtils.parseColor('rgb(300, 0, 0)')).toMatchObject({ s: 100, v: 100 });
+            expect(ColorUtils.parseColor({ h: 10, s: 150, v: -5 })).toEqual({
+                h: 10,
+                s: 100,
+                v: 0,
+                a: 1,
+            });
+        });
+
+        test('a gray keeps the hue it was given', () => {
+            expect(ColorUtils.parseColor('hsl(200, 0%, 50%)')).toEqual({
+                h: 200,
+                s: 0,
+                v: 50,
+                a: 1,
+            });
+        });
+
+        test.each([null, undefined, '', '#zzz', '#12345', {}, 7])('reads %p as white', (value) => {
+            expect(ColorUtils.parseColor(value)).toEqual({ h: 0, s: 0, v: 100, a: 1 });
+        });
+
         test('handles invalid input', () => {
             const hsv = ColorUtils.parseColor('invalid');
             expect(hsv).toEqual({ h: 0, s: 0, v: 100, a: 1 });

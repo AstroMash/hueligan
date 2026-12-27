@@ -2,7 +2,7 @@
  * Angular Component (TypeScript)
  * Usage: Copy to .ts file and adjust imports
  */
-export const AngularWhickerComponent = `
+export const AngularHueliganComponent = `
 import {
     Component,
     ElementRef,
@@ -17,9 +17,9 @@ import {
     ViewChild
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { createPicker } from 'whicker';
+import { createPicker } from 'hueligan';
 
-interface WhickerColorData {
+interface HueliganColorData {
     hue: number;
     saturation: number;
     lightness: number;
@@ -34,17 +34,17 @@ interface WhickerColorData {
 }
 
 @Component({
-    selector: 'whicker-picker',
-    template: '<div #container class='whicker-angular-container' [attr.aria-label]='ariaLabel'></div>',
+    selector: 'hueligan-picker',
+    template: '<div #container class='hueligan-angular-container' [attr.aria-label]='ariaLabel'></div>',
     providers: [
         {
             provide: NG_VALUE_ACCESSOR,
-            useExisting: forwardRef(() => WhickerPickerComponent),
+            useExisting: forwardRef(() => HueliganPickerComponent),
             multi: true
         }
     ]
 })
-export class WhickerPickerComponent implements OnInit, OnDestroy, OnChanges, ControlValueAccessor {
+export class HueliganPickerComponent implements OnInit, OnDestroy, OnChanges, ControlValueAccessor {
     @ViewChild('container', { static: true }) containerRef!: ElementRef;
 
     @Input() value = '#2563eb';
@@ -59,8 +59,8 @@ export class WhickerPickerComponent implements OnInit, OnDestroy, OnChanges, Con
     @Input() ariaLabel = 'Color picker';
 
     @Output() valueChange = new EventEmitter<string>();
-    @Output() change = new EventEmitter<WhickerColorData>();
-    @Output() input = new EventEmitter<WhickerColorData>();
+    @Output() change = new EventEmitter<HueliganColorData>();
+    @Output() input = new EventEmitter<HueliganColorData>();
 
     private picker: any = null;
     private onChange = (value: string) => {};
@@ -130,14 +130,14 @@ export class WhickerPickerComponent implements OnInit, OnDestroy, OnChanges, Con
             size: this.size,
             alpha: this.alpha,
             disabled: this.disabled,
-            onChange: (data: WhickerColorData) => {
+            onChange: (data: HueliganColorData) => {
                 this.value = data.value;
                 this.valueChange.emit(data.value);
                 this.change.emit(data);
                 this.onChange(data.value);
                 this.onTouched();
             },
-            onInput: (data: WhickerColorData) => {
+            onInput: (data: HueliganColorData) => {
                 this.input.emit(data);
             },
         });

@@ -1,5 +1,5 @@
 /**
- * Accessibility Enhancements for Whicker Color Picker
+ * Accessibility Enhancements for Hueligan Color Picker
  * Includes high contrast mode, reduced motion support, live regions, and enhanced keyboard navigation
  */
 
@@ -38,7 +38,7 @@ export class AccessibilityUtils {
         const region = document.createElement('div');
         region.setAttribute('aria-live', level);
         region.setAttribute('aria-atomic', 'true');
-        region.className = 'sr-only whicker-live-region';
+        region.className = 'hueligan-sr-only hueligan-live-region';
         region.style.cssText = `
             position: absolute !important;
             width: 1px !important;
@@ -101,7 +101,7 @@ export class AccessibilityUtils {
 /**
  * Enhanced Core with Accessibility Features
  */
-export class AccessibleWhickerCore {
+export class AccessibleHueliganCore {
     constructor(_options = {}) {
         this.a11y = {
             liveRegion: null,
@@ -117,7 +117,7 @@ export class AccessibleWhickerCore {
         this.setupPreferenceMonitoring();
 
         // Call original constructor logic
-        // ... (original WhickerCore constructor logic)
+        // ... (original HueliganCore constructor logic)
     }
 
     setupAccessibility() {
@@ -174,7 +174,7 @@ export class AccessibleWhickerCore {
     enableHighContrastMode() {
         const container = this.container || this.root;
         if (container) {
-            container.classList.add('whicker-high-contrast');
+            container.classList.add('hueligan-high-contrast');
             container.setAttribute('data-high-contrast', 'true');
         }
 
@@ -192,7 +192,7 @@ export class AccessibleWhickerCore {
     disableHighContrastMode() {
         const container = this.container || this.root;
         if (container) {
-            container.classList.remove('whicker-high-contrast');
+            container.classList.remove('hueligan-high-contrast');
             container.removeAttribute('data-high-contrast');
         }
 
@@ -210,7 +210,7 @@ export class AccessibleWhickerCore {
     enableReducedMotionMode() {
         const container = this.container || this.root;
         if (container) {
-            container.classList.add('whicker-reduced-motion');
+            container.classList.add('hueligan-reduced-motion');
             container.setAttribute('data-reduced-motion', 'true');
         }
 
@@ -228,7 +228,7 @@ export class AccessibleWhickerCore {
     disableReducedMotionMode() {
         const container = this.container || this.root;
         if (container) {
-            container.classList.remove('whicker-reduced-motion');
+            container.classList.remove('hueligan-reduced-motion');
             container.removeAttribute('data-reduced-motion');
         }
 
@@ -398,26 +398,26 @@ export class AccessibleWhickerCore {
  */
 export const accessibilityStyles = `
 /* High contrast mode styles */
-.whicker-high-contrast {
-    --wh-border: #000000 !important;
-    --wh-text: #000000 !important;
-    --wh-bg: #ffffff !important;
-    --wh-surface: #ffffff !important;
-    --wh-focus-ring: #0066cc !important;
+.hueligan-high-contrast {
+    --hg-border: #000000 !important;
+    --hg-text: #000000 !important;
+    --hg-bg: #ffffff !important;
+    --hg-surface: #ffffff !important;
+    --hg-focus-ring: #0066cc !important;
 }
 
 @media (prefers-color-scheme: dark) {
-    .whicker-high-contrast {
-        --wh-border: #ffffff !important;
-        --wh-text: #ffffff !important;
-        --wh-bg: #000000 !important;
-        --wh-surface: #000000 !important;
-        --wh-focus-ring: #66aaff !important;
+    .hueligan-high-contrast {
+        --hg-border: #ffffff !important;
+        --hg-text: #ffffff !important;
+        --hg-bg: #000000 !important;
+        --hg-surface: #000000 !important;
+        --hg-focus-ring: #66aaff !important;
     }
 }
 
 /* Reduced motion styles */
-.whicker-reduced-motion * {
+.hueligan-reduced-motion * {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -425,29 +425,29 @@ export const accessibilityStyles = `
 }
 
 /* Enhanced focus styles */
-.whicker-container :focus-visible {
-    outline: 3px solid var(--wh-focus-ring);
+.hueligan-container :focus-visible {
+    outline: 3px solid var(--hg-focus-ring);
     outline-offset: 2px;
     border-radius: 3px;
 }
 
 /* High contrast focus enhancement */
-.whicker-high-contrast :focus-visible {
+.hueligan-high-contrast :focus-visible {
     outline-width: 4px;
     outline-style: solid;
-    outline-color: var(--wh-focus-ring);
-    box-shadow: 0 0 0 2px var(--wh-bg), 0 0 0 6px var(--wh-focus-ring);
+    outline-color: var(--hg-focus-ring);
+    box-shadow: 0 0 0 2px var(--hg-bg), 0 0 0 6px var(--hg-focus-ring);
 }
 
 /* Keyboard navigation hints */
-.whicker-container[data-keyboard-user] .wheel-canvas:focus::after {
+.hueligan-container[data-keyboard-user] .wheel-canvas:focus::after {
     content: 'Use arrow keys to adjust';
     position: absolute;
     bottom: -25px;
     left: 50%;
     transform: translateX(-50%);
-    background: var(--wh-surface-raised);
-    color: var(--wh-text);
+    background: var(--hg-surface-raised);
+    color: var(--hg-text);
     padding: 4px 8px;
     border-radius: 4px;
     font-size: 12px;
@@ -456,7 +456,7 @@ export const accessibilityStyles = `
 }
 
 /* Screen reader only content */
-.sr-only {
+.hueligan-sr-only {
     position: absolute !important;
     width: 1px !important;
     height: 1px !important;

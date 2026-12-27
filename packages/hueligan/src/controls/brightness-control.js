@@ -70,7 +70,7 @@ export class BrightnessControl {
             this.liveRegion = document.createElement('div');
             this.liveRegion.setAttribute('aria-live', 'polite');
             this.liveRegion.setAttribute('aria-atomic', 'true');
-            this.liveRegion.className = 'sr-only';
+            this.liveRegion.className = 'hueligan-sr-only';
             const parent = this.canvas.parentElement || document.body;
             parent.appendChild(this.liveRegion);
         }

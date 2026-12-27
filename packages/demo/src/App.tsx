@@ -83,9 +83,9 @@ function App() {
                             Getting Started
                         </h2>
                         <div className="prose">
-                            <pre className="bg-gray-50 rounded p-4">
+                            <pre className="bg-gray-50 rounded p-4 overflow-x-auto">
                                 <code>
-                                    {`npm install @huetopia/hueligan\n\nimport { ColorPicker } from '@huetopia/hueligan';\n\nfunction App() {\n  return <ColorPicker\n    color={{ r: 255, g: 0, b: 0, a: 1 }}\n    onChange={(color) => console.log(color)}\n  />;\n}`}
+                                    {`import { HueliganPicker } from 'hueligan/react';\n\nfunction App() {\n  return <HueliganPicker\n    shape="square"\n    value="#2563eb"\n    onChange={(color) => console.log(color.hex)}\n  />;\n}`}
                                 </code>
                             </pre>
                         </div>
@@ -102,11 +102,10 @@ function App() {
                                 </span>
                                 <span className="ml-3">
                                     <span className="text-gray-900 font-medium">
-                                        Visual Color Picker
+                                        A square or a wheel
                                     </span>
                                     <span className="block text-gray-500">
-                                        Intuitive color selection with live
-                                        preview
+                                        Two looks, one picker
                                     </span>
                                 </span>
                             </li>
@@ -116,11 +115,11 @@ function App() {
                                 </span>
                                 <span className="ml-3">
                                     <span className="text-gray-900 font-medium">
-                                        Multiple Formats
+                                        Opens how you like
                                     </span>
                                     <span className="block text-gray-500">
-                                        Support for RGB, HEX, and HSL color
-                                        formats
+                                        On the page, from a swatch, or from a
+                                        field you can type in
                                     </span>
                                 </span>
                             </li>
@@ -130,11 +129,10 @@ function App() {
                                 </span>
                                 <span className="ml-3">
                                     <span className="text-gray-900 font-medium">
-                                        Alpha Support
+                                        Hex, RGB, HSL and HSV
                                     </span>
                                     <span className="block text-gray-500">
-                                        Full transparency control with visual
-                                        feedback
+                                        With or without opacity
                                     </span>
                                 </span>
                             </li>

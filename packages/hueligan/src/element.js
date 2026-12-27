@@ -1,6 +1,6 @@
-import { WhickerCore } from './core.js';
+import { HueliganCore } from './core.js';
 import { ThemeManager } from './themes/theme-manager.js';
-import { whickerStyles } from './themes/runtime-styles.js';
+import { hueliganStyles } from './themes/runtime-styles.js';
 
 const ATTRIBUTE_MAP = {
     theme: { default: 'dark', type: 'string' },
@@ -23,7 +23,7 @@ function parseSize(value, fallback) {
 // Lets the package be imported on a server, where there are no elements
 const BaseElement = typeof HTMLElement === 'undefined' ? class {} : HTMLElement;
 
-export class WhickerElement extends BaseElement {
+export class HueliganElement extends BaseElement {
     static get observedAttributes() {
         return Object.keys(ATTRIBUTE_MAP);
     }
@@ -31,57 +31,52 @@ export class WhickerElement extends BaseElement {
     constructor() {
         super();
         this.attachShadow({ mode: 'open' });
-        this._whicker = null;
+        this._hueligan = null;
         this._initialized = false;
     }
 
     connectedCallback() {
         if (!this._initialized) {
             this.render();
-            this.initializeWhicker();
+            this.initializeHueligan();
             this._initialized = true;
 
             // Moved to another place on the page: keep the picked color
             if (this._savedColor) {
-                this._whicker.color = this._savedColor;
-                this._whicker.update();
+                this._hueligan.color = this._savedColor;
+                this._hueligan.update();
                 this._savedColor = null;
             }
         }
     }
 
     disconnectedCallback() {
-        if (this._whicker) {
-            this._savedColor = this._whicker.color;
-            this._whicker.dispose();
-            this._whicker = null;
+        if (this._hueligan) {
+            this._savedColor = this._hueligan.color;
+            this._hueligan.dispose();
+            this._hueligan = null;
             this._initialized = false;
         }
     }
 
     render() {
-        // For Web Components, we need the styles embedded
-        // The build process should inject the compiled CSS here
-        // For now, we'll use a placeholder that the build can replace
-        const styles = whickerStyles || '/* WHICKER_STYLES_PLACEHOLDER */';
-        
         this.shadowRoot.innerHTML = `
-            <style>${styles}</style>
-            <div class="whicker-container" data-whicker-theme="${this.getAttribute('theme') || 'dark'}">
-                <div class="whicker-controls">
-                    <div class="whicker-controls-group"></div>
-                    <div class="whicker-input-controls"></div>
+            <style>${hueliganStyles}</style>
+            <div class="hueligan-container" data-hueligan-theme="${this.getAttribute('theme') || 'dark'}">
+                <div class="hueligan-controls">
+                    <div class="hueligan-controls-group"></div>
+                    <div class="hueligan-input-controls"></div>
                 </div>
             </div>
         `;
     }
 
-    initializeWhicker() {
-        const container = this.shadowRoot.querySelector('.whicker-container');
-        const areaContainer = this.shadowRoot.querySelector('.whicker-controls-group');
-        const inputsContainer = this.shadowRoot.querySelector('.whicker-input-controls');
+    initializeHueligan() {
+        const container = this.shadowRoot.querySelector('.hueligan-container');
+        const areaContainer = this.shadowRoot.querySelector('.hueligan-controls-group');
+        const inputsContainer = this.shadowRoot.querySelector('.hueligan-input-controls');
 
-        this._whicker = new WhickerCore({
+        this._hueligan = new HueliganCore({
             container,
             areaContainer,
             inputsContainer,
@@ -99,7 +94,7 @@ export class WhickerElement extends BaseElement {
             onClose: () => this._announce('close'),
             onChange: (data) => {
                 this.dispatchEvent(
-                    new CustomEvent('whicker:change', {
+                    new CustomEvent('hueligan:change', {
                         detail: data,
                         bubbles: true,
                         composed: true,
@@ -108,7 +103,7 @@ export class WhickerElement extends BaseElement {
             },
             onInput: (data) => {
                 this.dispatchEvent(
-                    new CustomEvent('whicker:input', {
+                    new CustomEvent('hueligan:input', {
                         detail: data,
                         bubbles: true,
                         composed: true,
@@ -119,17 +114,17 @@ export class WhickerElement extends BaseElement {
 
         this._applyThemeToShadow();
         if (this.hasAttribute('disabled')) {
-            container.classList.add('whicker-disabled');
+            container.classList.add('hueligan-disabled');
         }
     }
 
     _announce(name) {
-        this.dispatchEvent(new CustomEvent(`whicker:${name}`, { bubbles: true, composed: true }));
+        this.dispatchEvent(new CustomEvent(`hueligan:${name}`, { bubbles: true, composed: true }));
     }
 
     attributeChangedCallback(name, oldValue, newValue) {
         if (name === 'value') this._savedColor = null;
-        if (!this._whicker || oldValue === newValue) return;
+        if (!this._hueligan || oldValue === newValue) return;
 
         const config = ATTRIBUTE_MAP[name];
         if (!config) return;
@@ -147,8 +142,8 @@ export class WhickerElement extends BaseElement {
         if (name === 'theme') {
             this._applyThemeToShadow(value);
         }
-        if (typeof this._whicker[methodName] === 'function') {
-            this._whicker[methodName](value);
+        if (typeof this._hueligan[methodName] === 'function') {
+            this._hueligan[methodName](value);
         }
     }
 
@@ -156,23 +151,23 @@ export class WhickerElement extends BaseElement {
         const selectedTheme = theme || this.getAttribute('theme') || 'dark';
 
         // Update data attribute
-        const container = this.shadowRoot.querySelector('.whicker-container');
+        const container = this.shadowRoot.querySelector('.hueligan-container');
         if (container) {
-            container.setAttribute('data-whicker-theme', selectedTheme);
+            container.setAttribute('data-hueligan-theme', selectedTheme);
         }
 
         // Apply theme CSS variables if ThemeManager has them
         const vars = ThemeManager.getCSSVariables(selectedTheme);
         if (vars && this.shadowRoot) {
             // Remove existing theme style
-            const existingStyle = this.shadowRoot.querySelector('style[data-whicker-theme]');
+            const existingStyle = this.shadowRoot.querySelector('style[data-hueligan-theme]');
             if (existingStyle) {
                 existingStyle.remove();
             }
 
             // Add new theme style
             const style = document.createElement('style');
-            style.dataset.whickerTheme = selectedTheme;
+            style.dataset.hueliganTheme = selectedTheme;
             const cssVars = Object.entries(vars)
                 .map(([k, v]) => `  ${k}: ${v};`)
                 .join('\n');
@@ -180,22 +175,22 @@ export class WhickerElement extends BaseElement {
             this.shadowRoot.appendChild(style);
         }
 
-        if (this._whicker) {
-            this._whicker.theme = selectedTheme;
+        if (this._hueligan) {
+            this._hueligan.theme = selectedTheme;
         }
     }
 
     // Public API methods
     setValue(value) {
         // The attribute doesn't follow what the user picks, so it can already hold this value
-        if (this._whicker && this.getAttribute('value') === value) {
-            this._whicker.setValue(value);
+        if (this._hueligan && this.getAttribute('value') === value) {
+            this._hueligan.setValue(value);
             return;
         }
         this.setAttribute('value', value);
     }
     getValue() {
-        return this._whicker ? this._whicker.getValue() : null;
+        return this._hueligan ? this._hueligan.getValue() : null;
     }
     setTheme(theme) {
         this.setAttribute('theme', theme);
@@ -216,13 +211,13 @@ export class WhickerElement extends BaseElement {
         selector ? this.setAttribute('attach', selector) : this.removeAttribute('attach');
     }
     open() {
-        this._whicker?.open();
+        this._hueligan?.open();
     }
     close() {
-        this._whicker?.close();
+        this._hueligan?.close();
     }
     get isOpen() {
-        return !!this._whicker?.isOpen;
+        return !!this._hueligan?.isOpen;
     }
     setShape(shape) {
         this.setAttribute('shape', shape);
@@ -231,18 +226,18 @@ export class WhickerElement extends BaseElement {
         this.setAttribute('size', size);
     }
     focus() {
-        if (this._whicker) {
-            this._whicker.focus();
+        if (this._hueligan) {
+            this._hueligan.focus();
         }
     }
 
     // Event handler methods for consistency with factory API
     on(event, handler) {
         const eventMap = {
-            change: 'whicker:change',
-            input: 'whicker:input',
-            open: 'whicker:open',
-            close: 'whicker:close',
+            change: 'hueligan:change',
+            input: 'hueligan:input',
+            open: 'hueligan:open',
+            close: 'hueligan:close',
         };
         const eventName = eventMap[event] || event;
         this.addEventListener(eventName, handler);
@@ -250,10 +245,10 @@ export class WhickerElement extends BaseElement {
 
     off(event, handler) {
         const eventMap = {
-            change: 'whicker:change',
-            input: 'whicker:input',
-            open: 'whicker:open',
-            close: 'whicker:close',
+            change: 'hueligan:change',
+            input: 'hueligan:input',
+            open: 'hueligan:open',
+            close: 'hueligan:close',
         };
         const eventName = eventMap[event] || event;
         this.removeEventListener(eventName, handler);
@@ -263,7 +258,7 @@ export class WhickerElement extends BaseElement {
 // Generate attribute properties dynamically using Object.defineProperty
 Object.entries(ATTRIBUTE_MAP).forEach(([attr, config]) => {
     // Define property getter/setter
-    Object.defineProperty(WhickerElement.prototype, attr, {
+    Object.defineProperty(HueliganElement.prototype, attr, {
         get() {
             if (config.type === 'boolean') {
                 return this.hasAttribute(attr);
@@ -288,6 +283,6 @@ Object.entries(ATTRIBUTE_MAP).forEach(([attr, config]) => {
 });
 
 // Register the custom element
-if (typeof customElements !== 'undefined' && !customElements.get('whicker-picker')) {
-    customElements.define('whicker-picker', WhickerElement);
+if (typeof customElements !== 'undefined' && !customElements.get('hueligan-picker')) {
+    customElements.define('hueligan-picker', HueliganElement);
 }

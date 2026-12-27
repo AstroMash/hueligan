@@ -3,11 +3,12 @@ import { resolve } from 'path';
 
 export default defineConfig({
     root: __dirname,
-    base: '/whicker/',
+    base: '/hueligan/',
     resolve: {
         alias: {
-            whicker: resolve(__dirname, '../src/index.js'),
-            'whicker-src': resolve(__dirname, '../src'),
+            '@huetopia/huetils': resolve(__dirname, '../../huetils/src'),
+            hueligan: resolve(__dirname, '../src/index.js'),
+            'hueligan-src': resolve(__dirname, '../src'),
             '@': resolve(__dirname, 'src'),
         },
     },

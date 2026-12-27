@@ -1,5 +1,5 @@
 import { isValidHTMLElement, createElement } from './utils/dom.js';
-import { WhickerCore } from './core.js';
+import { HueliganCore } from './core.js';
 import { registerDefaultThemes } from './themes/default-themes.js';
 
 export function createPicker(container, options = {}) {
@@ -10,15 +10,15 @@ export function createPicker(container, options = {}) {
 
     // Validate container
     if (!isValidHTMLElement(container)) {
-        throw new Error('Whicker: A valid HTMLElement container is required');
+        throw new Error('Hueligan: A valid HTMLElement container is required');
     }
 
     // Create wrapper container for the picker
     const pickerContainer = createElement('div');
-    pickerContainer.className = 'whicker-wrapper';
+    pickerContainer.className = 'hueligan-wrapper';
     container.appendChild(pickerContainer);
 
-    const instance = new WhickerCore({
+    const instance = new HueliganCore({
         container: pickerContainer,
         showThemeSelector: options.showThemeSelector !== false, // Default true for factory mode
         ...options,

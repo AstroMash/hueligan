@@ -6,10 +6,9 @@
         "declarationDir": "dist/types",
         "composite": true,
         "paths": {
-            "@huetopia/huetils": ["../huetils/src"],
-            "@huetopia/hueligan": ["../hueligan/src"]
+            "@huetopia/huetils": ["../huetils/src"]
         }
     },
     "include": ["src"],
-    "references": [{ "path": "../huetils" }, { "path": "../hueligan" }]
+    "references": [{ "path": "../huetils" }]
 }

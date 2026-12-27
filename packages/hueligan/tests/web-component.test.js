@@ -4,11 +4,11 @@
 
 import '../src/element.js'; // This will register the custom element
 
-describe('WhickerElement Web Component - Critical Path', () => {
+describe('HueliganElement Web Component - Critical Path', () => {
     let element;
 
     beforeEach(() => {
-        element = document.createElement('whicker-picker');
+        element = document.createElement('hueligan-picker');
     });
 
     afterEach(() => {
@@ -19,7 +19,7 @@ describe('WhickerElement Web Component - Critical Path', () => {
 
     describe('Lifecycle', () => {
         test('custom element is registered', () => {
-            expect(customElements.get('whicker-picker')).toBeDefined();
+            expect(customElements.get('hueligan-picker')).toBeDefined();
         });
 
         test('creates shadow DOM on connected', () => {
@@ -28,12 +28,12 @@ describe('WhickerElement Web Component - Critical Path', () => {
             expect(element.shadowRoot.mode).toBe('open');
         });
 
-        test('initializes internal whicker instance', (done) => {
+        test('initializes internal hueligan instance', (done) => {
             document.body.appendChild(element);
 
             // Wait for initialization
             setTimeout(() => {
-                expect(element._whicker).toBeTruthy();
+                expect(element._hueligan).toBeTruthy();
                 expect(element._initialized).toBe(true);
                 done();
             }, 100);
@@ -43,13 +43,13 @@ describe('WhickerElement Web Component - Critical Path', () => {
             document.body.appendChild(element);
 
             setTimeout(() => {
-                expect(element._whicker).toBeTruthy();
+                expect(element._hueligan).toBeTruthy();
 
                 // Disconnect
                 document.body.removeChild(element);
 
                 setTimeout(() => {
-                    expect(element._whicker).toBeNull();
+                    expect(element._hueligan).toBeNull();
                     done();
                 }, 50);
             }, 100);
@@ -155,9 +155,9 @@ describe('WhickerElement Web Component - Critical Path', () => {
             setTimeout(done, 100);
         });
 
-        test('dispatches whicker:change event', (done) => {
+        test('dispatches hueligan:change event', (done) => {
             const handler = (e) => {
-                expect(e.type).toBe('whicker:change');
+                expect(e.type).toBe('hueligan:change');
                 expect(e.detail).toBeTruthy();
                 expect(e.detail.hex).toBeTruthy();
                 expect(e.bubbles).toBe(true);
@@ -165,7 +165,7 @@ describe('WhickerElement Web Component - Critical Path', () => {
                 done();
             };
 
-            element.addEventListener('whicker:change', handler);
+            element.addEventListener('hueligan:change', handler);
             element.setValue('#00ff00');
         });
 
@@ -191,20 +191,20 @@ describe('WhickerElement Web Component - Critical Path', () => {
 
             const shadowStyles = element.shadowRoot.querySelector('style');
             expect(shadowStyles).toBeTruthy();
-            expect(shadowStyles.textContent).toContain('whicker-container');
+            expect(shadowStyles.textContent).toContain('hueligan-container');
         });
 
         test('DOM structure is in shadow root', () => {
             document.body.appendChild(element);
 
             // Should not be in light DOM
-            expect(element.querySelector('.whicker-container')).toBeNull();
+            expect(element.querySelector('.hueligan-container')).toBeNull();
 
             // Should be in shadow DOM
-            expect(element.shadowRoot.querySelector('.whicker-container')).toBeTruthy();
-            expect(element.shadowRoot.querySelector('.whicker-wheel-control')).toBeTruthy();
-            expect(element.shadowRoot.querySelector('.whicker-brightness-control')).toBeTruthy();
-            expect(element.shadowRoot.querySelector('.whicker-input-controls')).toBeTruthy();
+            expect(element.shadowRoot.querySelector('.hueligan-container')).toBeTruthy();
+            expect(element.shadowRoot.querySelector('.hueligan-wheel-control')).toBeTruthy();
+            expect(element.shadowRoot.querySelector('.hueligan-brightness-control')).toBeTruthy();
+            expect(element.shadowRoot.querySelector('.hueligan-input-controls')).toBeTruthy();
         });
     });
 });

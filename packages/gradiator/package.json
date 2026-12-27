@@ -37,8 +37,8 @@
         "test:watch": "jest --watch"
     },
     "dependencies": {
-        "@huetopia/hueligan": "^1.0.0",
         "@huetopia/huetils": "^1.0.0",
+        "hueligan": "^1.0.0",
         "uuid": "^10.0.0"
     },
     "devDependencies": {

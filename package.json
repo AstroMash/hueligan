@@ -1,7 +1,7 @@
 {
     "name": "huetopia",
     "private": true,
-    "description": "Color math, a React color picker and a gradient editor.",
+    "description": "A color picker, a gradient editor, and the color math behind them.",
     "license": "MIT",
     "author": "Matt Shultz",
     "repository": {

@@ -43,7 +43,7 @@ describe('Accessibility Features', () => {
 
         expect(liveRegion.getAttribute('aria-live')).toBe('assertive');
         expect(liveRegion.getAttribute('aria-atomic')).toBe('true');
-        expect(liveRegion.classList.contains('sr-only')).toBe(true);
+        expect(liveRegion.classList.contains('hueligan-sr-only')).toBe(true);
 
         // Should be appended to body
         expect(document.body.contains(liveRegion)).toBe(true);
@@ -78,7 +78,7 @@ describe('Accessibility Features', () => {
         expect(
             AccessibilityUtils.meetsWCAGContrast([150, 150, 150], [255, 255, 255], 'AA', 'large')
         ).toBe(false);
-        
+
         // Dark gray on white should pass for large text (contrast ~4.6:1)
         expect(
             AccessibilityUtils.meetsWCAGContrast([100, 100, 100], [255, 255, 255], 'AA', 'large')
@@ -90,12 +90,12 @@ describe('Accessibility Features', () => {
 
         // Check that live region was created
         setTimeout(() => {
-            const liveRegions = document.querySelectorAll('.whicker-live-region');
+            const liveRegions = document.querySelectorAll('.hueligan-live-region');
             expect(liveRegions.length).toBeGreaterThan(0);
 
             // Should be cleaned up after timeout
             setTimeout(() => {
-                const remainingRegions = document.querySelectorAll('.whicker-live-region');
+                const remainingRegions = document.querySelectorAll('.hueligan-live-region');
                 expect(remainingRegions.length).toBe(0);
                 done();
             }, 1200); // Slightly longer than cleanup timeout

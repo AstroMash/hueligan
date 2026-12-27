@@ -4,8 +4,8 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 /**
  * Vue 3 Composition API Wrapper
  */
-export const WhickerPickerVue3 = {
-    name: 'WhickerPicker',
+export const HueliganPickerVue3 = {
+    name: 'HueliganPicker',
     props: {
         value: { type: String, default: '#2563eb' },
         theme: { type: String, default: 'dark' },
@@ -117,14 +117,14 @@ export const WhickerPickerVue3 = {
             containerRef,
         };
     },
-    template: '<div ref="containerRef" class="whicker-vue-container"></div>',
+    template: '<div ref="containerRef" class="hueligan-vue-container"></div>',
 };
 
 /**
  * Vue 2 Options API Wrapper (for backward compatibility)
  */
-export const WhickerPickerVue2 = {
-    name: 'WhickerPicker',
+export const HueliganPickerVue2 = {
+    name: 'HueliganPicker',
     props: {
         value: { type: String, default: '#2563eb' },
         theme: { type: String, default: 'dark' },
@@ -250,7 +250,7 @@ export const WhickerPickerVue2 = {
     },
     render(h) {
         return h('div', {
-            class: 'whicker-vue2-container',
+            class: 'hueligan-vue2-container',
             attrs: {
                 'aria-label': 'Color picker',
             },

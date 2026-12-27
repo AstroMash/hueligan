@@ -1,5 +1,5 @@
 /**
- * @fileoverview Default theme definitions for Whicker color picker
+ * @fileoverview Default theme definitions for Hueligan color picker
  * These themes are registered at runtime and can be extended or modified
  */
 
@@ -583,7 +583,7 @@ export function isDefaultTheme(name) {
 }
 
 // Auto-register themes if in browser environment
-if (typeof window !== 'undefined' && !window.__WHICKER_THEMES_REGISTERED__) {
+if (typeof window !== 'undefined' && !window.__HUELIGAN_THEMES_REGISTERED__) {
     registerDefaultThemes();
-    window.__WHICKER_THEMES_REGISTERED__ = true;
+    window.__HUELIGAN_THEMES_REGISTERED__ = true;
 }

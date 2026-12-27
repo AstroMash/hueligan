@@ -27,7 +27,7 @@ export class RangeInputControl {
         this.enterBlock = element.querySelector('.range-input-enter-block');
 
         this.cursorElement = createElement('div');
-        this.cursorElement.classList.add('cursor-folding-screen');
+        this.cursorElement.classList.add('hueligan-drag-cover');
 
         this.init();
     }
@@ -109,7 +109,7 @@ export class RangeInputControl {
                     this.root.focus();
 
                     // Shake animation for cancel
-                    this.root.style.animation = 'shake 200ms ease-in-out';
+                    this.root.style.animation = 'hueligan-shake 200ms ease-in-out';
                     setTimeout(() => {
                         this.root.style.animation = '';
                     }, 200);
@@ -334,19 +334,16 @@ export class RangeInputControl {
     }
 
     announceValueChange() {
-        const doc = getDocument();
         const announcement = createElement('div');
         announcement.setAttribute('aria-live', 'polite');
         announcement.setAttribute('aria-atomic', 'true');
-        announcement.className = 'sr-only';
+        announcement.className = 'hueligan-sr-only';
         const label = this.root.querySelector('.range-input-label')?.textContent || 'Value';
         announcement.textContent = `${label} ${Math.round(this.value * 100) / 100}`;
-        doc.body.appendChild(announcement);
+        this.root.parentElement?.appendChild(announcement);
 
         setTimeout(() => {
-            if (doc.body.contains(announcement)) {
-                doc.body.removeChild(announcement);
-            }
+            announcement.remove();
         }, 1000);
     }
 

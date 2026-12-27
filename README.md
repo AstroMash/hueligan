@@ -1,16 +1,16 @@
 # Huetopia
 
-Color tools for the web, split into three packages. It started in October 2024 as Slicker, a color picker with a gradient editor. Now you can use one part without the others.
+Color tools for the web. It started in October 2024 as Slicker, a color picker with a gradient editor. The picker has since been rebuilt, and the gradient editor is next.
 
-![The hueligan color picker, with a color area on top and hue and alpha sliders below](docs/hueligan.jpg)
+![Two Hueligan pickers side by side, one with a color wheel and one with a color square](docs/hueligan.jpg)
 
 | Package | What it is | Where it stands |
 | --- | --- | --- |
-| [`@huetopia/huetils`](packages/huetils) | Color math: converts, adjusts and compares colors, and builds schemes | Builds and passes its tests |
-| [`@huetopia/hueligan`](packages/hueligan) | A React color picker with hue and alpha sliders | Works, with the problems listed below |
+| [`hueligan`](packages/hueligan) | A color picker, as a square or a wheel, for plain pages, React and Vue | Works |
 | [`@huetopia/gradiator`](packages/gradiator) | A gradient editor | Doesn't build yet |
+| [`@huetopia/huetils`](packages/huetils) | The color math the others use | Works |
 
-None of them are on npm yet.
+Nothing is on npm yet.
 
 ## Run it
 
@@ -20,14 +20,7 @@ yarn install
 yarn dev
 ```
 
-`yarn dev` starts the demo with the color picker in it. `yarn build` and `yarn test` cover everything except gradiator.
-
-## Known problems
-
-- **hueligan always opens on red.** It ignores the color you give it until you move something.
-- **Arrow keys in hueligan are one press behind.** The color it reports is the one from before the key press.
-- **hueligan's stylesheet changes the whole page.** Tailwind's base styles are still in it.
-- **gradiator needs an older hueligan.** It uses `Component` and `ColorPickerClass`, and hueligan dropped both when it moved to React in November 2024.
+`yarn dev` starts a page with the picker on it. `yarn workspace hueligan dev` starts one with every option. `yarn build` and `yarn test` cover everything except gradiator, which was written for a hueligan from before November 2024 and needs a rewrite.
 
 ## The original Slicker
 

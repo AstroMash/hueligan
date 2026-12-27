@@ -1,5 +1,5 @@
 /**
- * @fileoverview Runtime theme management for Whicker color picker
+ * @fileoverview Runtime theme management for Hueligan color picker
  * @module ThemeManager
  */
 
@@ -39,34 +39,7 @@
  */
 
 /**
- * Inject styles into a target (document or shadow root)
- */
-export function injectStyles(target, styles) {
-    const id = 'whicker-runtime-styles';
-
-    if (target instanceof ShadowRoot) {
-        // For shadow DOM
-        let styleEl = target.querySelector(`style[data-id="${id}"]`);
-        if (!styleEl) {
-            styleEl = document.createElement('style');
-            styleEl.setAttribute('data-id', id);
-            target.appendChild(styleEl);
-        }
-        styleEl.textContent = styles;
-    } else {
-        // For document
-        let styleEl = document.getElementById(id);
-        if (!styleEl) {
-            styleEl = document.createElement('style');
-            styleEl.id = id;
-            document.head.appendChild(styleEl);
-        }
-        styleEl.textContent = styles;
-    }
-}
-
-/**
- * Runtime theme management for Whicker
+ * Runtime theme management for Hueligan
  * @class
  */
 export class ThemeManager {
@@ -143,9 +116,9 @@ export class ThemeManager {
         const vars = this.#generateCSSVariables(theme);
 
         if (target instanceof ShadowRoot) {
-            target.host.setAttribute('data-whicker-theme', name);
+            target.host.setAttribute('data-hueligan-theme', name);
         } else if (target instanceof HTMLElement) {
-            target.setAttribute('data-whicker-theme', name);
+            target.setAttribute('data-hueligan-theme', name);
         }
 
         // Apply CSS variables
@@ -219,7 +192,7 @@ export class ThemeManager {
 
         // Create new style element
         const style = document.createElement('style');
-        style.id = `whicker-theme-${name}`;
+        style.id = `hueligan-theme-${name}`;
         style.textContent = this.#generateThemeCSS(name, config);
 
         // Add to document head
@@ -241,10 +214,10 @@ export class ThemeManager {
             .join('\n');
 
         return `
-[data-whicker-theme='${name}'] {
+[data-hueligan-theme='${name}'] {
 ${cssVars}
 }
-:host([data-whicker-theme='${name}']) {
+:host([data-hueligan-theme='${name}']) {
 ${cssVars}
 }`;
     }
@@ -261,21 +234,21 @@ ${cssVars}
         // Colors
         if (config.colors) {
             Object.entries(config.colors).forEach(([key, value]) => {
-                vars[`--wh-${key}`] = value;
+                vars[`--hg-${key}`] = value;
             });
         }
 
         // Dimensions
         if (config.dimensions) {
             Object.entries(config.dimensions).forEach(([key, value]) => {
-                vars[`--wh-${key}`] = typeof value === 'number' ? `${value}px` : value;
+                vars[`--hg-${key}`] = typeof value === 'number' ? `${value}px` : value;
             });
         }
 
         // Typography
         if (config.typography) {
             Object.entries(config.typography).forEach(([key, value]) => {
-                vars[`--wh-${key}`] = value;
+                vars[`--hg-${key}`] = value;
             });
         }
 

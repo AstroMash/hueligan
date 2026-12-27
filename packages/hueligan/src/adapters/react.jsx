@@ -1,13 +1,49 @@
 /**
- * Enhanced React Wrapper for Whicker Color Picker
+ * Enhanced React Wrapper for Hueligan Color Picker
  * Includes hooks, TypeScript support, and proper cleanup
  */
 
 import React, { useRef, useEffect, useImperativeHandle, forwardRef } from 'react';
 import { createPicker } from '../factory.js';
 
-// Main React component
-export const WhickerPicker = forwardRef(function WhickerPicker(
+/**
+ * @typedef {Object} HueliganPickerOptions
+ * @property {string} [value]
+ * @property {string} [theme]
+ * @property {'hex' | 'hexa' | 'rgb' | 'rgba' | 'hsl' | 'hsla' | 'hsv' | 'hsva'} [format]
+ * @property {'inline' | 'swatch' | 'input'} [mode]
+ * @property {string | HTMLElement} [attach]
+ * @property {'wheel' | 'square'} [shape]
+ * @property {'small' | 'medium' | 'large' | number} [size]
+ * @property {boolean} [alpha]
+ * @property {boolean} [disabled]
+ * @property {(color: HueliganColor) => void} [onChange]
+ * @property {(color: HueliganColor) => void} [onInput]
+ * @property {() => void} [onOpen]
+ * @property {() => void} [onClose]
+ */
+
+/**
+ * @typedef {Object} HueliganColor
+ * @property {string} value The color written in the picker's format
+ * @property {string} format
+ * @property {string} hex
+ * @property {string | null} hexa
+ * @property {number[]} rgb
+ * @property {number[]} rgba
+ * @property {number[]} hsl
+ * @property {number[]} hsla
+ * @property {number[]} hsv
+ * @property {number[]} hsva
+ * @property {number} alpha
+ */
+
+/**
+ * @typedef {HueliganPickerOptions & Omit<React.HTMLAttributes<HTMLDivElement>, keyof HueliganPickerOptions>} HueliganPickerProps
+ */
+
+/** @type {React.ForwardRefExoticComponent<HueliganPickerProps & React.RefAttributes<any>>} */
+export const HueliganPicker = forwardRef(function HueliganPicker(
     {
         value = '#2563eb',
         theme = 'dark',
@@ -127,9 +163,6 @@ export const WhickerPicker = forwardRef(function WhickerPicker(
             setDisabled: (newDisabled) => pickerRef.current?.setDisabled(newDisabled),
             focus: () => pickerRef.current?.focus(),
             destroy: () => pickerRef.current?.destroy(),
-            registerTheme: (name, config) => pickerRef.current?.registerTheme(name, config),
-            exportTheme: () => pickerRef.current?.exportTheme(),
-            importTheme: (json) => pickerRef.current?.importTheme(json),
         }),
         []
     );

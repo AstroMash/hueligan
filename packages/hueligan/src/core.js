@@ -1,16 +1,17 @@
-import { isValidHTMLElement, getDocument, createElement } from './utils/dom.js';
+import { hueliganStyles, injectStyles } from './themes/runtime-styles.js';
+import { isValidHTMLElement, getDocument } from './utils/dom.js';
 import { ThemeManager } from './themes/theme-manager.js';
 import { registerDefaultThemes } from './themes/default-themes.js';
-import { ColorUtils } from './utils/color.js';
+import { ColorUtils, readColor } from './utils/color.js';
 import { canLoadArea, getArea, loadArea } from './areas/registry.js';
 import './areas/wheel.js';
 import { RangeInputControl } from './controls/range-input-control.js';
 import { TextInputControl } from './controls/text-input-control.js';
 
-export class WhickerCore {
+export class HueliganCore {
     constructor(options = {}) {
         if (!isValidHTMLElement(options.container)) {
-            throw new Error('Whicker: A valid HTMLElement container is required');
+            throw new Error('Hueligan: A valid HTMLElement container is required');
         }
 
         this.container = options.container;
@@ -102,7 +103,7 @@ export class WhickerCore {
         const found = getDocument().querySelector(this.attach);
         if (!found) {
             // eslint-disable-next-line no-console
-            console.warn(`Whicker: nothing on the page matches attach="${this.attach}"`);
+            console.warn(`Hueligan: nothing on the page matches attach="${this.attach}"`);
         }
         return found;
     }
@@ -132,7 +133,7 @@ export class WhickerCore {
             })
             .catch((error) => {
                 // eslint-disable-next-line no-console
-                console.error("Whicker: couldn't load what opens the picker", error);
+                console.error("Hueligan: couldn't load what opens the picker", error);
                 if (this.disposed) return;
                 // Better on the page than out of reach
                 this.pickerElement.hidden = false;
@@ -183,8 +184,8 @@ export class WhickerCore {
         if (!this.alpha) {
             const searchRoot = this.inputsContainer || this.container;
             if (searchRoot) {
-                const alphaControl = searchRoot.querySelector('.whicker-alpha-input');
-                const hexaControl = searchRoot.querySelector('.whicker-hexa-input');
+                const alphaControl = searchRoot.querySelector('.hueligan-alpha-input');
+                const hexaControl = searchRoot.querySelector('.hueligan-hexa-input');
 
                 if (alphaControl) {
                     alphaControl.setAttribute('aria-hidden', 'true');
@@ -221,37 +222,40 @@ export class WhickerCore {
     setupDOM() {
         if (!this.container) return;
 
+        const root = this.container.getRootNode();
+        injectStyles(root instanceof ShadowRoot ? root : getDocument(), hueliganStyles);
+
         // Use namespaced theme attribute for Factory mode
-        const themeAttribute = `data-whicker-theme="${this.theme}"`;
+        const themeAttribute = `data-hueligan-theme="${this.theme}"`;
         // Theme selector UI only in Factory mode, never in slot mode
         const themeUI =
             this.showThemeSelector && !this.isSlotMode
                 ? `
-            <div class="whicker-theme-selector">
-                <button class="whicker-theme-button" title="Choose theme">🎨</button>
-                <div class="whicker-theme-dropdown">
-                    <div class="whicker-theme-option" data-theme="dark">🌙 Dark</div>
-                    <div class="whicker-theme-option" data-theme="light">☀️ Light</div>
-                    <div class="whicker-theme-option" data-theme="ocean">🌊 Ocean</div>
-                    <div class="whicker-theme-option" data-theme="forest">🌲 Forest</div>
-                    <div class="whicker-theme-option" data-theme="sunset">🌅 Sunset</div>
-                    <div class="whicker-theme-option" data-theme="lavender">💜 Lavender</div>
+            <div class="hueligan-theme-selector">
+                <button class="hueligan-theme-button" title="Choose theme">🎨</button>
+                <div class="hueligan-theme-dropdown">
+                    <div class="hueligan-theme-option" data-theme="dark">🌙 Dark</div>
+                    <div class="hueligan-theme-option" data-theme="light">☀️ Light</div>
+                    <div class="hueligan-theme-option" data-theme="ocean">🌊 Ocean</div>
+                    <div class="hueligan-theme-option" data-theme="forest">🌲 Forest</div>
+                    <div class="hueligan-theme-option" data-theme="sunset">🌅 Sunset</div>
+                    <div class="hueligan-theme-option" data-theme="lavender">💜 Lavender</div>
                 </div>
             </div>`
                 : '';
 
         const template = `
-            <div class="whicker-container" ${themeAttribute}>
-                <div class="whicker-controls">
-                    <div class="whicker-controls-group"></div>
-                    <div class="whicker-input-controls">
-                        <div class="whicker-input-controls-tab-headers">
+            <div class="hueligan-container" ${themeAttribute}>
+                <div class="hueligan-controls">
+                    <div class="hueligan-controls-group"></div>
+                    <div class="hueligan-input-controls">
+                        <div class="hueligan-input-controls-tab-headers">
                             <button data-tab="rgb">RGB</button>
                             <button data-tab="hsv" class="selected">HSV</button>
                             <button data-tab="hex">HEX</button>
                             ${themeUI}
                         </div>
-                        <div class="whicker-input-controls-tabs">
+                        <div class="hueligan-input-controls-tabs">
                             ${this.getInputsTemplate()}
                         </div>
                     </div>
@@ -260,23 +264,8 @@ export class WhickerCore {
         `;
 
         this.container.innerHTML = template;
-        this.root = this.container.querySelector('.whicker-container');
-        this.areaContainer = this.root.querySelector('.whicker-controls-group');
-
-        // Add shake animation styles if not present
-        const doc = getDocument();
-        if (!doc.querySelector('#whicker-animations')) {
-            const style = createElement('style');
-            style.id = 'whicker-animations';
-            style.textContent = `
-                @keyframes shake {
-                    0%, 100% { transform: translateX(0); }
-                    25% { transform: translateX(-2px); }
-                    75% { transform: translateX(2px); }
-                }
-            `;
-            doc.head.appendChild(style);
-        }
+        this.root = this.container.querySelector('.hueligan-container');
+        this.areaContainer = this.root.querySelector('.hueligan-controls-group');
     }
 
     detectAccessibilityPreferences() {
@@ -288,10 +277,10 @@ export class WhickerCore {
             const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
             const applyContrast = (matches) => {
-                this.container.classList.toggle('whicker-high-contrast', !!matches);
+                this.container.classList.toggle('hueligan-high-contrast', !!matches);
             };
             const applyReduced = (matches) => {
-                this.container.classList.toggle('whicker-reduced-motion', !!matches);
+                this.container.classList.toggle('hueligan-reduced-motion', !!matches);
                 this.disableAnimations = !!matches;
             };
 
@@ -310,25 +299,25 @@ export class WhickerCore {
         const themeUI = '';
 
         this.inputsContainer.innerHTML = `
-            <div class="whicker-input-controls-tab-headers">
+            <div class="hueligan-input-controls-tab-headers">
                 <button data-tab="rgb">RGB</button>
                 <button data-tab="hsv" class="selected">HSV</button>
                 <button data-tab="hex">HEX</button>
                 ${themeUI}
             </div>
-            <div class="whicker-input-controls-tabs">
+            <div class="hueligan-input-controls-tabs">
                 ${this.getInputsTemplate()}
             </div>
         `;
 
         // Make sure the element has the class for styling
-        this.inputsContainer.classList.add('whicker-input-controls');
+        this.inputsContainer.classList.add('hueligan-input-controls');
     }
 
     getInputsTemplate() {
         return `
-            <div class="whicker-input-controls-tab" data-tab="rgb">
-                <div class="whicker-red-input range-input-control" data-value="0" data-step="1" data-min="0" data-max="255">
+            <div class="hueligan-input-controls-tab" data-tab="rgb">
+                <div class="hueligan-red-input range-input-control" data-value="0" data-step="1" data-min="0" data-max="255">
                     <div class="range-input-enter-block">
                         <input class="range-input" type="number">
                     </div>
@@ -338,7 +327,7 @@ export class WhickerCore {
                         <span class="range-input-value">0</span>
                     </div>
                 </div>
-                <div class="whicker-green-input range-input-control" data-value="0" data-step="1" data-min="0" data-max="255">
+                <div class="hueligan-green-input range-input-control" data-value="0" data-step="1" data-min="0" data-max="255">
                     <div class="range-input-enter-block">
                         <input class="range-input" type="number">
                     </div>
@@ -348,7 +337,7 @@ export class WhickerCore {
                         <span class="range-input-value">0</span>
                     </div>
                 </div>
-                <div class="whicker-blue-input range-input-control" data-value="0" data-step="1" data-min="0" data-max="255">
+                <div class="hueligan-blue-input range-input-control" data-value="0" data-step="1" data-min="0" data-max="255">
                     <div class="range-input-enter-block">
                         <input class="range-input" type="number">
                     </div>
@@ -359,8 +348,8 @@ export class WhickerCore {
                     </div>
                 </div>
             </div>
-            <div class="whicker-input-controls-tab selected" data-tab="hsv">
-                <div class="whicker-hue-input range-input-control" data-value="0" data-step="1" data-min="0" data-max="360">
+            <div class="hueligan-input-controls-tab selected" data-tab="hsv">
+                <div class="hueligan-hue-input range-input-control" data-value="0" data-step="1" data-min="0" data-max="360">
                     <div class="range-input-enter-block">
                         <input class="range-input" type="number">
                     </div>
@@ -370,7 +359,7 @@ export class WhickerCore {
                         <span class="range-input-value">0</span>
                     </div>
                 </div>
-                <div class="whicker-saturation-input range-input-control" data-value="0" data-step="1" data-min="0" data-max="100">
+                <div class="hueligan-saturation-input range-input-control" data-value="0" data-step="1" data-min="0" data-max="100">
                     <div class="range-input-enter-block">
                         <input class="range-input" type="number">
                     </div>
@@ -380,7 +369,7 @@ export class WhickerCore {
                         <span class="range-input-value">0</span>
                     </div>
                 </div>
-                <div class="whicker-value-input range-input-control" data-value="0" data-step="1" data-min="0" data-max="100">
+                <div class="hueligan-value-input range-input-control" data-value="0" data-step="1" data-min="0" data-max="100">
                     <div class="range-input-enter-block">
                         <input class="range-input" type="number">
                     </div>
@@ -391,8 +380,8 @@ export class WhickerCore {
                     </div>
                 </div>
             </div>
-            <div class="whicker-input-controls-tab" data-tab="hex">
-                <div class="whicker-hex-input text-input-control" data-value="000000" data-is-alphanumeric="true" data-max-length="6">
+            <div class="hueligan-input-controls-tab" data-tab="hex">
+                <div class="hueligan-hex-input text-input-control" data-value="000000" data-is-alphanumeric="true" data-max-length="6">
                     <div class="text-input-enter-block">
                         <input class="text-input" type="text">
                     </div>
@@ -401,7 +390,7 @@ export class WhickerCore {
                         <span class="text-input-value">#000000</span>
                     </div>
                 </div>
-                <div class="whicker-hexa-input text-input-control${!this.alpha ? ' whicker-hidden' : ''}" data-value="000000FF" data-is-alphanumeric="true" data-max-length="8">
+                <div class="hueligan-hexa-input text-input-control${!this.alpha ? ' hueligan-hidden' : ''}" data-value="000000FF" data-is-alphanumeric="true" data-max-length="8">
                     <div class="text-input-enter-block">
                         <input class="text-input" type="text">
                     </div>
@@ -411,7 +400,7 @@ export class WhickerCore {
                     </div>
                 </div>
             </div>
-            <div class="whicker-alpha-input range-input-control${!this.alpha ? ' whicker-hidden' : ''}" data-value="255" data-step="1" data-min="0" data-max="255">
+            <div class="hueligan-alpha-input range-input-control${!this.alpha ? ' hueligan-hidden' : ''}" data-value="255" data-step="1" data-min="0" data-max="255">
                 <div class="range-input-enter-block">
                     <input class="range-input" type="number">
                 </div>
@@ -468,7 +457,7 @@ export class WhickerCore {
             })
             .catch((error) => {
                 // eslint-disable-next-line no-console
-                console.error(`Whicker: couldn't load the ${shape} picker`, error);
+                console.error(`Hueligan: couldn't load the ${shape} picker`, error);
                 if (this.disposed || this.shape !== shape || this.area) return;
                 this.shape = 'wheel';
                 this.mountArea();
@@ -512,7 +501,7 @@ export class WhickerCore {
         if (!searchRoot) return;
 
         // RGB inputs
-        const redInput = searchRoot.querySelector('.whicker-red-input');
+        const redInput = searchRoot.querySelector('.hueligan-red-input');
         if (redInput) {
             this.inputControls.red = new RangeInputControl(redInput, {
                 onChange: () => this.handleRGBChange(),
@@ -520,7 +509,7 @@ export class WhickerCore {
             });
         }
 
-        const greenInput = searchRoot.querySelector('.whicker-green-input');
+        const greenInput = searchRoot.querySelector('.hueligan-green-input');
         if (greenInput) {
             this.inputControls.green = new RangeInputControl(greenInput, {
                 onChange: () => this.handleRGBChange(),
@@ -528,7 +517,7 @@ export class WhickerCore {
             });
         }
 
-        const blueInput = searchRoot.querySelector('.whicker-blue-input');
+        const blueInput = searchRoot.querySelector('.hueligan-blue-input');
         if (blueInput) {
             this.inputControls.blue = new RangeInputControl(blueInput, {
                 onChange: () => this.handleRGBChange(),
@@ -537,7 +526,7 @@ export class WhickerCore {
         }
 
         // HSV inputs
-        const hueInput = searchRoot.querySelector('.whicker-hue-input');
+        const hueInput = searchRoot.querySelector('.hueligan-hue-input');
         if (hueInput) {
             this.inputControls.hue = new RangeInputControl(hueInput, {
                 onChange: () => this.handleHSVChange(),
@@ -545,7 +534,7 @@ export class WhickerCore {
             });
         }
 
-        const satInput = searchRoot.querySelector('.whicker-saturation-input');
+        const satInput = searchRoot.querySelector('.hueligan-saturation-input');
         if (satInput) {
             this.inputControls.saturation = new RangeInputControl(satInput, {
                 onChange: () => this.handleHSVChange(),
@@ -553,7 +542,7 @@ export class WhickerCore {
             });
         }
 
-        const valueInput = searchRoot.querySelector('.whicker-value-input');
+        const valueInput = searchRoot.querySelector('.hueligan-value-input');
         if (valueInput) {
             this.inputControls.value = new RangeInputControl(valueInput, {
                 onChange: () => this.handleHSVChange(),
@@ -562,25 +551,25 @@ export class WhickerCore {
         }
 
         // Hex input
-        const hexInput = searchRoot.querySelector('.whicker-hex-input');
+        const hexInput = searchRoot.querySelector('.hueligan-hex-input');
         if (hexInput) {
             this.inputControls.hex = new TextInputControl(hexInput, {
                 onChange: () => this.handleHexChange(),
-                onInput: () => this.handleHexInput(),
+                onInput: (text) => this.handleHexInput(text),
             });
         }
 
         // HexA input (always initialize, will be hidden if alpha disabled)
-        const hexaElement = searchRoot.querySelector('.whicker-hexa-input');
+        const hexaElement = searchRoot.querySelector('.hueligan-hexa-input');
         if (hexaElement) {
             this.inputControls.hexa = new TextInputControl(hexaElement, {
                 onChange: () => this.handleHexaChange(),
-                onInput: () => this.handleHexaInput(),
+                onInput: (text) => this.handleHexaInput(text),
             });
         }
 
         // Alpha input (always initialize, will be hidden if alpha disabled)
-        const alphaElement = searchRoot.querySelector('.whicker-alpha-input');
+        const alphaElement = searchRoot.querySelector('.hueligan-alpha-input');
         if (alphaElement) {
             this.inputControls.alpha = new RangeInputControl(alphaElement, {
                 onChange: () => this.handleAlphaChange(),
@@ -594,9 +583,9 @@ export class WhickerCore {
         if (!searchRoot) return;
 
         const tabButtons = searchRoot.querySelectorAll(
-            '.whicker-input-controls-tab-headers button[data-tab]'
+            '.hueligan-input-controls-tab-headers button[data-tab]'
         );
-        const tabs = searchRoot.querySelectorAll('.whicker-input-controls-tab');
+        const tabs = searchRoot.querySelectorAll('.hueligan-input-controls-tab');
 
         tabButtons.forEach((button) => {
             button.addEventListener('click', (e) => {
@@ -636,9 +625,9 @@ export class WhickerCore {
         const searchRoot = this.inputsContainer || this.container;
         if (!searchRoot) return;
 
-        const themeButton = searchRoot.querySelector('.whicker-theme-button');
-        const themeDropdown = searchRoot.querySelector('.whicker-theme-dropdown');
-        const themeOptions = searchRoot.querySelectorAll('.whicker-theme-option');
+        const themeButton = searchRoot.querySelector('.hueligan-theme-button');
+        const themeDropdown = searchRoot.querySelector('.hueligan-theme-dropdown');
+        const themeOptions = searchRoot.querySelectorAll('.hueligan-theme-option');
 
         if (!themeButton || !themeDropdown) return;
 
@@ -648,7 +637,7 @@ export class WhickerCore {
             this.themeDropdownOpen = !this.themeDropdownOpen;
             themeDropdown.style.display = this.themeDropdownOpen ? 'block' : 'none';
 
-            const inputControls = searchRoot.querySelector('.whicker-input-controls');
+            const inputControls = searchRoot.querySelector('.hueligan-input-controls');
             if (this.themeDropdownOpen && inputControls) {
                 inputControls.classList.add('theme-dropdown-open');
             } else if (inputControls) {
@@ -667,7 +656,7 @@ export class WhickerCore {
                     this.themeDropdownOpen = false;
                     themeDropdown.style.display = 'none';
 
-                    const inputControls = searchRoot.querySelector('.whicker-input-controls');
+                    const inputControls = searchRoot.querySelector('.hueligan-input-controls');
                     if (inputControls) {
                         inputControls.classList.remove('theme-dropdown-open');
                     }
@@ -692,13 +681,13 @@ export class WhickerCore {
 
         // Close dropdown on outside click
         this.closeThemeMenu = (e) => {
-            if (!e.target.closest('.whicker-theme-selector')) {
+            if (!e.target.closest('.hueligan-theme-selector')) {
                 this.themeDropdownOpen = false;
                 if (themeDropdown) {
                     themeDropdown.style.display = 'none';
                 }
 
-                const inputControls = searchRoot.querySelector('.whicker-input-controls');
+                const inputControls = searchRoot.querySelector('.hueligan-input-controls');
                 if (inputControls) {
                     inputControls.classList.remove('theme-dropdown-open');
                 }
@@ -715,7 +704,7 @@ export class WhickerCore {
             this.inputControls.blue.value
         );
         this.color = { ...rgb, a: this.color.a };
-        this.update(false); // Don't update inputs to avoid recursion
+        this.update();
         this.triggerInput();
     }
 
@@ -731,7 +720,7 @@ export class WhickerCore {
             v: this.inputControls.value.value,
             a: this.color.a,
         };
-        this.update(false); // Don't update inputs to avoid recursion
+        this.update();
         this.triggerInput();
     }
 
@@ -740,36 +729,43 @@ export class WhickerCore {
         this.triggerChange();
     }
 
-    handleHexInput() {
-        const hsv = ColorUtils.hexToHsv(this.inputControls.hex.value);
-        this.color = { ...hsv, a: this.color.a };
-        this.update(false); // Don't update inputs to avoid recursion
+    // While typing, `text` is what's there so far. It's often not a color yet.
+    handleHexInput(text) {
+        const color = readColor(text);
+        if (!color) return;
+        this.color = { ...color, a: this.color.a };
+        this.update(false); // Leaves the text alone while it's being typed
         this.triggerInput();
     }
 
     handleHexChange() {
-        this.handleHexInput();
-        this.triggerChange();
+        this.finishTyping(this.inputControls.hex, (text) => this.handleHexInput(text));
     }
 
-    handleHexaInput() {
-        if (!this.inputControls.hexa) return;
-        const rgba = ColorUtils.hexaToRgba(this.inputControls.hexa.value);
-        const hsv = ColorUtils.rgbToHsv(rgba.r, rgba.g, rgba.b);
-        this.color = { ...hsv, a: rgba.a / 255 };
-        this.update(false); // Don't update inputs to avoid recursion
+    handleHexaInput(text) {
+        const color = readColor(text);
+        if (!color) return;
+        this.color = color;
+        this.update(false);
         this.triggerInput();
     }
 
     handleHexaChange() {
-        this.handleHexaInput();
-        this.triggerChange();
+        this.finishTyping(this.inputControls.hexa, (text) => this.handleHexaInput(text));
+    }
+
+    finishTyping(control, use) {
+        const isColor = readColor(control.value) !== null;
+        use(control.value);
+        // Shows the color in every field, and puts the old one back if this wasn't a color
+        this.updateInputs();
+        if (isColor) this.triggerChange();
     }
 
     handleAlphaInput() {
         if (!this.inputControls.alpha) return;
         this.color.a = this.inputControls.alpha.value / 255;
-        this.update(false); // Don't update inputs to avoid recursion
+        this.update();
         this.triggerInput();
     }
 
@@ -794,10 +790,10 @@ export class WhickerCore {
     // The rest of the layout scales from this variable
     applySizeVariable() {
         const target = this.isSlotMode ? this.container : this.root || this.container;
-        const container = target?.classList.contains('whicker-container')
+        const container = target?.classList.contains('hueligan-container')
             ? target
-            : target?.querySelector('.whicker-container');
-        container?.style.setProperty('--wh-wheel-size', `${this.getSizeValue()}px`);
+            : target?.querySelector('.hueligan-container');
+        container?.style.setProperty('--hg-wheel-size', `${this.getSizeValue()}px`);
     }
 
     setSize(size) {
@@ -1014,7 +1010,7 @@ export class WhickerCore {
         } else {
             // In Factory mode, update the namespaced data attribute
             if (this.root) {
-                this.root.setAttribute('data-whicker-theme', this.theme);
+                this.root.setAttribute('data-hueligan-theme', this.theme);
             }
         }
     }
@@ -1031,16 +1027,16 @@ export class WhickerCore {
         // Toggle visibility of alpha controls
         const searchRoot = this.inputsContainer || this.container;
         if (searchRoot) {
-            const alphaControl = searchRoot.querySelector('.whicker-alpha-input');
-            const hexaControl = searchRoot.querySelector('.whicker-hexa-input');
+            const alphaControl = searchRoot.querySelector('.hueligan-alpha-input');
+            const hexaControl = searchRoot.querySelector('.hueligan-hexa-input');
 
             if (alphaControl) {
                 if (alpha) {
-                    alphaControl.classList.remove('whicker-hidden');
+                    alphaControl.classList.remove('hueligan-hidden');
                     alphaControl.removeAttribute('aria-hidden');
                     alphaControl.removeAttribute('tabindex');
                 } else {
-                    alphaControl.classList.add('whicker-hidden');
+                    alphaControl.classList.add('hueligan-hidden');
                     alphaControl.setAttribute('aria-hidden', 'true');
                     alphaControl.setAttribute('tabindex', '-1');
                 }
@@ -1048,11 +1044,11 @@ export class WhickerCore {
 
             if (hexaControl) {
                 if (alpha) {
-                    hexaControl.classList.remove('whicker-hidden');
+                    hexaControl.classList.remove('hueligan-hidden');
                     hexaControl.removeAttribute('aria-hidden');
                     hexaControl.removeAttribute('tabindex');
                 } else {
-                    hexaControl.classList.add('whicker-hidden');
+                    hexaControl.classList.add('hueligan-hidden');
                     hexaControl.setAttribute('aria-hidden', 'true');
                     hexaControl.setAttribute('tabindex', '-1');
                 }
@@ -1084,27 +1080,27 @@ export class WhickerCore {
             return;
         }
 
-        // Look for the whicker-container class. If not found, use the target itself
-        if (!target.classList.contains('whicker-container')) {
-            target = target.querySelector('.whicker-container') || target;
+        // Look for the hueligan-container class. If not found, use the target itself
+        if (!target.classList.contains('hueligan-container')) {
+            target = target.querySelector('.hueligan-container') || target;
         }
 
         if (disabled) {
-            target.classList.add('whicker-disabled');
+            target.classList.add('hueligan-disabled');
         } else {
-            target.classList.remove('whicker-disabled');
+            target.classList.remove('hueligan-disabled');
         }
         // Keeps the keyboard out too
         target.toggleAttribute('inert', !!disabled);
 
         // In slot mode, also check for the container element inside shadowRoot
         if (this.isSlotMode && this.container) {
-            const whickerContainer = this.container.querySelector('.whicker-container');
-            if (whickerContainer) {
+            const hueliganContainer = this.container.querySelector('.hueligan-container');
+            if (hueliganContainer) {
                 if (disabled) {
-                    whickerContainer.classList.add('whicker-disabled');
+                    hueliganContainer.classList.add('hueligan-disabled');
                 } else {
-                    whickerContainer.classList.remove('whicker-disabled');
+                    hueliganContainer.classList.remove('hueligan-disabled');
                 }
             }
         }

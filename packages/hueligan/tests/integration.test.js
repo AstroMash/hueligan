@@ -1,12 +1,12 @@
 describe('Integration Tests', () => {
     let createPicker;
-    let WhickerCore;
+    let HueliganCore;
 
     beforeAll(async () => {
         const factoryModule = await import('../src/factory.js');
         const coreModule = await import('../src/core.js');
         createPicker = factoryModule.createPicker;
-        WhickerCore = coreModule.WhickerCore;
+        HueliganCore = coreModule.HueliganCore;
     });
 
     test('factory API creates working picker', () => {
@@ -45,8 +45,8 @@ describe('Integration Tests', () => {
         document.body.appendChild(brightnessContainer);
         document.body.appendChild(inputsContainer);
 
-        const core = new WhickerCore({
-            container, // Required for WhickerCore
+        const core = new HueliganCore({
+            container, // Required for HueliganCore
             wheelContainer,
             brightnessContainer,
             inputsContainer,
@@ -102,7 +102,7 @@ describe('Integration Tests', () => {
         });
 
         // Should respect reduced motion - check for the class instead
-        expect(container.querySelector('.whicker-reduced-motion')).toBeTruthy();
+        expect(container.querySelector('.hueligan-reduced-motion')).toBeTruthy();
 
         picker.destroy();
         document.body.removeChild(container);

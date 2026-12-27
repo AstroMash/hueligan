@@ -1,6 +1,6 @@
 import './title-animation.js';
-import { WhickerElement } from 'whicker-src/element.js';
-import { registerDefaultThemes } from 'whicker-src/themes/default-themes.js';
+import { HueliganElement } from 'hueligan-src/element.js';
+import { registerDefaultThemes } from 'hueligan-src/themes/default-themes.js';
 
 // Ensure themes are registered before anything else
 registerDefaultThemes();
@@ -9,6 +9,6 @@ registerDefaultThemes();
 import './scripts.js';
 
 // Auto-register the Web Component if not already registered
-if (!customElements.get('whicker-picker')) {
-    customElements.define('whicker-picker', WhickerElement);
+if (!customElements.get('hueligan-picker')) {
+    customElements.define('hueligan-picker', HueliganElement);
 }

@@ -44,8 +44,8 @@ export default defineConfig({
     // Source maps for debugging
     sourcemap: true,
 
-    // Clean output directory before building, but keep the stylesheets build:styles just made
-    clean: ['!*.css'],
+    // Clean output directory before building
+    clean: true,
 
     // Minification settings
     minify: process.env.NODE_ENV === 'production',
@@ -59,8 +59,8 @@ export default defineConfig({
     // External dependencies - exclude scripts and node modules
     external: ['react', 'vue', '@angular/core', /^node:/, /scripts\//],
 
-    // Don't bundle node_modules
-    noExternal: [],
+    // huetils isn't on npm, so its code goes in here
+    noExternal: ['@huetopia/huetils'],
 
     // Target environment
     target: 'es2022',
@@ -89,7 +89,7 @@ export default defineConfig({
         // Banner for license info
         options.banner = {
             js: `/**
- * Whicker Color Picker v${process.env.npm_package_version || '1.0.0'}
+ * Hueligan Color Picker v${process.env.npm_package_version || '1.0.0'}
  * (c) ${new Date().getFullYear()} Matt Shultz
  * Released under the MIT License.
  */`,
