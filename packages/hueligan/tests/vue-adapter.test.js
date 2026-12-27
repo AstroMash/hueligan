@@ -3,20 +3,14 @@
  * can't compile a `template`
  */
 
-const runtimeOnly = 'vue/dist/vue.runtime.global.prod.js';
+import * as Vue from 'vue';
+import { HueliganPickerVue3 } from '../src/adapters/vue.js';
+
+jest.mock('vue', () => jest.requireActual('@vue/runtime-dom'));
 
 describe('Vue 3 adapter', () => {
-    let Vue;
-    let HueliganPickerVue3;
     let app;
     let page;
-
-    beforeAll(() => {
-        const source = require('fs').readFileSync(require.resolve(runtimeOnly), 'utf8');
-        Vue = new Function(`${source}; return Vue;`)();
-        jest.doMock('vue', () => Vue);
-        ({ HueliganPickerVue3 } = require('../src/adapters/vue.js'));
-    });
 
     const show = (props) => {
         page = document.body.appendChild(document.createElement('div'));
