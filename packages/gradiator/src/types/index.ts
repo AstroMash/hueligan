@@ -1,4 +1,4 @@
-import { Color } from '@huetopia/huetils';
+import { Color } from '@hueligan/huetils';
 
 export type GradientType =
     | 'linear-gradient'
@@ -22,7 +22,7 @@ export interface Gradient {
 export interface GradiatorConfig {
     container: HTMLElement;
     gradient?: Partial<Gradient>;
-    picker?: import('@huetopia/hueligan').ColorPickerConfig;
+    picker?: import('hueligan').ColorPickerConfig;
     callbacks?: {
         onGradientChange?: (gradient: Gradient) => void;
         onStopAdd?: (stop: GradientStop) => void;

@@ -1,7 +1,7 @@
-import { Component } from '@huetopia/hueligan';
-import { ColorPickerClass } from '@huetopia/hueligan';
-import type { ColorPickerConfig } from '@huetopia/hueligan';
-import { RGBColor } from '@huetopia/huetils';
+import { Component } from 'hueligan';
+import { ColorPickerClass } from 'hueligan';
+import type { ColorPickerConfig } from 'hueligan';
+import { RGBColor } from '@hueligan/huetils';
 import { GradientType, Gradient } from '../types';
 
 interface ControlsState {

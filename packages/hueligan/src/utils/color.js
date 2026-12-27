@@ -1,4 +1,4 @@
-import * as huetils from '@huetopia/huetils';
+import * as huetils from '@hueligan/huetils';
 
 const WHITE = { h: 0, s: 0, v: 100, a: 1 };
 

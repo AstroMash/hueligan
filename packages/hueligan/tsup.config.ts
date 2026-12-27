@@ -60,7 +60,7 @@ export default defineConfig({
     external: ['react', 'vue', '@angular/core', /^node:/, /scripts\//],
 
     // huetils isn't on npm, so its code goes in here
-    noExternal: ['@huetopia/huetils'],
+    noExternal: ['@hueligan/huetils'],
 
     // Target environment
     target: 'es2022',

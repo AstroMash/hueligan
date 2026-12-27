@@ -2,7 +2,7 @@
 
 A color picker for any web page. It can be a square or a wheel, sit on the page or open when it's needed, and it works with a mouse, a finger or a keyboard.
 
-![Two Hueligan pickers side by side, one with a color wheel and one with a color square](https://raw.githubusercontent.com/AstroMash/huetopia/main/docs/hueligan.jpg)
+![Two Hueligan pickers side by side, one with a color wheel and one with a color square](https://raw.githubusercontent.com/AstroMash/hueligan/main/docs/hueligan.jpg)
 
 **[Try it at hueligan.shultz.app](https://hueligan.shultz.app)**
 
@@ -78,7 +78,7 @@ These are attributes on the tag, props in React and Vue, and options for `create
 | `format`   | `hex`, `rgb`, `hsl` or `hsv`, and `hexa`, `rgba`, `hsla` or `hsva`                                                                         | `hex`     |
 | `alpha`    | On to let people pick opacity. Use a format that ends in `a` with it                                                                       | off       |
 | `size`     | `small`, `medium`, `large`, or the wheel's size in pixels                                                                                  | `medium`  |
-| `theme`    | `dark`, `light`, [many others](https://github.com/AstroMash/huetopia/blob/main/packages/hueligan/src/themes/default-themes.js) or your own | `dark`    |
+| `theme`    | `dark`, `light`, [many others](https://github.com/AstroMash/hueligan/blob/main/packages/hueligan/src/themes/default-themes.js) or your own | `dark`    |
 | `disabled` | On to stop people changing the color                                                                                                       | off       |
 
 ### Square or wheel
@@ -161,8 +161,8 @@ Tab moves between the controls and the arrow keys change them, with Shift for bi
 
 ## Work on it
 
-The code is in [Huetopia](https://github.com/AstroMash/huetopia), with how to run it. What changed in each version is in the [changelog](https://github.com/AstroMash/huetopia/blob/main/packages/hueligan/CHANGELOG.md).
+The code is [on GitHub](https://github.com/AstroMash/hueligan), with how to run it. What changed in each version is in the [changelog](https://github.com/AstroMash/hueligan/blob/main/packages/hueligan/CHANGELOG.md).
 
 ## License
 
-[MIT](https://github.com/AstroMash/huetopia/blob/main/packages/hueligan/LICENSE)
+[MIT](https://github.com/AstroMash/hueligan/blob/main/packages/hueligan/LICENSE)

@@ -1,6 +1,6 @@
 import { ThemeManager } from 'hueligan';
 import 'hueligan/element';
-import { hue } from '@huetopia/huetils';
+import { hue } from '@hueligan/huetils';
 
 const $ = (id) => document.getElementById(id);
 const root = document.documentElement;

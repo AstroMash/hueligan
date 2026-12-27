@@ -108,11 +108,11 @@
     ],
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/AstroMash/huetopia.git",
+        "url": "git+https://github.com/AstroMash/hueligan.git",
         "directory": "packages/hueligan"
     },
     "devDependencies": {
-        "@huetopia/huetils": "^1.0.0",
+        "@hueligan/huetils": "^1.0.0",
         "@babel/plugin-transform-class-properties": "^7.27.1",
         "@babel/plugin-transform-nullish-coalescing-operator": "^7.27.1",
         "@babel/plugin-transform-optional-chaining": "^7.27.1",
@@ -142,6 +142,6 @@
     },
     "homepage": "https://hueligan.shultz.app",
     "bugs": {
-        "url": "https://github.com/AstroMash/huetopia/issues"
+        "url": "https://github.com/AstroMash/hueligan/issues"
     }
 }

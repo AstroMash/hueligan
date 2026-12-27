@@ -1,5 +1,5 @@
 {
-    "name": "@huetopia/demo",
+    "name": "@hueligan/demo",
     "private": true,
     "version": "0.0.0",
     "type": "module",
@@ -12,7 +12,7 @@
         "@fontsource-variable/archivo": "^5.0.0",
         "@fontsource-variable/spline-sans-mono": "^5.0.0",
         "@fontsource/sedgwick-ave-display": "^5.0.0",
-        "@huetopia/huetils": "^1.0.0",
+        "@hueligan/huetils": "^1.0.0",
         "hueligan": "^1.0.0"
     }
 }

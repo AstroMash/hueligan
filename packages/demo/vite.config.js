@@ -7,7 +7,7 @@ const source = (path) => resolve(import.meta.dirname, '..', path);
 export default defineConfig({
     resolve: {
         alias: {
-            '@huetopia/huetils': source('huetils/src'),
+            '@hueligan/huetils': source('huetils/src'),
             'hueligan/element': source('hueligan/src/element.js'),
             hueligan: source('hueligan/src/index.js'),
         },

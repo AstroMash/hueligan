@@ -1,14 +1,16 @@
-# Huetopia
+# Hueligan
 
-Color tools for the web. It started in October 2024 as Slicker, a color picker with a gradient editor. The picker has since been rebuilt, and the gradient editor is next.
+A color picker for any web page. It can be a square or a wheel, sit on the page or open when it's needed, and it works with a mouse, a finger or a keyboard.
+
+**[Try it at hueligan.shultz.app](https://hueligan.shultz.app)**, or see [how to use it](packages/hueligan).
 
 ![Two Hueligan pickers side by side, one with a color wheel and one with a color square](docs/hueligan.jpg)
 
 | Package | What it is | Where it stands |
 | --- | --- | --- |
 | [`hueligan`](packages/hueligan) | A color picker, as a square or a wheel, for plain pages, React and Vue | [On npm](https://www.npmjs.com/package/hueligan), with [a site to try it on](https://hueligan.shultz.app) |
-| [`@huetopia/gradiator`](packages/gradiator) | A gradient editor | Doesn't build yet |
-| [`@huetopia/huetils`](packages/huetils) | The color math the others use | Works, built into the others |
+| [`@hueligan/gradiator`](packages/gradiator) | A gradient editor | Doesn't build yet |
+| [`@hueligan/huetils`](packages/huetils) | The color math the others use | Works, built into the others |
 
 ## Run it
 
@@ -27,6 +29,8 @@ yarn dev
 3. Once the Publish check has passed, approve the version under Staged Packages on npmjs.com.
 
 ## The original Slicker
+
+Hueligan started in October 2024 as Slicker, a color picker with a gradient editor. The picker has since been rebuilt, and the gradient editor is next.
 
 `.real_og` is Slicker from before the split, and it still works. Open `.real_og/demo/index.html` in a browser.
 

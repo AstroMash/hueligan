@@ -1,21 +1,21 @@
 {
-    "name": "huetopia",
+    "name": "hueligan-repo",
     "private": true,
     "description": "A color picker, a gradient editor, and the color math behind them.",
     "license": "MIT",
     "author": "Matt Shultz",
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/AstroMash/huetopia.git"
+        "url": "git+https://github.com/AstroMash/hueligan.git"
     },
     "packageManager": "yarn@1.22.22",
     "workspaces": [
         "packages/*"
     ],
     "scripts": {
-        "build": "turbo run build --filter=!@huetopia/gradiator",
-        "dev": "yarn workspace @huetopia/demo dev",
-        "test": "turbo run test --filter=!@huetopia/gradiator",
+        "build": "turbo run build --filter=!@hueligan/gradiator",
+        "dev": "yarn workspace @hueligan/demo dev",
+        "test": "turbo run test --filter=!@hueligan/gradiator",
         "lint": "eslint packages/*/src/**/*.{ts,tsx}",
         "format": "prettier --write ."
     },

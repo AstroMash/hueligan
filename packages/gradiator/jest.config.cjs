@@ -7,7 +7,7 @@ module.exports = {
     testMatch: ['<rootDir>/packages/gradiator/src/**/*.test.{ts,tsx}'],
     setupFilesAfterEnv: ['<rootDir>/packages/gradiator/src/setupTests.ts'],
     moduleNameMapper: {
-        '^@huetopia/(.*)$': '<rootDir>/packages/$1/src',
+        '^@hueligan/(.*)$': '<rootDir>/packages/$1/src',
         '^(\\.{1,2}/.*)\\.js$': '$1',
     },
     transform: {

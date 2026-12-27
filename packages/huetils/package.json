@@ -1,5 +1,5 @@
 {
-    "name": "@huetopia/huetils",
+    "name": "@hueligan/huetils",
     "version": "1.0.0",
     "private": true,
     "description": "Color math: convert, adjust and compare colors, and build schemes from them.",
@@ -15,7 +15,7 @@
     ],
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/AstroMash/huetopia.git",
+        "url": "git+https://github.com/AstroMash/hueligan.git",
         "directory": "packages/huetils"
     },
     "type": "module",

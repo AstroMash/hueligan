@@ -1,5 +1,5 @@
-import { Component } from '@huetopia/hueligan';
-import { RGBColor } from '@huetopia/huetils';
+import { Component } from 'hueligan';
+import { RGBColor } from '@hueligan/huetils';
 import { Gradient, GradientStop } from '../types';
 
 interface TrackState {
