@@ -20,7 +20,7 @@ export function createPicker(container, options = {}) {
 
     const instance = new HueliganCore({
         container: pickerContainer,
-        showThemeSelector: options.showThemeSelector !== false, // Default true for factory mode
+        showThemeSelector: options.showThemeSelector === true, // A menu for visitors to change the theme
         ...options,
     });
 

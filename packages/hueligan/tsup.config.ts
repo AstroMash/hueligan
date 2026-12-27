@@ -1,3 +1,4 @@
+import { readFile, writeFile } from 'node:fs/promises';
 import { defineConfig } from 'tsup';
 
 export default defineConfig({
@@ -10,7 +11,6 @@ export default defineConfig({
         square: 'src/areas/square.js',
         'adapters/react': 'src/adapters/react.jsx',
         'adapters/vue': 'src/adapters/vue.js',
-        'adapters/angular': 'src/adapters/angular.ts',
     },
 
     // Output formats: ESM and CJS
@@ -41,8 +41,8 @@ export default defineConfig({
         },
     },
 
-    // Source maps for debugging
-    sourcemap: true,
+    // The code isn't minified, so people can read it as it is
+    sourcemap: false,
 
     // Clean output directory before building
     clean: true,
@@ -110,4 +110,12 @@ export default defineConfig({
 
     // Skip node_modules bundling
     skipNodeModulesBundle: true,
+
+    // Next.js needs this at the top of a component that runs in the browser, and
+    // the bundler takes it out if it's in the source
+    async onSuccess() {
+        for (const file of ['dist/adapters/react.mjs', 'dist/adapters/react.cjs']) {
+            await writeFile(file, `'use client';\n${await readFile(file, 'utf8')}`);
+        }
+    },
 });

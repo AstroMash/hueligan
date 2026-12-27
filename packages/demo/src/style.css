@@ -122,6 +122,27 @@ h1 {
     line-height: 1.2;
 }
 
+.get {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    align-items: center;
+    margin-top: 14px;
+    font-weight: 600;
+}
+
+.get a,
+.get button {
+    min-height: 32px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    line-height: 32px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
 #options {
     display: grid;
     gap: 14px;
@@ -199,11 +220,11 @@ legend {
     justify-items: center;
     align-content: start;
     gap: 14px;
-    width: 269px;
+    width: 304px;
 }
 
 .stage.large {
-    width: 347px;
+    width: 388px;
 }
 
 /* A block of the wall's own color would vanish on the wall */
@@ -229,6 +250,8 @@ legend {
 }
 
 .code pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
     padding: 18px 20px;
     line-height: 1.65;
 }

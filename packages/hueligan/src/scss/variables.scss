@@ -1,9 +1,9 @@
 // CSS Custom Properties defaults for Hueligan
 // These are the base variables that can be overridden by themes
 
-// Default dark theme with proportional scaling. Set on the picker rather than the page,
-// and :where() lets any other rule win.
-:where(.hueligan-wrapper) {
+// Default dark theme with proportional scaling. Set on the picker rather than the page
+// (:host is the HTML tag), and :where() lets any other rule win.
+:where(.hueligan-wrapper, :host) {
     --hg-bg: #1a1b1f;
     --hg-surface: #25262b;
     --hg-surface-raised: #2c2e33;
@@ -44,7 +44,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    :where(.hueligan-wrapper) {
+    :where(.hueligan-wrapper, :host) {
         --hg-transition: none;
     }
 }

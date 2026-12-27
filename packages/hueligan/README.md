@@ -2,18 +2,20 @@
 
 A color picker for any web page. It can be a square or a wheel, sit on the page or open when it's needed, and it works with a mouse, a finger or a keyboard.
 
-![Two Hueligan pickers side by side, one with a color wheel and one with a color square](../../docs/hueligan.jpg)
+![Two Hueligan pickers side by side, one with a color wheel and one with a color square](https://raw.githubusercontent.com/AstroMash/huetopia/main/docs/hueligan.jpg)
 
-It isn't on npm yet. Until then, [run the demo](#try-it).
+**[Try it at hueligan.shultz.app](https://hueligan.shultz.app)**
+
+```bash
+npm install hueligan
+```
 
 ## Use it
 
-As an HTML tag:
+As an HTML tag, with nothing to install or build:
 
 ```html
-<script type="module">
-    import 'hueligan/element';
-</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/hueligan@1/dist/element.mjs"></script>
 
 <hueligan-picker value="#2563eb" shape="square" alpha></hueligan-picker>
 
@@ -23,6 +25,8 @@ As an HTML tag:
     });
 </script>
 ```
+
+If your project has a bundler, use `import 'hueligan/element'` in place of the first line.
 
 From JavaScript:
 
@@ -59,23 +63,23 @@ const color = ref('#2563eb');
 </template>
 ```
 
-`hueligan/vue` also has `HueliganPickerVue2`.
+For Vue 2.7, `hueligan/vue` has `HueliganPickerVue2`. It works with a plain `v-model`, and its `input` event is called `input-event`.
 
 ## Options
 
 These are attributes on the tag, props in React and Vue, and options for `createPicker`.
 
-| Option     | Values                                                                   | Default   |
-| ---------- | ------------------------------------------------------------------------ | --------- |
-| `value`    | Hex, `rgb()`, `hsl()` or `hsv()`                                         | `#2563eb` |
-| `shape`    | `wheel`, `square`                                                        | `wheel`   |
-| `mode`     | `inline`, `swatch`, `input`                                              | `inline`  |
-| `attach`   | A selector for a button or field to open from                            |           |
-| `format`   | `hex`, `rgb`, `hsl` or `hsv`, and `hexa`, `rgba`, `hsla` or `hsva`       | `hex`     |
-| `alpha`    | On to let people pick opacity. Use a format that ends in `a` with it     | off       |
-| `size`     | `small`, `medium`, `large`, or the wheel's size in pixels                | `medium`  |
-| `theme`    | `dark`, `light`, [many others](src/themes/default-themes.js) or your own | `dark`    |
-| `disabled` | On to stop people changing the color                                     | off       |
+| Option     | Values                                                                                                                                     | Default   |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------- |
+| `value`    | Hex, `rgb()`, `hsl()` or `hsv()`                                                                                                           | `#2563eb` |
+| `shape`    | `wheel`, `square`                                                                                                                          | `wheel`   |
+| `mode`     | `inline`, `swatch`, `input`                                                                                                                | `inline`  |
+| `attach`   | A selector for a button or field to open from                                                                                              |           |
+| `format`   | `hex`, `rgb`, `hsl` or `hsv`, and `hexa`, `rgba`, `hsla` or `hsva`                                                                         | `hex`     |
+| `alpha`    | On to let people pick opacity. Use a format that ends in `a` with it                                                                       | off       |
+| `size`     | `small`, `medium`, `large`, or the wheel's size in pixels                                                                                  | `medium`  |
+| `theme`    | `dark`, `light`, [many others](https://github.com/AstroMash/huetopia/blob/main/packages/hueligan/src/themes/default-themes.js) or your own | `dark`    |
+| `disabled` | On to stop people changing the color                                                                                                       | off       |
 
 ### Square or wheel
 
@@ -109,9 +113,7 @@ Escape, or a click anywhere else, closes the picker.
 | `hueligan:open`   | `onOpen`   | The picker opened                         |
 | `hueligan:close`  | `onClose`  | The picker closed                         |
 
-Vue calls the first two `input` and `change`.
-
-The first two come with the color. On the tag, it's in `event.detail`.
+In Vue they're `input`, `change`, `open` and `close`. The first two come with the color. On the tag, it's in `event.detail`.
 
 ```js
 {
@@ -151,22 +153,16 @@ ThemeManager.register('brand', {
 
 Then use `theme="brand"`. The colors you can set are `bg`, `surface`, `surface-raised`, `text`, `text-secondary`, `border` and `focus-ring`.
 
+To let visitors choose, give `createPicker` `showThemeSelector: true`. It adds a small menu of six themes.
+
 ## Keyboard
 
 Tab moves between the controls and the arrow keys change them, with Shift for bigger steps. Enter lets you type a number, and Escape cancels it.
 
-## Try it
+## Work on it
 
-From the top of the repo:
-
-```bash
-corepack enable
-yarn install
-yarn dev
-```
-
-That starts [the site](../demo), where you can try every option. `yarn test` runs the tests.
+The code is in [Huetopia](https://github.com/AstroMash/huetopia), with how to run it. What changed in each version is in the [changelog](https://github.com/AstroMash/huetopia/blob/main/packages/hueligan/CHANGELOG.md).
 
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/AstroMash/huetopia/blob/main/packages/hueligan/LICENSE)

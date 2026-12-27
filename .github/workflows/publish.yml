@@ -1,0 +1,34 @@
+# Sends a new version of Hueligan to npm, where it waits for approval under
+# Staged Packages. Nobody can install it before then.
+name: Publish
+
+on:
+  push:
+    tags: ['hueligan-v*']
+
+permissions:
+  contents: read
+  id-token: write # Lets npm check that the package came from this repo
+
+jobs:
+  hueligan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: Check that the tag matches the version
+        run: test "$GITHUB_REF_NAME" = "hueligan-v$(node -p "require('./packages/hueligan/package.json').version")"
+      - run: corepack enable
+      - run: npm install --global npm@12
+      - run: yarn install --frozen-lockfile
+      - run: yarn build
+      - run: yarn test
+      - run: npm stage publish --provenance --access public
+        working-directory: packages/hueligan
+        env:
+          # Only needed until npm trusts this workflow, which it can after the first release
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

@@ -222,7 +222,7 @@ test('removing a picker takes its theme menu listener with it', () => {
     const remove = jest.spyOn(document, 'removeEventListener');
     const host = document.createElement('div');
     document.body.appendChild(host);
-    createPicker(host).destroy();
+    createPicker(host, { showThemeSelector: true }).destroy();
     const count = (spy) => spy.mock.calls.filter(([type]) => type === 'click').length;
     expect(count(add)).toBe(1);
     expect(count(remove)).toBe(1);

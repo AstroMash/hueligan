@@ -6,11 +6,9 @@ Color tools for the web. It started in October 2024 as Slicker, a color picker w
 
 | Package | What it is | Where it stands |
 | --- | --- | --- |
-| [`hueligan`](packages/hueligan) | A color picker, as a square or a wheel, for plain pages, React and Vue | Works |
+| [`hueligan`](packages/hueligan) | A color picker, as a square or a wheel, for plain pages, React and Vue | [On npm](https://www.npmjs.com/package/hueligan), with [a site to try it on](https://hueligan.shultz.app) |
 | [`@huetopia/gradiator`](packages/gradiator) | A gradient editor | Doesn't build yet |
-| [`@huetopia/huetils`](packages/huetils) | The color math the others use | Works |
-
-Nothing is on npm yet.
+| [`@huetopia/huetils`](packages/huetils) | The color math the others use | Works, built into the others |
 
 ## Run it
 
@@ -21,6 +19,12 @@ yarn dev
 ```
 
 `yarn dev` starts Hueligan's site, where you can try every option. `yarn build` and `yarn test` cover everything except gradiator, which was written for a hueligan from before November 2024 and needs a rewrite.
+
+## Publish a new Hueligan
+
+1. Change `version` in `packages/hueligan/package.json`, and say what's new in its `CHANGELOG.md`.
+2. On GitHub, make a release with a new tag, such as `hueligan-v1.0.1`. The number has to match.
+3. Once the Publish check has passed, approve the version under Staged Packages on npmjs.com.
 
 ## The original Slicker
 

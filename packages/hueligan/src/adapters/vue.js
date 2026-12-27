@@ -1,5 +1,5 @@
 import { createPicker } from '../factory.js';
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { h, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 /**
  * Vue 3 Composition API Wrapper
@@ -17,7 +17,7 @@ export const HueliganPickerVue3 = {
         alpha: { type: Boolean, default: false },
         disabled: { type: Boolean, default: false },
     },
-    emits: ['update:value', 'change', 'input'],
+    emits: ['update:value', 'change', 'input', 'open', 'close'],
     setup(props, { emit, expose }) {
         const containerRef = ref(null);
         const picker = ref(null);
@@ -42,6 +42,8 @@ export const HueliganPickerVue3 = {
                 onInput: (data) => {
                     emit('input', data);
                 },
+                onOpen: () => emit('open'),
+                onClose: () => emit('close'),
             });
         });
 
@@ -113,11 +115,9 @@ export const HueliganPickerVue3 = {
             focus: () => picker.value?.focus(),
         });
 
-        return {
-            containerRef,
-        };
+        // A `template` would need Vue's compiler, which most projects leave out
+        return () => h('div', { ref: containerRef, class: 'hueligan-vue-container' });
     },
-    template: '<div ref="containerRef" class="hueligan-vue-container"></div>',
 };
 
 /**
@@ -168,6 +168,8 @@ export const HueliganPickerVue2 = {
                 onInput: (data) => {
                     this.$emit('input-event', data);
                 },
+                onOpen: () => this.$emit('open'),
+                onClose: () => this.$emit('close'),
             });
         },
         cleanup() {

@@ -89,7 +89,7 @@ $('options').addEventListener('submit', (event) => event.preventDefault());
 
 const snippets = {
     HTML: (used) =>
-        `<script type="module">\n    import 'hueligan/element';\n</script>\n\n<hueligan-picker${used
+        `<script type="module" src="https://cdn.jsdelivr.net/npm/hueligan@1/dist/element.mjs"></script>\n\n<hueligan-picker${used
             .map(([name, value]) => `\n    ${name}${value === true ? '' : `="${value}"`}`)
             .join('')}\n></hueligan-picker>`,
     JavaScript: (used) =>

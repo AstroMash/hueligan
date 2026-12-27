@@ -6,12 +6,15 @@
     padding: var(--hg-spacing);
     font-family: var(--hg-font-family);
     color: var(--hg-text);
-    // min-width: calc(var(--hg-wheel-size) + var(--hg-brightness-width) + var(--hg-spacing) * 3);
+    // As wide as its controls need, not as wide as the page
+    box-sizing: border-box;
+    width: max-content;
+    max-width: 100%;
     box-shadow: var(--hg-shadow);
 }
 
 // Worked out here so it follows each picker's own size
-.hueligan-wrapper .hueligan-container {
+.hueligan-container {
     --hg-input-width: calc(var(--hg-wheel-size) * 1.3);
 }
 
@@ -244,6 +247,7 @@
 }
 
 .hueligan-wheel-control {
+    margin-inline: auto; // The brightness bar lines up with the fields below
     position: relative;
     width: var(--hg-wheel-size);
     height: var(--hg-wheel-size);

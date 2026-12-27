@@ -58,7 +58,7 @@ describe('Factory API - Critical Path', () => {
             expect(HueliganCore).toHaveBeenCalledWith(
                 expect.objectContaining({
                     container: expect.any(HTMLElement), // wrapper element
-                    showThemeSelector: true,
+                    showThemeSelector: false,
                 })
             );
         });
@@ -86,7 +86,7 @@ describe('Factory API - Critical Path', () => {
                     size: 300,
                     alpha: true,
                     disabled: false,
-                    showThemeSelector: true,
+                    showThemeSelector: false,
                     onChange: options.onChange,
                     onInput: options.onInput,
                 })
@@ -100,7 +100,7 @@ describe('Factory API - Critical Path', () => {
             expect(HueliganCore).toHaveBeenCalledWith(
                 expect.objectContaining({
                     container: expect.any(HTMLElement), // wrapper element
-                    showThemeSelector: true,
+                    showThemeSelector: false,
                 })
             );
         });

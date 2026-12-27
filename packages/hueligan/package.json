@@ -10,43 +10,80 @@
     "types": "./dist/index.d.ts",
     "exports": {
         ".": {
-            "types": "./dist/index.d.ts",
-            "import": "./dist/index.mjs",
-            "require": "./dist/index.cjs"
+            "import": {
+                "types": "./dist/index.d.ts",
+                "default": "./dist/index.mjs"
+            },
+            "require": {
+                "types": "./dist/index.d.cts",
+                "default": "./dist/index.cjs"
+            }
         },
         "./element": {
-            "types": "./dist/element.d.ts",
-            "import": "./dist/element.mjs",
-            "require": "./dist/element.cjs"
+            "import": {
+                "types": "./dist/element.d.ts",
+                "default": "./dist/element.mjs"
+            },
+            "require": {
+                "types": "./dist/element.d.cts",
+                "default": "./dist/element.cjs"
+            }
         },
         "./core": {
-            "types": "./dist/core.d.ts",
-            "import": "./dist/core.mjs",
-            "require": "./dist/core.cjs"
+            "import": {
+                "types": "./dist/core.d.ts",
+                "default": "./dist/core.mjs"
+            },
+            "require": {
+                "types": "./dist/core.d.cts",
+                "default": "./dist/core.cjs"
+            }
         },
         "./factory": {
-            "types": "./dist/factory.d.ts",
-            "import": "./dist/factory.mjs",
-            "require": "./dist/factory.cjs"
+            "import": {
+                "types": "./dist/factory.d.ts",
+                "default": "./dist/factory.mjs"
+            },
+            "require": {
+                "types": "./dist/factory.d.cts",
+                "default": "./dist/factory.cjs"
+            }
         },
         "./square": {
-            "types": "./dist/square.d.ts",
-            "import": "./dist/square.mjs",
-            "require": "./dist/square.cjs"
+            "import": {
+                "types": "./dist/square.d.ts",
+                "default": "./dist/square.mjs"
+            },
+            "require": {
+                "types": "./dist/square.d.cts",
+                "default": "./dist/square.cjs"
+            }
         },
         "./react": {
-            "types": "./dist/adapters/react.d.ts",
-            "import": "./dist/adapters/react.mjs",
-            "require": "./dist/adapters/react.cjs"
+            "import": {
+                "types": "./dist/adapters/react.d.ts",
+                "default": "./dist/adapters/react.mjs"
+            },
+            "require": {
+                "types": "./dist/adapters/react.d.cts",
+                "default": "./dist/adapters/react.cjs"
+            }
         },
         "./vue": {
-            "types": "./dist/adapters/vue.d.ts",
-            "import": "./dist/adapters/vue.mjs",
-            "require": "./dist/adapters/vue.cjs"
-        }
+            "import": {
+                "types": "./dist/adapters/vue.d.ts",
+                "default": "./dist/adapters/vue.mjs"
+            },
+            "require": {
+                "types": "./dist/adapters/vue.d.cts",
+                "default": "./dist/adapters/vue.cjs"
+            }
+        },
+        "./package.json": "./package.json"
     },
     "files": [
-        "dist"
+        "dist",
+        "CHANGELOG.md"
     ],
     "scripts": {
         "build": "yarn build:styles && yarn build:lib",
@@ -57,7 +94,7 @@
         "test:coverage": "jest --coverage",
         "lint": "eslint src tests --ext .js,.jsx,.ts,.tsx",
         "format": "prettier --write \"**/*.{js,jsx,ts,tsx,json,css,scss,md}\"",
-        "prepublishOnly": "yarn build:styles && yarn build:lib && yarn test"
+        "prepack": "yarn build"
     },
     "keywords": [
         "color-picker",
@@ -87,7 +124,7 @@
     },
     "peerDependencies": {
         "react": ">=16.8.0",
-        "vue": ">=2.6.0"
+        "vue": ">=2.7.0"
     },
     "peerDependenciesMeta": {
         "react": {
@@ -102,5 +139,9 @@
     },
     "publishConfig": {
         "access": "public"
+    },
+    "homepage": "https://hueligan.shultz.app",
+    "bugs": {
+        "url": "https://github.com/AstroMash/huetopia/issues"
     }
 }

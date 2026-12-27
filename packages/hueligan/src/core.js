@@ -36,7 +36,7 @@ export class HueliganCore {
         this.alpha = options.alpha === true; // Explicitly check for true
         this.disabled = options.disabled || false;
         this.debug = options.debug || false;
-        this.showThemeSelector = options.showThemeSelector !== false && !this.isSlotMode;
+        this.showThemeSelector = options.showThemeSelector === true && !this.isSlotMode;
 
         this.onChange = options.onChange || (() => {});
         this.onInput = options.onInput || (() => {});
