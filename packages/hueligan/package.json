@@ -49,16 +49,13 @@
         "dist"
     ],
     "scripts": {
-        "dev": "vite demo",
-        "build": "yarn build:styles && yarn build:lib && yarn build:demo",
+        "build": "yarn build:styles && yarn build:lib",
         "build:lib": "tsup",
         "build:styles": "node scripts/generate-runtime-styles.mjs",
-        "build:demo": "vite build demo",
-        "preview": "vite preview demo",
         "test": "jest",
         "test:watch": "jest --watch",
         "test:coverage": "jest --coverage",
-        "lint": "eslint src demo/src --ext .js,.jsx,.ts,.tsx",
+        "lint": "eslint src tests --ext .js,.jsx,.ts,.tsx",
         "format": "prettier --write \"**/*.{js,jsx,ts,tsx,json,css,scss,md}\"",
         "prepublishOnly": "yarn build:styles && yarn build:lib && yarn test"
     },

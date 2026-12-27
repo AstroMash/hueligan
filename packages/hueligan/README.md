@@ -162,10 +162,10 @@ From the top of the repo:
 ```bash
 corepack enable
 yarn install
-yarn workspace hueligan dev
+yarn dev
 ```
 
-That opens a page with every option on it. `yarn test` runs the tests.
+That starts [the site](../demo), where you can try every option. `yarn test` runs the tests.
 
 ## License
 

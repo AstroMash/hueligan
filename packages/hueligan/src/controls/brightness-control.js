@@ -177,7 +177,7 @@ export class BrightnessControl {
         this.handleBrightnessSelection(e);
         e.preventDefault();
         // preventDefault also stops the browser focusing it, and the arrow keys need focus
-        this.canvas.focus({ preventScroll: true });
+        this.canvas.focus({ preventScroll: true, focusVisible: false });
     }
 
     handleMouseMove(e) {

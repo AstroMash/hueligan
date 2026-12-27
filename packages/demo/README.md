@@ -1,3 +1,3 @@
-# Huetopia demo
+# Hueligan's site
 
-A page with [hueligan](../hueligan) on it, using its React component. Run `yarn dev` from the top of the repo.
+The demo page for [hueligan](../hueligan). Run `yarn dev` from the top of the repo.

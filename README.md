@@ -20,7 +20,7 @@ yarn install
 yarn dev
 ```
 
-`yarn dev` starts a page with the picker on it. `yarn workspace hueligan dev` starts one with every option. `yarn build` and `yarn test` cover everything except gradiator, which was written for a hueligan from before November 2024 and needs a rewrite.
+`yarn dev` starts Hueligan's site, where you can try every option. `yarn build` and `yarn test` cover everything except gradiator, which was written for a hueligan from before November 2024 and needs a rewrite.
 
 ## The original Slicker
 

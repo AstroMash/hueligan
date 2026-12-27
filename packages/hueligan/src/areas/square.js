@@ -16,7 +16,7 @@ class DragSurface {
             if (e.button) return;
             this.dragging = true;
             element.setPointerCapture?.(e.pointerId);
-            element.focus({ preventScroll: true });
+            element.focus({ preventScroll: true, focusVisible: false });
             e.preventDefault();
             onStart();
             onMove(...this.locate(e));

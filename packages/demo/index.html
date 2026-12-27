@@ -1,13 +1,147 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Huetopia</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Hueligan color picker</title>
+        <meta
+            name="description"
+            content="A color picker for any web page. Square or wheel, on the page or tucked behind a button, with mouse, touch and keyboard."
+        />
+        <meta name="theme-color" content="#ffcb05" />
+        <link rel="icon" href="/icon.svg" />
+        <link rel="stylesheet" href="/src/style.css" />
+    </head>
+    <body>
+        <main>
+            <section class="wall" id="top">
+                <h1 aria-label="Hueligan">
+                    <span aria-hidden="true">H<span class="oo">oo<span class="ue">ue</span></span>ligan</span>
+                </h1>
+
+                <div class="play">
+                    <div class="pitch">
+                        <p class="lede">A color picker for any web page. Go on, paint the wall.</p>
+                        <form id="options" aria-label="Picker options"></form>
+                    </div>
+
+                    <div class="stage">
+                        <hueligan-picker id="main" value="#FFCB05" shape="wheel"></hueligan-picker>
+                        <p id="hint" hidden></p>
+                    </div>
+
+                    <div class="code">
+                        <div class="tabs" role="group" aria-label="Show the code for" id="tabs"></div>
+                        <pre tabindex="0" aria-label="Code for this picker"><code id="snippet"></code></pre>
+                        <button type="button" class="copy" data-copy="snippet">Copy the code</button>
+                    </div>
+                </div>
+
+                <div class="values" id="values" role="group" aria-label="Copy the color"></div>
+            </section>
+
+            <section class="band open" id="open">
+                <div class="head">
+                    <h2>It opens from whatever you’ve got</h2>
+                    <p>Three pickers are hiding here. Each one paints a different part of the scarf.</p>
+                </div>
+
+                <svg class="scarf" viewBox="0 22 1200 210" role="img" aria-label="A knitted football scarf that says Hueligans">
+                    <defs>
+                        <pattern id="knit" width="10" height="9" patternUnits="userSpaceOnUse">
+                            <path d="M0 1 5 6 10 1" fill="none" stroke="#000" stroke-opacity=".17" stroke-width="1.6" />
+                            <path d="M0 3.4 5 8.4 10 3.4" fill="none" stroke="#fff" stroke-opacity=".13" stroke-width="1.2" />
+                        </pattern>
+                        <linearGradient id="fold" x2="0" y2="1">
+                            <stop stop-color="#fff" stop-opacity=".2" />
+                            <stop offset=".25" stop-color="#fff" stop-opacity="0" />
+                            <stop offset=".75" stop-opacity="0" />
+                            <stop offset="1" stop-opacity=".28" />
+                        </linearGradient>
+                        <clipPath id="cloth"><path d="M70 34Q600 74 1130 34V186Q600 226 70 186Z" /></clipPath>
+                        <path id="line" d="M70 163Q600 203 1130 163" />
+                    </defs>
+                    <path class="shade" d="M70 46Q600 86 1130 46V198Q600 238 70 198Z" />
+                    <g id="fringe"></g>
+                    <g clip-path="url(#cloth)">
+                        <rect class="knit-base" width="1200" height="250" />
+                        <g id="stripes"></g>
+                    </g>
+                    <text class="letters" text-anchor="middle"><textPath href="#line" startOffset="50%" textLength="620" lengthAdjust="spacingAndGlyphs">HUELIGANS</textPath></text>
+                    <g clip-path="url(#cloth)">
+                        <rect width="1200" height="250" fill="url(#knit)" />
+                        <rect width="1200" height="250" fill="url(#fold)" />
+                    </g>
+                </svg>
+
+                <div class="ways">
+                    <article>
+                        <h3>A color block</h3>
+                        <hueligan-picker id="stripe" mode="swatch" shape="square" value="#111111" data-part="stripe" aria-label="Stripes"></hueligan-picker>
+                        <p>Paints the stripes. Good for a settings page or a toolbar.</p>
+                        <pre tabindex="0"><code>&lt;hueligan-picker mode="swatch"&gt;</code></pre>
+                    </article>
+                    <article>
+                        <h3>A text field</h3>
+                        <hueligan-picker id="wool" mode="input" shape="square" value="#E4002B" data-part="wool" aria-label="Wool"></hueligan-picker>
+                        <p>Paints the wool. Type hex, RGB, HSL or HSV, or pick it.</p>
+                        <pre tabindex="0"><code>&lt;hueligan-picker mode="input"&gt;</code></pre>
+                    </article>
+                    <article>
+                        <h3>Something you already have</h3>
+                        <button type="button" id="letters-button">Change the lettering</button>
+                        <hueligan-picker id="letters" attach="#letters-button" value="#FFFFFF" data-part="letters"></hueligan-picker>
+                        <p>Any button or field on the page, even <code>&lt;input type="color"&gt;</code>.</p>
+                        <pre tabindex="0"><code>&lt;hueligan-picker attach="#my-button"&gt;</code></pre>
+                    </article>
+                </div>
+            </section>
+
+            <section class="band looks" id="themes">
+                <div class="head">
+                    <h2><span id="theme-count">41</span> themes, or bring your own</h2>
+                    <p>Pick one and every picker on the page wears it.</p>
+                </div>
+                <div id="theme-list" role="group" aria-label="Themes"></div>
+                <pre tabindex="0"><code>ThemeManager.register('home-kit', {
+    extends: 'light',
+    colors: { bg: '#fff7ed', 'focus-ring': '#ea580c' },
+});</code></pre>
+            </section>
+
+            <section class="band facts" id="use">
+                <div class="head">
+                    <h2>Small, and happy without a mouse</h2>
+                </div>
+                <dl class="numbers">
+                    <div><dt>Dependencies</dt><dd>0</dd></div>
+                    <div><dt>To load it, compressed</dt><dd id="kb">20 KB</dd></div>
+                    <div><dt>More for the square</dt><dd id="kb-square">2 KB</dd></div>
+                    <div><dt>More for the pop-up</dt><dd id="kb-opener">3 KB</dd></div>
+                </dl>
+                <div class="keys">
+                    <h3>From the keyboard</h3>
+                    <ul>
+                        <li><kbd>Tab</kbd> moves between the controls</li>
+                        <li><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> change them</li>
+                        <li><kbd>Shift</kbd> with an arrow takes bigger steps</li>
+                        <li><kbd>Enter</kbd> lets you type a number</li>
+                        <li><kbd>Esc</kbd> closes a picker that popped up</li>
+                    </ul>
+                </div>
+            </section>
+        </main>
+
+        <footer class="wall foot">
+            <p class="sign" aria-hidden="true">Hueligan</p>
+            <div>
+                <p>It began in 2024 as Slicker, a square with sliders. Whicker came next, with a wheel. Now they’re one picker.</p>
+                <p>Part of Huetopia. A gradient editor is on the way.</p>
+                <p>Free to use under the MIT license. Made by <a href="https://github.com/AstroMash">AstroMash</a>.</p>
+            </div>
+        </footer>
+
+        <div id="toast" role="status"></div>
+        <script type="module" src="/src/main.js"></script>
+    </body>
 </html>
