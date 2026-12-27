@@ -10,6 +10,8 @@ export const WhickerPickerVue3 = {
         value: { type: String, default: '#2563eb' },
         theme: { type: String, default: 'dark' },
         format: { type: String, default: 'hex' },
+        mode: { type: String, default: 'inline' },
+        attach: { type: [String, Object], default: null },
         shape: { type: String, default: 'wheel' },
         size: { type: [String, Number], default: 'medium' },
         alpha: { type: Boolean, default: false },
@@ -27,6 +29,8 @@ export const WhickerPickerVue3 = {
                 value: props.value,
                 theme: props.theme,
                 format: props.format,
+                mode: props.mode,
+                attach: props.attach,
                 shape: props.shape,
                 size: props.size,
                 alpha: props.alpha,
@@ -65,6 +69,16 @@ export const WhickerPickerVue3 = {
             (newVal) => picker.value?.setFormat(newVal)
         );
         watch(
+            () => props.mode,
+            (newVal) => picker.value?.setMode(newVal)
+        );
+
+        watch(
+            () => props.attach,
+            (newVal) => picker.value?.setAttach(newVal)
+        );
+
+        watch(
             () => props.shape,
             (newVal) => picker.value?.setShape(newVal)
         );
@@ -88,6 +102,10 @@ export const WhickerPickerVue3 = {
             setValue: (value) => picker.value?.setValue(value),
             setTheme: (theme) => picker.value?.setTheme(theme),
             setFormat: (format) => picker.value?.setFormat(format),
+            open: () => picker.value?.open(),
+            close: () => picker.value?.close(),
+            setMode: (mode) => picker.value?.setMode(mode),
+            setAttach: (attach) => picker.value?.setAttach(attach),
             setShape: (shape) => picker.value?.setShape(shape),
             setSize: (size) => picker.value?.setSize(size),
             setAlpha: (alpha) => picker.value?.setAlpha(alpha),
@@ -111,6 +129,8 @@ export const WhickerPickerVue2 = {
         value: { type: String, default: '#2563eb' },
         theme: { type: String, default: 'dark' },
         format: { type: String, default: 'hex' },
+        mode: { type: String, default: 'inline' },
+        attach: { type: [String, Object], default: null },
         shape: { type: String, default: 'wheel' },
         size: { type: [String, Number], default: 'medium' },
         alpha: { type: Boolean, default: false },
@@ -135,6 +155,8 @@ export const WhickerPickerVue2 = {
                 value: this.value,
                 theme: this.theme,
                 format: this.format,
+                mode: this.mode,
+                attach: this.attach,
                 shape: this.shape,
                 size: this.size,
                 alpha: this.alpha,
@@ -167,6 +189,18 @@ export const WhickerPickerVue2 = {
         setFormat(format) {
             this.picker?.setFormat(format);
         },
+        open() {
+            this.picker?.open();
+        },
+        close() {
+            this.picker?.close();
+        },
+        setMode(mode) {
+            this.picker?.setMode(mode);
+        },
+        setAttach(attach) {
+            this.picker?.setAttach(attach);
+        },
         setShape(shape) {
             this.picker?.setShape(shape);
         },
@@ -194,6 +228,12 @@ export const WhickerPickerVue2 = {
         },
         format(newVal) {
             this.picker?.setFormat(newVal);
+        },
+        mode(newVal) {
+            this.picker?.setMode(newVal);
+        },
+        attach(newVal) {
+            this.picker?.setAttach(newVal);
         },
         shape(newVal) {
             this.picker?.setShape(newVal);

@@ -265,12 +265,19 @@ export class ColorUtils {
                     hsv = { ...color };
                     if (!('a' in hsv)) hsv.a = 1;
                 } else if ('l' in color) {
-                    hsv = { ...this.hslToHsv(color.h, color.s, color.l), a: color.a || 1 };
+                    hsv = { ...this.hslToHsv(color.h, color.s, color.l), a: color.a ?? 1 };
                 }
             }
         }
 
         return hsv;
+    }
+
+    // Two decimals, or three when two would come back as a different color
+    static formatAlpha(alpha = 1) {
+        const short = Math.round(alpha * 100) / 100;
+        const same = Math.round(short * 255) === Math.round(alpha * 255);
+        return same ? short : Math.round(alpha * 1000) / 1000;
     }
 
     // Format color for output
@@ -280,7 +287,7 @@ export class ColorUtils {
                 return '#' + this.hsvToHex(hsv.h, hsv.s, hsv.v);
 
             case 'hexa':
-                return '#' + this.hsvToHexa(hsv.h, hsv.s, hsv.v, hsv.a || 1);
+                return '#' + this.hsvToHexa(hsv.h, hsv.s, hsv.v, hsv.a ?? 1);
 
             case 'rgb': {
                 const rgb = this.hsvToRgb(hsv.h, hsv.s, hsv.v);
@@ -288,7 +295,7 @@ export class ColorUtils {
             }
             case 'rgba': {
                 const rgba = this.hsvToRgb(hsv.h, hsv.s, hsv.v);
-                return `rgba(${rgba.r}, ${rgba.g}, ${rgba.b}, ${hsv.a || 1})`;
+                return `rgba(${rgba.r}, ${rgba.g}, ${rgba.b}, ${this.formatAlpha(hsv.a)})`;
             }
             case 'hsl': {
                 const hsl = this.hsvToHsl(hsv.h, hsv.s, hsv.v);
@@ -296,13 +303,13 @@ export class ColorUtils {
             }
             case 'hsla': {
                 const hsla = this.hsvToHsl(hsv.h, hsv.s, hsv.v);
-                return `hsla(${Math.round(hsla.h)}, ${Math.round(hsla.s)}%, ${Math.round(hsla.l)}%, ${hsv.a || 1})`;
+                return `hsla(${Math.round(hsla.h)}, ${Math.round(hsla.s)}%, ${Math.round(hsla.l)}%, ${this.formatAlpha(hsv.a)})`;
             }
             case 'hsv':
                 return `hsv(${Math.round(hsv.h)}, ${Math.round(hsv.s)}%, ${Math.round(hsv.v)}%)`;
 
             case 'hsva':
-                return `hsva(${Math.round(hsv.h)}, ${Math.round(hsv.s)}%, ${Math.round(hsv.v)}%, ${hsv.a || 1})`;
+                return `hsva(${Math.round(hsv.h)}, ${Math.round(hsv.s)}%, ${Math.round(hsv.v)}%, ${this.formatAlpha(hsv.a)})`;
 
             default:
                 return '#' + this.hsvToHex(hsv.h, hsv.s, hsv.v);

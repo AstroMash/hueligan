@@ -27,6 +27,106 @@
     align-items: flex-start;
 }
 
+// A closed picker, and what opens it
+.whicker-popup {
+    position: fixed;
+    z-index: 10000; // For browsers without popovers, which go above everything
+    inset: auto;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: calc(100vw - 16px);
+    max-height: calc(100vh - 16px);
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    background: none;
+    border: 0;
+
+    // A short window, such as a phone on its side
+    @media (max-height: 480px) {
+        overflow-y: auto;
+    }
+}
+
+.whicker-trigger {
+    display: inline-flex;
+    vertical-align: middle;
+    font-family: var(--wh-font-family, system-ui, sans-serif);
+
+    &--input {
+        align-items: center;
+        gap: 6px;
+        padding: 5px;
+        background: var(--wh-surface);
+        border: 1px solid var(--wh-border);
+        border-radius: var(--wh-radius-sm, 6px);
+
+        &:focus-within {
+            border-color: var(--wh-focus-ring);
+        }
+
+        &:has([aria-invalid='true']) {
+            border-color: #e5484d;
+        }
+
+        .whicker-swatch {
+            width: 24px;
+            height: 24px;
+        }
+    }
+}
+
+.whicker-swatch {
+    box-sizing: border-box;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    overflow: hidden;
+    background: repeating-conic-gradient(#ccc 0 25%, #fff 0 50%) 0 0 / 10px 10px;
+    border: 1px solid var(--wh-border);
+    border-radius: var(--wh-radius-sm, 6px);
+    cursor: pointer;
+
+    &-color {
+        display: block;
+        width: 100%;
+        height: 100%;
+        background: var(--whicker-color);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--wh-focus-ring);
+        outline-offset: 2px;
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+}
+
+// Its frame shows the focus instead, and clicking a blank part of the picker shouldn't outline it
+.whicker-field:focus-visible,
+.whicker-popup:focus-visible {
+    outline: none;
+}
+
+.whicker-field {
+    width: 11em;
+    min-width: 0;
+    padding: 0 4px;
+    color: var(--wh-text);
+    font: inherit;
+    font-size: 14px;
+    background: none;
+    border: 0;
+
+    &:disabled {
+        opacity: 0.5;
+    }
+}
+
 // Holds the space while the square is being fetched
 .whicker-controls-group:empty {
     min-height: calc(var(--wh-wheel-size) * 0.95);
@@ -156,7 +256,7 @@
         border-radius: 50%;
         cursor: crosshair;
 
-        &:focus {
+        &:focus-visible {
             outline: 2px solid var(--wh-focus-ring);
             outline-offset: 2px;
         }
@@ -175,7 +275,7 @@
         border-radius: var(--wh-radius-sm);
         cursor: ns-resize;
 
-        &:focus {
+        &:focus-visible {
             outline: 2px solid var(--wh-focus-ring);
             outline-offset: 2px;
         }

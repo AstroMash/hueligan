@@ -50,6 +50,8 @@ export class WhickerPickerComponent implements OnInit, OnDestroy, OnChanges, Con
     @Input() value = '#2563eb';
     @Input() theme = 'dark';
     @Input() format = 'hex';
+    @Input() mode: string = 'inline';
+    @Input() attach: string | HTMLElement | null = null;
     @Input() shape: string = 'wheel';
     @Input() size: string | number = 'medium';
     @Input() alpha = false;
@@ -83,6 +85,8 @@ export class WhickerPickerComponent implements OnInit, OnDestroy, OnChanges, Con
 
             if (changes['theme']) this.picker.setTheme(this.theme);
             if (changes['format']) this.picker.setFormat(this.format);
+            if (changes['mode']) this.picker.setMode(this.mode);
+            if (changes['attach']) this.picker.setAttach(this.attach);
             if (changes['shape']) this.picker.setShape(this.shape);
             if (changes['size']) this.picker.setSize(this.size);
             if (changes['alpha']) this.picker.setAlpha(this.alpha);
@@ -120,6 +124,8 @@ export class WhickerPickerComponent implements OnInit, OnDestroy, OnChanges, Con
             value: this.value,
             theme: this.theme,
             format: this.format,
+            mode: this.mode,
+            attach: this.attach,
             shape: this.shape,
             size: this.size,
             alpha: this.alpha,
@@ -149,6 +155,10 @@ export class WhickerPickerComponent implements OnInit, OnDestroy, OnChanges, Con
     setValue(value: string) { this.picker?.setValue(value); }
     setTheme(theme: string) { this.picker?.setTheme(theme); }
     setFormat(format: string) { this.picker?.setFormat(format); }
+    open() { this.picker?.open(); }
+    close() { this.picker?.close(); }
+    setMode(mode: string) { this.picker?.setMode(mode); }
+    setAttach(attach: string | HTMLElement | null) { this.picker?.setAttach(attach); }
     setShape(shape: string) { this.picker?.setShape(shape); }
     setSize(size: string | number) { this.picker?.setSize(size); }
     setAlpha(alpha: boolean) { this.picker?.setAlpha(alpha); }

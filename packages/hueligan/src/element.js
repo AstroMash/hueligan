@@ -6,6 +6,8 @@ const ATTRIBUTE_MAP = {
     theme: { default: 'dark', type: 'string' },
     format: { default: 'hex', type: 'string' },
     shape: { default: 'wheel', type: 'string' }, // 'wheel' or 'square'
+    mode: { default: 'inline', type: 'string' }, // 'inline', 'swatch' or 'input'
+    attach: { default: '', type: 'string' }, // A selector for a button or field to open from
     size: { default: 'medium', type: 'size' }, // 'small', 'medium', 'large' or pixels
     alpha: { default: false, type: 'boolean' },
     disabled: { default: false, type: 'boolean' },
@@ -87,10 +89,14 @@ export class WhickerElement extends BaseElement {
             theme: this.getAttribute('theme') || 'dark',
             format: this.getAttribute('format') || 'hex',
             shape: this.getAttribute('shape') || 'wheel',
+            mode: this.getAttribute('mode') || 'inline',
+            attach: this.getAttribute('attach'),
             size: this.getAttribute('size') || 'medium', // Use string directly
             alpha: this.hasAttribute('alpha'),
             disabled: this.hasAttribute('disabled'),
             showThemeSelector: false,
+            onOpen: () => this._announce('open'),
+            onClose: () => this._announce('close'),
             onChange: (data) => {
                 this.dispatchEvent(
                     new CustomEvent('whicker:change', {
@@ -115,6 +121,10 @@ export class WhickerElement extends BaseElement {
         if (this.hasAttribute('disabled')) {
             container.classList.add('whicker-disabled');
         }
+    }
+
+    _announce(name) {
+        this.dispatchEvent(new CustomEvent(`whicker:${name}`, { bubbles: true, composed: true }));
     }
 
     attributeChangedCallback(name, oldValue, newValue) {
@@ -199,6 +209,21 @@ export class WhickerElement extends BaseElement {
     setDisabled(disabled) {
         disabled ? this.setAttribute('disabled', '') : this.removeAttribute('disabled');
     }
+    setMode(mode) {
+        this.setAttribute('mode', mode);
+    }
+    setAttach(selector) {
+        selector ? this.setAttribute('attach', selector) : this.removeAttribute('attach');
+    }
+    open() {
+        this._whicker?.open();
+    }
+    close() {
+        this._whicker?.close();
+    }
+    get isOpen() {
+        return !!this._whicker?.isOpen;
+    }
     setShape(shape) {
         this.setAttribute('shape', shape);
     }
@@ -216,6 +241,8 @@ export class WhickerElement extends BaseElement {
         const eventMap = {
             change: 'whicker:change',
             input: 'whicker:input',
+            open: 'whicker:open',
+            close: 'whicker:close',
         };
         const eventName = eventMap[event] || event;
         this.addEventListener(eventName, handler);
@@ -225,6 +252,8 @@ export class WhickerElement extends BaseElement {
         const eventMap = {
             change: 'whicker:change',
             input: 'whicker:input',
+            open: 'whicker:open',
+            close: 'whicker:close',
         };
         const eventName = eventMap[event] || event;
         this.removeEventListener(eventName, handler);

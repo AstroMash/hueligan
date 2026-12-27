@@ -93,6 +93,27 @@ Set `shape` to choose what people pick from. `wheel` is the default. `square` ha
 
 The square's code is only downloaded when a picker asks for it. To have it ready from the start, add `import 'whicker/square'`.
 
+### How it opens
+
+Set `mode` to choose where the picker lives.
+
+| `mode`   | What's on the page                                              |
+| -------- | --------------------------------------------------------------- |
+| `inline` | The whole picker, all the time. This is the default             |
+| `swatch` | A small block of the current color. Click it to open the picker |
+| `input`  | A text field for the color, with the block beside it            |
+
+To open it from a button or field that's already on the page, use `attach` with a selector:
+
+```html
+<input id="brand" name="brand" value="#2563eb" />
+<whicker-picker attach="#brand"></whicker-picker>
+```
+
+A field's own color wins over `value`, and picking a color fires the field's usual `input` and `change` events. An empty field stays empty until someone picks. `attach` works on `<input type="color">` too, in place of the browser's picker. The factory's `attach` also takes the element itself.
+
+`open()` and `close()` do it from code, and `whicker:open` and `whicker:close` say when it happens. Escape, or a click anywhere else, closes it.
+
 ## Framework Integration
 
 ### React

@@ -39,10 +39,17 @@ export function createPicker(container, options = {}) {
         getTheme: () => instance.theme, // Add getTheme method
         registerDefaultThemes: () => registerDefaultThemes(),
         setFormat: (format) => instance.setFormat(format),
+        setMode: (mode) => instance.setMode(mode),
+        setAttach: (attach) => instance.setAttach(attach),
         setShape: (shape) => instance.setShape(shape),
         setSize: (size) => instance.setSize(size),
         setAlpha: (alpha) => instance.setAlpha(alpha),
         setDisabled: (disabled) => instance.setDisabled(disabled),
+
+        // Opening, when it isn't inline
+        open: () => instance.open(),
+        close: () => instance.close(),
+        isOpen: () => instance.isOpen,
 
         // Focus management
         focus: () => instance.focus(),

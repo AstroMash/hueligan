@@ -30,6 +30,8 @@ export class WhickerCore {
         this.format = options.format || 'hex';
         this.size = options.size || 'medium';
         this.shape = this.checkShape(options.shape);
+        this.mode = this.checkMode(options.mode);
+        this.attach = options.attach || null;
         this.alpha = options.alpha === true; // Explicitly check for true
         this.disabled = options.disabled || false;
         this.debug = options.debug || false;
@@ -37,10 +39,14 @@ export class WhickerCore {
 
         this.onChange = options.onChange || (() => {});
         this.onInput = options.onInput || (() => {});
+        this.onOpen = options.onOpen || (() => {});
+        this.onClose = options.onClose || (() => {});
 
         this.eventHandlers = {
             change: [],
             input: [],
+            open: [],
+            close: [],
         };
 
         this.color = ColorUtils.parseColor(this.value);
@@ -51,6 +57,8 @@ export class WhickerCore {
 
         // Control instances
         this.area = null;
+        this.areaWaits = false;
+        this.opener = null;
         this.inputControls = {};
         this.themeDropdownOpen = false;
 
@@ -70,7 +78,95 @@ export class WhickerCore {
         this.detectAccessibilityPreferences();
     }
 
+    checkMode(mode) {
+        return ['swatch', 'input'].includes(mode) ? mode : 'inline';
+    }
+
+    get opensFromSomething() {
+        return this.mode !== 'inline' || !!this.attach;
+    }
+
+    get isOpen() {
+        return this.opener ? this.opener.isOpen : !this.opensFromSomething;
+    }
+
+    // The element the whole picker is in
+    get pickerElement() {
+        return this.isSlotMode ? this.container : this.root;
+    }
+
+    // What to open from: an element, or a selector for one
+    findAttached() {
+        if (!this.attach) return null;
+        if (typeof this.attach !== 'string') return this.attach;
+        const found = getDocument().querySelector(this.attach);
+        if (!found) {
+            // eslint-disable-next-line no-console
+            console.warn(`Whicker: nothing on the page matches attach="${this.attach}"`);
+        }
+        return found;
+    }
+
+    // Anything but inline needs the opener, which is fetched the first time it's used
+    setupOpener() {
+        this.opener?.dispose();
+        this.opener = null;
+        const { mode, attach } = this;
+        this.pickerElement.hidden = this.opensFromSomething;
+        if (!this.opensFromSomething) {
+            this.showAreaNow();
+            return;
+        }
+
+        import('./opener.js')
+            .then(({ Opener }) => {
+                const changed = this.mode !== mode || this.attach !== attach;
+                if (this.disposed || changed || this.opener) return;
+                const attached = this.findAttached();
+                this.opener = new Opener(this, this.pickerElement, {
+                    mode: mode === 'inline' ? 'swatch' : mode,
+                    attach: attached,
+                });
+                if (this.openWhenReady) this.open();
+                this.openWhenReady = false;
+            })
+            .catch((error) => {
+                // eslint-disable-next-line no-console
+                console.error("Whicker: couldn't load what opens the picker", error);
+                if (this.disposed) return;
+                // Better on the page than out of reach
+                this.pickerElement.hidden = false;
+                this.showAreaNow();
+            });
+    }
+
+    setMode(mode) {
+        const next = this.checkMode(mode);
+        if (next === this.mode) return;
+        this.mode = next;
+        this.setupOpener();
+    }
+
+    setAttach(attach) {
+        if ((attach || null) === this.attach) return;
+        this.attach = attach || null;
+        this.setupOpener();
+    }
+
+    open() {
+        if (this.opener) this.opener.open();
+        else this.openWhenReady = this.opensFromSomething;
+    }
+
+    close() {
+        this.openWhenReady = false;
+        this.opener?.close();
+    }
+
     mount() {
+        // A closed picker doesn't draw its wheel or fetch its square until it's opened
+        this.areaWaits = this.opensFromSomething;
+
         if (this.isSlotMode) {
             // Web Component mode - mount into provided containers (no DOM build)
             this.setupSlottedControls();
@@ -108,6 +204,8 @@ export class WhickerCore {
         if (this.disabled) {
             this.setDisabled(true);
         }
+
+        if (this.opensFromSomething) this.setupOpener();
     }
 
     setupSlottedControls() {
@@ -347,7 +445,14 @@ export class WhickerCore {
         return getArea(shape) || canLoadArea(shape) ? shape : 'wheel';
     }
 
+    showAreaNow() {
+        if (!this.areaWaits) return;
+        this.areaWaits = false;
+        this.mountArea();
+    }
+
     mountArea() {
+        if (this.areaWaits) return;
         const shape = this.shape;
         const Area = getArea(shape);
         if (Area) {
@@ -708,6 +813,7 @@ export class WhickerCore {
 
     update(updateInputs = true) {
         this.area?.setColor(this.color);
+        this.opener?.update();
 
         // Update input values
         if (updateInputs) {
@@ -787,12 +893,20 @@ export class WhickerCore {
         const data = this._buildEventDetail();
         this.onInput(data);
         this.eventHandlers.input.forEach((handler) => handler(data));
+        this.opener?.send('input');
     }
 
     triggerChange() {
         const data = this._buildEventDetail();
         this.onChange(data);
         this.eventHandlers.change.forEach((handler) => handler(data));
+        this.opener?.send('change');
+    }
+
+    // For open and close, which have nothing to report but themselves
+    emit(event) {
+        (event === 'open' ? this.onOpen : this.onClose)();
+        this.eventHandlers[event].forEach((handler) => handler());
     }
 
     /**
@@ -889,6 +1003,7 @@ export class WhickerCore {
         } else {
             this.theme = theme;
         }
+        this.opener?.setTheme(this.theme);
 
         if (this.isSlotMode) {
             // In Web Component mode, update the host element attribute
@@ -906,6 +1021,7 @@ export class WhickerCore {
 
     setFormat(format) {
         this.format = format;
+        this.opener?.update();
     }
 
     setAlpha(alpha) {
@@ -952,6 +1068,7 @@ export class WhickerCore {
 
     setDisabled(disabled) {
         this.disabled = disabled;
+        this.opener?.setDisabled(!!disabled);
 
         // Apply to the appropriate container based on mode
         let target = this.isSlotMode ? this.container : this.root;
@@ -994,6 +1111,11 @@ export class WhickerCore {
     }
 
     focus() {
+        if (this.opener) this.opener.focus();
+        else this.focusArea();
+    }
+
+    focusArea() {
         if (this.area) this.area.focus();
         else this.focusWhenReady = true;
     }
@@ -1016,6 +1138,8 @@ export class WhickerCore {
     dispose() {
         // Dispose controls
         this.disposed = true;
+        this.opener?.dispose();
+        this.opener = null;
         this.area?.dispose();
         this.area = null;
 
@@ -1033,7 +1157,7 @@ export class WhickerCore {
         this.inputControls = {};
 
         // Clear event handlers
-        this.eventHandlers = { change: [], input: [] };
+        this.eventHandlers = { change: [], input: [], open: [], close: [] };
 
         // Clean up DOM if we created it (Factory mode)
         if (!this.isSlotMode && this.container) {
