@@ -42,47 +42,38 @@ const scheme = hue('#ff0000').generateScheme('analogous', { count: 5 });
 ---
  */
 
-export type ColorFormat = 'rgb' | 'hsl' | 'hsv' | 'cmyk' | 'hex';
+import { hexToRgb, hslToRgb, hsvToRgb, readColor, rgbToHsl, rgbToHsv } from './convert.js';
+import type {
+    CMYKColor,
+    Color,
+    HexColor,
+    HSLColor,
+    HSVColor,
+    RGBColor,
+} from './convert.js';
 
-interface BaseColor {
-    a?: number;
-}
+export type ColorFormat = 'rgb' | 'hsl' | 'hsv' | 'cmyk' | 'hex';
 
 export interface ColorConfig {
     format?: ColorFormat;
     precision?: number;
 }
 
-export interface RGBColor extends BaseColor {
-    r: number;
-    g: number;
-    b: number;
+// Hex alpha comes out as 0.5, not 0.50196
+function shortAlpha(color: RGBColor): RGBColor {
+    return { ...color, a: parseFloat((color.a ?? 1).toFixed(2)) };
 }
 
-export interface HSLColor extends BaseColor {
-    h: number;
-    s: number;
-    l: number;
+function parseExact(input: string): RGBColor {
+    const color = readColor(input);
+    if ('l' in color) return hslToRgb(color);
+    if ('v' in color) return hsvToRgb(color);
+    return input.trim().startsWith('#') ? shortAlpha(color) : color;
 }
 
-export interface HSVColor extends BaseColor {
-    h: number;
-    s: number;
-    v: number;
+function wrapHue(degrees: number): number {
+    return ((degrees % 360) + 360) % 360;
 }
-
-export interface CMYKColor {
-    c: number;
-    m: number;
-    y: number;
-    k: number;
-}
-
-export interface HexColor {
-    hex: string;
-}
-
-export type Color = RGBColor | HSLColor | HSVColor | CMYKColor | HexColor;
 
 export type ColorScheme =
     | 'complementary'
@@ -112,7 +103,7 @@ export class Huetils {
         };
 
         if (typeof color === 'string') {
-            this.currentColor = this.clampRgb(this.parseExact(color));
+            this.currentColor = this.clampRgb(parseExact(color));
         } else if (color) {
             this.currentColor = this.clampRgb(this.ensureRGBColor(color));
         } else {
@@ -143,8 +134,7 @@ export class Huetils {
         a: number = 1,
         config?: ColorConfig
     ): Huetils {
-        const huetils = new Huetils(undefined, config);
-        const rgb = huetils.hslToRgb({ h, s, l, a });
+        const rgb = hslToRgb({ h, s, l, a });
         return new Huetils(rgb, config);
     }
 
@@ -164,64 +154,7 @@ export class Huetils {
 
     // Parsing method
     public parse(input: string): RGBColor {
-        return this.roundRgb(this.parseExact(input));
-    }
-
-    private parseExact(input: string): RGBColor {
-        const text = input.trim().toLowerCase();
-        if (text.startsWith('#')) {
-            return this.hexToRgb(text);
-        }
-
-        const match = text.match(/^(rgb|hsl|hsv)a?\(([^()]*)\)$/);
-        if (!match) {
-            throw new Error('Unsupported color format');
-        }
-
-        // Commas, spaces and "/ alpha" are all allowed
-        const parts = match[2].split(/[\s,/]+/).filter(Boolean);
-        if (parts.length < 3 || parts.length > 4) {
-            throw new Error('Invalid color: ' + input);
-        }
-        const a = parts[3] === undefined ? 1 : this.parseNumber(parts[3], 1);
-
-        if (match[1] === 'rgb') {
-            const [r, g, b] = parts
-                .slice(0, 3)
-                .map((part) => this.parseNumber(part, 255));
-            return { r, g, b, a };
-        }
-
-        const h = this.parseHue(parts[0]);
-        const s = this.parseNumber(parts[1], 100);
-        const third = this.parseNumber(parts[2], 100);
-        return match[1] === 'hsl'
-            ? this.hslToRgb({ h, s, l: third, a })
-            : this.hsvToRgb({ h, s, v: third, a });
-    }
-
-    // Reads "128" as it is, and "50%" as that share of max
-    private parseNumber(text: string, max: number): number {
-        if (!/^[+-]?(\d+\.?\d*|\.\d+)%?$/.test(text)) {
-            throw new Error('Invalid number in color: ' + text);
-        }
-        const value = parseFloat(text);
-        return text.endsWith('%') ? (value / 100) * max : value;
-    }
-
-    private parseHue(text: string): number {
-        const match = text.match(/^(.*?)(deg|grad|rad|turn)?$/)!;
-        const value = this.parseNumber(match[1], 360);
-        switch (match[2]) {
-            case 'turn':
-                return value * 360;
-            case 'rad':
-                return (value * 180) / Math.PI;
-            case 'grad':
-                return value * 0.9;
-            default:
-                return value;
-        }
+        return this.roundRgb(parseExact(input));
     }
 
     public convert(format: ColorFormat): Color {
@@ -243,9 +176,9 @@ export class Huetils {
 
     hue(value?: number): Huetils | number {
         if (value !== undefined) {
-            const hsl = this.rgbToHsl(this.currentColor);
+            const hsl = rgbToHsl(this.currentColor);
             hsl.h = value;
-            const newColor = this.hslToRgb(hsl);
+            const newColor = hslToRgb(hsl);
             return new Huetils(newColor, this.config);
         } else {
             return this.toHsl().h;
@@ -254,9 +187,9 @@ export class Huetils {
 
     saturation(value?: number): Huetils | number {
         if (value !== undefined) {
-            const hsl = this.rgbToHsl(this.currentColor);
+            const hsl = rgbToHsl(this.currentColor);
             hsl.s = value;
-            const newColor = this.hslToRgb(hsl);
+            const newColor = hslToRgb(hsl);
             return new Huetils(newColor, this.config);
         } else {
             return this.toHsl().s;
@@ -265,9 +198,9 @@ export class Huetils {
 
     lightness(value?: number): Huetils | number {
         if (value !== undefined) {
-            const hsl = this.rgbToHsl(this.currentColor);
+            const hsl = rgbToHsl(this.currentColor);
             hsl.l = value;
-            const newColor = this.hslToRgb(hsl);
+            const newColor = hslToRgb(hsl);
             return new Huetils(newColor, this.config);
         } else {
             return this.toHsl().l;
@@ -312,7 +245,7 @@ export class Huetils {
     }
 
     toHsl(): HSLColor {
-        const { h, s, l, a } = this.rgbToHsl(this.currentColor);
+        const { h, s, l, a } = rgbToHsl(this.currentColor);
         return {
             h: Math.round(h) % 360,
             s: Math.round(s),
@@ -322,7 +255,7 @@ export class Huetils {
     }
 
     toHsv(): HSVColor {
-        const { h, s, v, a } = this.rgbToHsv(this.currentColor);
+        const { h, s, v, a } = rgbToHsv(this.currentColor);
         return {
             h: Math.round(h) % 360,
             s: Math.round(s),
@@ -352,9 +285,9 @@ export class Huetils {
 
     // Color manipulation methods (immutable)
     lighten(amount: number): Huetils {
-        const hsl = this.rgbToHsl(this.currentColor);
+        const hsl = rgbToHsl(this.currentColor);
         hsl.l = Math.max(0, Math.min(100, hsl.l + amount * 100));
-        const newColor = this.hslToRgb(hsl);
+        const newColor = hslToRgb(hsl);
         return new Huetils(newColor, this.config);
     }
 
@@ -363,9 +296,9 @@ export class Huetils {
     }
 
     saturate(amount: number): Huetils {
-        const hsl = this.rgbToHsl(this.currentColor);
+        const hsl = rgbToHsl(this.currentColor);
         hsl.s = Math.max(0, Math.min(100, hsl.s + amount * 100));
-        const newColor = this.hslToRgb(hsl);
+        const newColor = hslToRgb(hsl);
         return new Huetils(newColor, this.config);
     }
 
@@ -374,9 +307,9 @@ export class Huetils {
     }
 
     adjustHue(degrees: number): Huetils {
-        const hsl = this.rgbToHsl(this.currentColor);
+        const hsl = rgbToHsl(this.currentColor);
         hsl.h = hsl.h + degrees;
-        const newColor = this.hslToRgb(hsl);
+        const newColor = hslToRgb(hsl);
         return new Huetils(newColor, this.config);
     }
 
@@ -458,7 +391,7 @@ export class Huetils {
         }
 
         // Convert current color to HSL for scheme generation
-        const baseColor = this.rgbToHsl(this.currentColor);
+        const baseColor = rgbToHsl(this.currentColor);
         const schemes = this.getSchemeColors(baseColor, type, config);
 
         // Convert scheme colors to Huetils instances
@@ -688,162 +621,6 @@ export class Huetils {
         };
     }
 
-    private hexToRgb(hex: string): RGBColor {
-        const sanitizedHex = hex.replace('#', '');
-        if (!/^[0-9a-f]+$/i.test(sanitizedHex)) {
-            throw new Error('Invalid HEX color.');
-        }
-        const length = sanitizedHex.length;
-
-        let r,
-            g,
-            b,
-            a = 1;
-
-        if (length === 8) {
-            // RRGGBBAA
-            r = parseInt(sanitizedHex.slice(0, 2), 16);
-            g = parseInt(sanitizedHex.slice(2, 4), 16);
-            b = parseInt(sanitizedHex.slice(4, 6), 16);
-            a = parseInt(sanitizedHex.slice(6, 8), 16) / 255;
-        } else if (length === 6) {
-            // RRGGBB
-            r = parseInt(sanitizedHex.slice(0, 2), 16);
-            g = parseInt(sanitizedHex.slice(2, 4), 16);
-            b = parseInt(sanitizedHex.slice(4, 6), 16);
-        } else if (length === 4) {
-            // RGBA
-            r = parseInt(sanitizedHex[0] + sanitizedHex[0], 16);
-            g = parseInt(sanitizedHex[1] + sanitizedHex[1], 16);
-            b = parseInt(sanitizedHex[2] + sanitizedHex[2], 16);
-            a = parseInt(sanitizedHex[3] + sanitizedHex[3], 16) / 255;
-        } else if (length === 3) {
-            // RGB
-            r = parseInt(sanitizedHex[0] + sanitizedHex[0], 16);
-            g = parseInt(sanitizedHex[1] + sanitizedHex[1], 16);
-            b = parseInt(sanitizedHex[2] + sanitizedHex[2], 16);
-        } else {
-            throw new Error('Invalid HEX color.');
-        }
-
-        // Ensure the alpha is rounded to 2 decimal places
-        a = parseFloat(a.toFixed(2));
-
-        return { r, g, b, a };
-    }
-
-    private rgbToHsl(rgb: RGBColor): HSLColor {
-        const r = rgb.r / 255;
-        const g = rgb.g / 255;
-        const b = rgb.b / 255;
-
-        const max = Math.max(r, g, b);
-        const min = Math.min(r, g, b);
-        let h = 0;
-        let s = 0;
-        const l = (max + min) / 2;
-
-        if (max !== min) {
-            const d = max - min;
-            s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-
-            switch (max) {
-                case r:
-                    h = (g - b) / d + (g < b ? 6 : 0);
-                    break;
-                case g:
-                    h = (b - r) / d + 2;
-                    break;
-                case b:
-                    h = (r - g) / d + 4;
-                    break;
-            }
-
-            h *= 60;
-        }
-
-        return {
-            h,
-            s: s * 100,
-            l: l * 100,
-            a: rgb.a,
-        };
-    }
-
-    private wrapHue(degrees: number): number {
-        return ((degrees % 360) + 360) % 360;
-    }
-
-    private hslToRgb(hsl: HSLColor): RGBColor {
-        const h = this.wrapHue(hsl.h) / 360;
-        const s = hsl.s / 100;
-        const l = hsl.l / 100;
-
-        let r, g, b;
-
-        if (s === 0) {
-            r = g = b = l; // achromatic
-        } else {
-            const hue2rgb = (p: number, q: number, t: number) => {
-                if (t < 0) t += 1;
-                if (t > 1) t -= 1;
-                if (t < 1 / 6) return p + (q - p) * 6 * t;
-                if (t < 1 / 2) return q;
-                if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
-                return p;
-            };
-
-            const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
-            const p = 2 * l - q;
-
-            r = hue2rgb(p, q, h + 1 / 3);
-            g = hue2rgb(p, q, h);
-            b = hue2rgb(p, q, h - 1 / 3);
-        }
-
-        return {
-            r: r * 255,
-            g: g * 255,
-            b: b * 255,
-            a: hsl.a,
-        };
-    }
-
-    private rgbToHsv(rgb: RGBColor): HSVColor {
-        const r = rgb.r / 255;
-        const g = rgb.g / 255;
-        const b = rgb.b / 255;
-
-        const max = Math.max(r, g, b);
-        const min = Math.min(r, g, b);
-        const d = max - min;
-
-        let h = 0;
-        const s = max === 0 ? 0 : d / max;
-        const v = max;
-
-        if (d !== 0) {
-            switch (max) {
-                case r:
-                    h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
-                    break;
-                case g:
-                    h = ((b - r) / d + 2) * 60;
-                    break;
-                case b:
-                    h = ((r - g) / d + 4) * 60;
-                    break;
-            }
-        }
-
-        return {
-            h,
-            s: s * 100,
-            v: v * 100,
-            a: rgb.a,
-        };
-    }
-
     private rgbToCmyk(rgb: RGBColor): CMYKColor {
         let { r, g, b } = rgb;
         // Normalize RGB values to 0-1 range
@@ -879,13 +656,13 @@ export class Huetils {
             return color;
         }
         if (this.isHSLColor(color)) {
-            return this.hslToRgb(color);
+            return hslToRgb(color);
         }
         if (this.isHSVColor(color)) {
-            return this.hsvToRgb(color);
+            return hsvToRgb(color);
         }
         if ('hex' in color) {
-            return this.hexToRgb(color.hex);
+            return shortAlpha(hexToRgb(color.hex));
         }
         if ('c' in color && 'm' in color && 'y' in color && 'k' in color) {
             return this.cmykToRgb(color);
@@ -903,65 +680,6 @@ export class Huetils {
 
     private isHSVColor(color: Color): color is HSVColor {
         return 'h' in color && 's' in color && 'v' in color;
-    }
-
-    private hsvToRgb(hsv: HSVColor): RGBColor {
-        const h = this.wrapHue(hsv.h) / 360;
-        const s = hsv.s / 100;
-        const v = hsv.v / 100;
-        const a = hsv.a ?? 1;
-
-        let r, g, b;
-
-        const i = Math.floor(h * 6);
-        const f = h * 6 - i;
-        const p = v * (1 - s);
-        const q = v * (1 - f * s);
-        const t = v * (1 - (1 - f) * s);
-
-        switch (i % 6) {
-            case 0:
-                r = v;
-                g = t;
-                b = p;
-                break;
-            case 1:
-                r = q;
-                g = v;
-                b = p;
-                break;
-            case 2:
-                r = p;
-                g = v;
-                b = t;
-                break;
-            case 3:
-                r = p;
-                g = q;
-                b = v;
-                break;
-            case 4:
-                r = t;
-                g = p;
-                b = v;
-                break;
-            case 5:
-                r = v;
-                g = p;
-                b = q;
-                break;
-            default:
-                r = 0;
-                g = 0;
-                b = 0;
-        }
-
-        return {
-            r: r * 255,
-            g: g * 255,
-            b: b * 255,
-            a,
-        };
     }
 
     private cmykToRgb({ c, m, y, k }: CMYKColor): RGBColor {

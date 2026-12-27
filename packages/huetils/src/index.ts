@@ -1,10 +1,19 @@
 export { Huetils, hue } from './color.js';
+export type { ColorFormat, ColorConfig } from './color.js';
+export {
+    hexToRgb,
+    hslToHsv,
+    hslToRgb,
+    hsvToHsl,
+    hsvToRgb,
+    readColor,
+    rgbToHsl,
+    rgbToHsv,
+} from './convert.js';
 export type {
     Color,
-    ColorFormat,
     RGBColor,
     HSLColor,
     HSVColor,
     CMYKColor,
-    ColorConfig,
-} from './color.js';
+} from './convert.js';

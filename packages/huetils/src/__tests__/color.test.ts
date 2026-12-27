@@ -1,4 +1,13 @@
 import { hue, Huetils } from '../color';
+import {
+    hslToHsv,
+    hslToRgb,
+    hsvToHsl,
+    hsvToRgb,
+    readColor,
+    rgbToHsl,
+    rgbToHsv,
+} from '../convert';
 
 describe('Huetils', () => {
     let huetils: Huetils;
@@ -479,6 +488,42 @@ describe('Huetils', () => {
     it('toHexa keeps the transparency', () => {
         expect(hue('rgba(255, 0, 0, 0.5)').toHexa()).toEqual({
             hex: '#ff000080',
+        });
+    });
+});
+
+describe('conversions on their own', () => {
+    test('there and back gives the same color', () => {
+        for (let r = 0; r <= 255; r += 15) {
+            for (let g = 0; g <= 255; g += 15) {
+                for (let b = 0; b <= 255; b += 15) {
+                    const rgb = { r, g, b, a: 1 };
+                    const ways = [
+                        hsvToRgb(rgbToHsv(rgb)),
+                        hslToRgb(rgbToHsl(rgb)),
+                        hslToRgb(hsvToHsl(rgbToHsv(rgb))),
+                        hsvToRgb(hslToHsv(rgbToHsl(rgb))),
+                    ];
+                    ways.forEach((way) => {
+                        expect(way.r).toBeCloseTo(r, 6);
+                        expect(way.g).toBeCloseTo(g, 6);
+                        expect(way.b).toBeCloseTo(b, 6);
+                    });
+                }
+            }
+        }
+    });
+
+    test('a gray keeps its hue between hsv and hsl', () => {
+        expect(hsvToHsl({ h: 200, s: 0, v: 50 })).toMatchObject({ h: 200, s: 0, l: 50 });
+        expect(hslToHsv({ h: 200, s: 0, l: 50 })).toMatchObject({ h: 200, s: 0, v: 50 });
+    });
+
+    test('reads a color in the terms it was written in', () => {
+        expect(readColor('hsv(200 0% 50% / 25%)')).toEqual({ h: 200, s: 0, v: 50, a: 0.25 });
+        expect(readColor('#ff000080').a).toBeCloseTo(128 / 255, 10);
+        ['', '#ff', '#fffff', 'red', 'rgb(1, 2)'].forEach((text) => {
+            expect(() => readColor(text)).toThrow();
         });
     });
 });

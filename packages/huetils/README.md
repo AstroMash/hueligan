@@ -16,4 +16,6 @@ teal.generateScheme('triadic'); // three colors
 
 It reads hex, `rgb()`, `hsl()` and `hsv()` strings, and objects like `{ h: 190, s: 97, l: 35 }`, `{ c, m, y, k }` and `{ hex }`. It doesn't read color names yet. Every change gives you a new color and leaves the first one alone.
 
-Not on npm yet. See the [main README](../../README.md).
+If you only need a conversion, `hsvToRgb`, `rgbToHsl` and the others can be used on their own. They don't round, so a color survives the trip there and back.
+
+It's part of [hueligan](../hueligan), and isn't published by itself.

@@ -1,6 +1,7 @@
 {
     "name": "@huetopia/huetils",
     "version": "1.0.0",
+    "private": true,
     "description": "Color math: convert, adjust and compare colors, and build schemes from them.",
     "license": "MIT",
     "author": "Matt Shultz",
@@ -31,9 +32,6 @@
         "!dist/.tsbuildinfo"
     ],
     "sideEffects": false,
-    "publishConfig": {
-        "access": "public"
-    },
     "scripts": {
         "build": "tsc --build",
         "clean": "rm -rf dist *.tsbuildinfo node_modules",
