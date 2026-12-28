@@ -1,6 +1,6 @@
 // The scarf in the crowd: any color, any name, in the picture's own wool.
 
-import { makeCanvas, makeReadable } from './canvas.js';
+import { makeCanvas } from './canvas.js';
 import shape from './wool.json';
 
 const FONT = "900 100px 'Archivo Variable', Archivo, sans-serif";
@@ -26,18 +26,6 @@ const load = async (url) => {
     await picture.decode();
     return picture;
 };
-/** Only the black parts of a black and white picture. */
-function getLines(picture) {
-    const canvas = makeReadable(picture.naturalWidth, picture.naturalHeight);
-    const context = canvas.getContext('2d');
-    context.drawImage(picture, 0, 0);
-    const image = context.getImageData(0, 0, canvas.width, canvas.height);
-    for (let i = 0; i < image.data.length; i += 4) {
-        image.data[i + 3] = (image.data[i + 3] * (255 - image.data[i])) / 255;
-    }
-    context.putImageData(image, 0, 0);
-    return canvas;
-}
 const readLight = (hex) => {
     const [red, green, blue] = [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
     return red * 0.3 + green * 0.59 + blue * 0.11;
@@ -62,13 +50,13 @@ export class Scarf {
         const urls = [
             new URL('./crowd.webp', import.meta.url).href,
             new URL('./wool.webp', import.meta.url).href,
-            new URL('./ball.webp', import.meta.url).href,
+            new URL('./ball.svg', import.meta.url).href,
         ];
         const [crowd, wool, ball] = await Promise.all([
             ...urls.map(load),
             document.fonts.load(FONT, 'A'),
         ]);
-        this.#pictures = { crowd, wool, ball, lines: getLines(ball) };
+        this.#pictures = { crowd, wool, ball };
         this.#paint();
     }
 
@@ -176,24 +164,21 @@ export class Scarf {
         const badge = makeCanvas(Math.ceil(size), Math.ceil(tall));
         const context = badge.getContext('2d');
         context.drawImage(ball, 0, 0, size, tall);
-        context.globalCompositeOperation = 'source-atop';
-        context.fillStyle = light;
+        context.globalCompositeOperation = 'source-in';
+        context.fillStyle = dark;
         context.fillRect(0, 0, size, tall);
-        context.globalCompositeOperation = 'source-over';
-        const lines = makeCanvas(badge.width, badge.height);
-        const ink = lines.getContext('2d');
-        ink.drawImage(this.#pictures.lines, 0, 0, size, tall);
-        ink.globalCompositeOperation = 'source-in';
-        ink.fillStyle = dark;
-        ink.fillRect(0, 0, size, tall);
-        context.drawImage(lines, 0, 0);
+        // The picture is only lines, so the light color goes in behind them
+        const [left, top, wide, high] = RIM;
+        context.globalCompositeOperation = 'destination-over';
+        context.beginPath();
+        context.ellipse(left * size, top * tall, wide * size, high * tall, 0, 0, 2 * Math.PI);
+        context.fillStyle = light;
+        context.fill();
         if (rim) {
             // Black on black would lose its shape, so it gets an outline
-            const [left, top, wide, high] = RIM;
+            context.globalCompositeOperation = 'source-over';
             context.strokeStyle = light;
             context.lineWidth = size * 0.05;
-            context.beginPath();
-            context.ellipse(left * size, top * tall, wide * size, high * tall, 0, 0, 2 * Math.PI);
             context.stroke();
         }
         target.drawImage(badge, x - size / 2, (height - tall) / 2);

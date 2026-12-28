@@ -99,7 +99,13 @@ blendalism-editor {
         0 0 0 6px #f3f3f3;
 }
 
-/* The pictures of words, which the ink can't color */
+/* Tall enough to see his face, without making the header any taller */
+.top .can {
+    height: 78px;
+    margin-block: -6px;
+}
+
+/* The pictures, which the ink can't color */
 .foot img {
     width: clamp(170px, 24vw, 300px);
     height: auto;
@@ -114,6 +120,13 @@ blendalism-editor {
 .foot img[data-ink='outlined'] {
     filter: drop-shadow(1.5px 0 var(--cream)) drop-shadow(-1.5px 0 var(--cream))
         drop-shadow(0 1.5px var(--cream)) drop-shadow(0 -1.5px var(--cream));
+}
+
+@media (max-width: 700px) {
+    .top .can {
+        height: 64px;
+        margin-block: -5px;
+    }
 }
 
 @media (max-width: 1080px) {

@@ -13,8 +13,13 @@
     background: var(--grain), var(--wall);
 }
 
-.top img {
+/* The football is a stencil too, so it's always the ink's color */
+.ball {
+    flex: none;
     height: 62px;
+    aspect-ratio: 460 / 496;
+    background: var(--ink);
+    mask: url('./ball.svg') center / 100% 100% no-repeat;
 }
 
 .top .name {
@@ -482,7 +487,7 @@ legend {
         order: 2;
     }
 
-    .top img {
+    .ball {
         height: 50px;
     }
 

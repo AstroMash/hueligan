@@ -129,8 +129,12 @@ h3 {
     align-items: center;
     gap: 6px;
     min-height: 44px;
-    color: inherit;
     text-decoration: none;
+}
+
+/* Easy to override, because Blendalism's links pick their own color */
+:where(.top a) {
+    color: inherit;
 }
 
 .top a:hover {
