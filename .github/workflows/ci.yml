@@ -18,6 +18,5 @@ jobs:
           node-version: 24
       - run: corepack enable
       - run: yarn install --frozen-lockfile
-      # Both of these leave out gradiator, which doesn't build yet.
       - run: yarn build
       - run: yarn test

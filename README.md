@@ -9,7 +9,7 @@ A color picker for any web page. It can be a square or a wheel, sit on the page 
 | Package | What it is | Where it stands |
 | --- | --- | --- |
 | [`hueligan`](packages/hueligan) | A color picker, as a square or a wheel, for plain pages, React and Vue | [On npm](https://www.npmjs.com/package/hueligan), with [a site to try it on](https://hueligan.shultz.app) |
-| [`@hueligan/gradiator`](packages/gradiator) | A gradient editor | Doesn't build yet |
+| [`blendalism`](packages/blendalism) | A gradient editor, with Hueligan as its color picker | Works, not on npm yet |
 | [`@hueligan/huetils`](packages/huetils) | The color math the others use | Works, built into the others |
 
 ## Run it
@@ -20,7 +20,7 @@ yarn install
 yarn dev
 ```
 
-`yarn dev` starts Hueligan's site, where you can try every option. `yarn build` and `yarn test` cover everything except gradiator, which was written for a hueligan from before November 2024 and needs a rewrite.
+`yarn dev` starts Hueligan's site, where you can try every option. `yarn build` and `yarn test` cover every package.
 
 ## Publish a new Hueligan
 
@@ -30,7 +30,7 @@ yarn dev
 
 ## The original Slicker
 
-Hueligan started in October 2024 as Slicker, a color picker with a gradient editor. The picker has since been rebuilt, and the gradient editor is next.
+Hueligan started in October 2024 as Slicker, a color picker with a gradient editor. Both have since been rebuilt, as Hueligan and Blendalism.
 
 `.real_og` is Slicker from before the split, and it still works. Open `.real_og/demo/index.html` in a browser.
 

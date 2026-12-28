@@ -4,9 +4,11 @@ import {
     hslToRgb,
     hsvToHsl,
     hsvToRgb,
+    oklabToRgb,
     readColor,
     rgbToHsl,
     rgbToHsv,
+    rgbToOklab,
 } from '../convert';
 
 describe('Huetils', () => {
@@ -525,5 +527,28 @@ describe('conversions on their own', () => {
         ['', '#ff', '#fffff', 'red', 'rgb(1, 2)'].forEach((text) => {
             expect(() => readColor(text)).toThrow();
         });
+    });
+});
+
+describe('oklab', () => {
+    it('matches the published numbers for red', () => {
+        const { l, a, b } = rgbToOklab({ r: 255, g: 0, b: 0 });
+        expect(l).toBeCloseTo(0.628, 3);
+        expect(a).toBeCloseTo(0.2249, 3);
+        expect(b).toBeCloseTo(0.1258, 3);
+    });
+
+    it('comes back as the same color', () => {
+        for (const color of [
+            { r: 0, g: 0, b: 0 },
+            { r: 255, g: 255, b: 255 },
+            { r: 18, g: 52, b: 86 },
+            { r: 3, g: 250, b: 7 },
+        ]) {
+            const back = oklabToRgb(rgbToOklab(color));
+            expect(back.r).toBeCloseTo(color.r, 1);
+            expect(back.g).toBeCloseTo(color.g, 1);
+            expect(back.b).toBeCloseTo(color.b, 1);
+        }
     });
 });

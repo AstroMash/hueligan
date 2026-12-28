@@ -1,0 +1,55 @@
+{
+    "name": "blendalism",
+    "version": "0.1.0",
+    "private": true,
+    "description": "A CSS gradient editor for any page: linear, radial and conic, with the Hueligan color picker built in.",
+    "license": "MIT",
+    "author": "Matt Shultz",
+    "keywords": [
+        "gradient",
+        "gradient-editor",
+        "gradient-picker",
+        "css-gradient",
+        "color-picker",
+        "web-component",
+        "custom-element"
+    ],
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/AstroMash/hueligan.git",
+        "directory": "packages/blendalism"
+    },
+    "type": "module",
+    "main": "./dist/index.cjs",
+    "module": "./dist/index.mjs",
+    "types": "./dist/index.d.ts",
+    "exports": {
+        ".": {
+            "import": {
+                "types": "./dist/index.d.ts",
+                "default": "./dist/index.mjs"
+            },
+            "require": {
+                "types": "./dist/index.d.cts",
+                "default": "./dist/index.cjs"
+            }
+        },
+        "./package.json": "./package.json"
+    },
+    "files": [
+        "dist"
+    ],
+    "scripts": {
+        "build": "tsup",
+        "test": "jest"
+    },
+    "dependencies": {
+        "hueligan": "^1.0.0"
+    },
+    "devDependencies": {
+        "@hueligan/huetils": "^1.0.0"
+    },
+    "engines": {
+        "node": ">=18.0.0"
+    }
+}

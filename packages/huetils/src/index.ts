@@ -6,9 +6,11 @@ export {
     hslToRgb,
     hsvToHsl,
     hsvToRgb,
+    oklabToRgb,
     readColor,
     rgbToHsl,
     rgbToHsv,
+    rgbToOklab,
 } from './convert.js';
 export type {
     Color,
@@ -16,4 +18,5 @@ export type {
     HSLColor,
     HSVColor,
     CMYKColor,
+    OklabColor,
 } from './convert.js';

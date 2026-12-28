@@ -13,9 +13,9 @@
         "packages/*"
     ],
     "scripts": {
-        "build": "turbo run build --filter=!@hueligan/gradiator",
+        "build": "turbo run build",
         "dev": "yarn workspace @hueligan/demo dev",
-        "test": "turbo run test --filter=!@hueligan/gradiator",
+        "test": "turbo run test",
         "lint": "eslint packages/*/src/**/*.{ts,tsx}",
         "format": "prettier --write ."
     },
