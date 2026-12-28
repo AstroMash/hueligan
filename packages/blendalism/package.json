@@ -1,8 +1,8 @@
 {
     "name": "blendalism",
-    "version": "0.1.0",
-    "private": true,
+    "version": "1.0.0",
     "description": "A CSS gradient editor for any page: linear, radial and conic, with the Hueligan color picker built in.",
+    "homepage": "https://hueligan.shultz.app/blendalism/",
     "license": "MIT",
     "author": "Matt Shultz",
     "keywords": [
@@ -12,7 +12,9 @@
         "css-gradient",
         "color-picker",
         "web-component",
-        "custom-element"
+        "custom-element",
+        "react",
+        "vue"
     ],
     "repository": {
         "type": "git",
@@ -34,22 +36,61 @@
                 "default": "./dist/index.cjs"
             }
         },
+        "./react": {
+            "import": {
+                "types": "./dist/react.d.ts",
+                "default": "./dist/react.mjs"
+            },
+            "require": {
+                "types": "./dist/react.d.cts",
+                "default": "./dist/react.cjs"
+            }
+        },
+        "./vue": {
+            "import": {
+                "types": "./dist/vue.d.ts",
+                "default": "./dist/vue.mjs"
+            },
+            "require": {
+                "types": "./dist/vue.d.cts",
+                "default": "./dist/vue.cjs"
+            }
+        },
         "./package.json": "./package.json"
     },
     "files": [
-        "dist"
+        "dist",
+        "CHANGELOG.md"
     ],
     "scripts": {
-        "build": "tsup",
-        "test": "jest"
+        "build": "tsup && tsup --config tsup.browser.config.ts",
+        "test": "jest",
+        "prepack": "npm run build"
     },
     "dependencies": {
         "hueligan": "^1.0.0"
     },
     "devDependencies": {
-        "@hueligan/huetils": "^1.0.0"
+        "@hueligan/huetils": "^1.0.0",
+        "@babel/preset-react": "^7.27.1",
+        "vue": "^3.3.0"
+    },
+    "publishConfig": {
+        "access": "public"
     },
     "engines": {
         "node": ">=18.0.0"
+    },
+    "peerDependencies": {
+        "react": ">=16.8.0",
+        "vue": ">=2.7.0"
+    },
+    "peerDependenciesMeta": {
+        "react": {
+            "optional": true
+        },
+        "vue": {
+            "optional": true
+        }
     }
 }

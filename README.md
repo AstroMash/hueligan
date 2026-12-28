@@ -9,7 +9,7 @@ A color picker for any web page. It can be a square or a wheel, sit on the page 
 | Package | What it is | Where it stands |
 | --- | --- | --- |
 | [`hueligan`](packages/hueligan) | A color picker, as a square or a wheel, for plain pages, React and Vue | [On npm](https://www.npmjs.com/package/hueligan), with [a site to try it on](https://hueligan.shultz.app) |
-| [`blendalism`](packages/blendalism) | A gradient editor, with Hueligan as its color picker | Works, not on npm yet |
+| [`blendalism`](packages/blendalism) | A gradient editor, with Hueligan as its color picker | [On npm](https://www.npmjs.com/package/blendalism), with [its own page](https://hueligan.shultz.app/blendalism/) |
 | [`@hueligan/huetils`](packages/huetils) | The color math the others use | Works, built into the others |
 
 ## Run it
@@ -22,10 +22,10 @@ yarn dev
 
 `yarn dev` starts Hueligan's site, where you can try every option. `yarn build` and `yarn test` cover every package.
 
-## Publish a new Hueligan
+## Publish a new version
 
-1. Change `version` in `packages/hueligan/package.json`, and say what's new in its `CHANGELOG.md`.
-2. On GitHub, make a release with a new tag, such as `hueligan-v1.0.1`. The number has to match.
+1. Change `version` in `packages/hueligan/package.json` or `packages/blendalism/package.json`, and say what's new in the `CHANGELOG.md` beside it.
+2. On GitHub, make a release with a new tag, such as `hueligan-v1.0.1` or `blendalism-v1.0.1`. The number has to match.
 3. Once the Publish check has passed, approve the version under Staged Packages on npmjs.com.
 
 ## The original Slicker

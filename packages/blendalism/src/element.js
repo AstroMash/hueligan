@@ -9,7 +9,9 @@ import {
     parseGradient,
 } from './gradient.js';
 import { presets as defaultPresets } from './presets.js';
+import { printedStyles, printPicker } from './printed.js';
 import { styles } from './styles.js';
+import { DEFAULT_THEME } from './themes.js';
 
 const DEFAULT = 'linear-gradient(90deg, #3F5EFB 0%, #FC466B 100%)';
 
@@ -21,7 +23,7 @@ const BLENDS = {
 };
 
 const template = `
-<style>${styles}</style>
+<style>${styles}${printedStyles}</style>
 <div class="blendalism">
     <div class="picker" role="group"></div>
     <div class="panel">
@@ -146,6 +148,21 @@ export class BlendalismElement extends BaseElement {
         this.#draw();
     }
 
+    /**
+     * Changes several things at once. Whatever is left out stays, or goes back to
+     * its default if it's set to undefined.
+     * @param {{ value?: string, theme?: string, shape?: 'square' | 'wheel', size?: string | number, disabled?: boolean }} options
+     */
+    setOptions(options) {
+        if (options.value !== undefined) this.#tryValue(options.value);
+        for (const name of ['theme', 'shape', 'size']) {
+            if (!(name in options)) continue;
+            if (options[name] === undefined) this.removeAttribute(name);
+            else this.setAttribute(name, String(options[name]));
+        }
+        if ('disabled' in options) this.disabled = options.disabled;
+    }
+
     /** CSS gradients to offer. An empty list hides them. */
     get presets() {
         return [...this.#presets];
@@ -156,7 +173,7 @@ export class BlendalismElement extends BaseElement {
     }
 
     get theme() {
-        return this.getAttribute('theme') || 'dark';
+        return this.getAttribute('theme') || DEFAULT_THEME;
     }
     set theme(name) {
         this.setAttribute('theme', name);
@@ -180,7 +197,7 @@ export class BlendalismElement extends BaseElement {
         return this.#root.querySelector(selector);
     }
 
-    // For the attribute, where throwing would help nobody
+    // For options, where throwing would help nobody
     #tryValue(css) {
         try {
             this.value = css;
@@ -232,6 +249,9 @@ export class BlendalismElement extends BaseElement {
         this.#picker.setAttribute('theme', this.theme);
         const variables = ThemeManager.getCSSVariables(this.theme) ?? {};
         const card = this.#find('.blendalism');
+        const printed = variables['--hg-look'] === 'printed';
+        card.classList.toggle('printed', printed);
+        printPicker(this.#picker, printed);
         card.removeAttribute('style');
         // Hueligan's sizes are its own, and only its colors and font are wanted here
         for (const [name, value] of Object.entries(variables)) {

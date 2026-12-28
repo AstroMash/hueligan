@@ -10,8 +10,12 @@ export default defineConfig({
             '@hueligan/huetils': source('huetils/src'),
             'hueligan/element': source('hueligan/src/element.js'),
             hueligan: source('hueligan/src/index.js'),
+            blendalism: source('blendalism/src/index.js'),
         },
     },
-    build: { target: 'es2022' },
+    build: {
+        target: 'es2022',
+        rollupOptions: { input: ['./index.html', './blendalism/index.html'] },
+    },
     css: { postcss: {} },
 });

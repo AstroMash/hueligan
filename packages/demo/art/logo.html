@@ -1,0 +1,70 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Blendalism's logo</title>
+<style>
+    body {
+        margin: 0;
+        background: #c542d0;
+    }
+    canvas {
+        display: block;
+    }
+</style>
+<canvas id="logo" width="1440" height="860"></canvas>
+<canvas id="sign" width="1960" height="640"></canvas>
+<canvas id="maker" width="1500" height="560"></canvas>
+<script type="module">
+    import font from '@fontsource/sedgwick-ave-display/files/sedgwick-ave-display-latin-400-normal.woff2?url';
+    import { placeDrips, readShape, traceDrip } from '../src/drips.js';
+    import { cream, CREAM, ink, INK, maker, sign, splatter } from './logo.mjs';
+
+    // A picture can't reach the page's fonts, so it carries its own
+    const file = await (await fetch(font)).blob();
+    const data = await new Promise((done) => {
+        const reader = new FileReader();
+        reader.onload = () => done(reader.result);
+        reader.readAsDataURL(file);
+    });
+    const css = `@font-face { font-family: 'Sedgwick Ave Display'; src: url(${data}); }`;
+
+    async function draw(svg, target) {
+        const picture = new Image();
+        picture.src = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+        await picture.decode();
+        const canvas = target ?? Object.assign(document.createElement('canvas'), { width: 1440, height: 860 });
+        canvas.getContext('2d').drawImage(picture, 0, 0);
+        return canvas;
+    }
+
+    let seed = 5;
+    const random = (low = 0, high = 1) => {
+        seed = (seed * 16807) % 2147483647;
+        return low + (seed / 2147483647) * (high - low);
+    };
+    function drip(canvas, color, spots) {
+        const { edge } = readShape(canvas);
+        const context = canvas.getContext('2d');
+        context.fillStyle = color;
+        for (const [from, to, size, count] of spots) {
+            for (const each of placeDrips(edge, { random, size, count, from, to, floor: 850 })) context.fill(traceDrip(each));
+        }
+    }
+
+    const under = await draw(cream(css));
+    const over = await draw(ink(css));
+    drip(under, CREAM, [
+        [1220, 1300, 3.4, 1],
+        [480, 640, 3, 1],
+    ]);
+    drip(over, INK, [
+        [268, 310, 3.4, 1],
+        [960, 1150, 3.6, 2],
+        [110, 150, 2.8, 1],
+        [1240, 1290, 2.6, 1],
+    ]);
+    const context = document.getElementById('logo').getContext('2d');
+    for (const layer of [under, await draw(splatter()), over]) context.drawImage(layer, 0, 0);
+    await draw(sign(css), document.getElementById('sign'));
+    await draw(maker(css), document.getElementById('maker'));
+    document.body.dataset.done = 'yes';
+</script>

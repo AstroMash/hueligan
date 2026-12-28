@@ -1,20 +1,28 @@
-# Sends a new version of Hueligan to npm, where it waits for approval under
+# Sends a new version of Hueligan or Blendalism to npm, where it waits for approval under
 # Staged Packages. Nobody can install it before then.
 name: Publish
 
 on:
   push:
-    tags: ['hueligan-v*']
+    tags: ['hueligan-v*', 'blendalism-v*']
   # Adds a "Run workflow" button, to try again without a new tag
   workflow_dispatch:
+    inputs:
+      package:
+        description: Which package to send
+        type: choice
+        options: [hueligan, blendalism]
+        required: true
 
 permissions:
   contents: read
   id-token: write # Lets npm check that the package came from this repo
 
 jobs:
-  hueligan:
+  publish:
     runs-on: ubuntu-latest
+    env:
+      PACKAGE: ${{ inputs.package || (startsWith(github.ref_name, 'blendalism-') && 'blendalism' || 'hueligan') }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -23,14 +31,14 @@ jobs:
           package-manager-cache: false
       - name: Check that the tag matches the version
         if: github.ref_type == 'tag'
-        run: test "$GITHUB_REF_NAME" = "hueligan-v$(node -p "require('./packages/hueligan/package.json').version")"
+        run: test "$GITHUB_REF_NAME" = "$PACKAGE-v$(node -p "require('./packages/$PACKAGE/package.json').version")"
       - run: corepack enable
       - run: npm install --global npm@12
       - run: yarn install --frozen-lockfile
       - run: yarn build
       - run: yarn test
       - name: Send it to npm
-        working-directory: packages/hueligan
+        working-directory: packages/${{ env.PACKAGE }}
         env:
           # Only needed until npm trusts this workflow, which it can after the first release
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}

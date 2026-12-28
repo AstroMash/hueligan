@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Blendalism gradient editor</title>
+        <meta
+            name="description"
+            content="A CSS gradient editor for any web page. Linear, radial and conic, with a color picker built in, for mouse, touch and keyboard."
+        />
+        <link rel="canonical" href="https://hueligan.shultz.app/blendalism/" />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://hueligan.shultz.app/blendalism/" />
+        <meta property="og:title" content="Blendalism gradient editor" />
+        <meta property="og:description" content="A CSS gradient editor for any web page. Commit acts of color." />
+        <meta property="og:image" content="https://hueligan.shultz.app/share-blendalism.jpg" />
+        <meta property="og:image:alt" content="Blendalism in spray paint on a bright gradient, beside the gradient editor" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <link rel="icon" href="/icon.svg" />
+        <link rel="stylesheet" href="/src/style.css" />
+        <link rel="stylesheet" href="/src/blendalism.css" />
+    </head>
+    <body>
+        <svg class="icons" aria-hidden="true">
+            <symbol id="copy" viewBox="0 0 24 24"><path d="M8 8V3h13v13h-5M3 8h13v13H3z" /></symbol>
+        </svg>
+        <main>
+            <section class="wall">
+                <header class="top">
+                    <a class="maker" data-ink href="https://github.com/AstroMash">
+                        <img src="/src/can.svg" width="993" height="1208" alt="" />
+                        <img class="name" src="/src/maker.webp" width="700" height="251" alt="AstroMash" />
+                    </a>
+                    <nav>
+                        <a data-ink href="https://github.com/AstroMash/hueligan/tree/main/packages/blendalism#readme">Docs</a>
+                        <a data-ink href="https://github.com/AstroMash/hueligan">GitHub <span aria-hidden="true">↗</span></a>
+                    </nav>
+                </header>
+                <hr />
+                <div class="hero">
+                    <div class="pitch">
+                        <h1><img src="/src/logo.webp" width="1343" height="768" alt="Blendalism" /></h1>
+                        <p class="slogan" data-ink>Commit acts of&nbsp;color.</p>
+                        <p class="lede" data-ink>A CSS gradient editor for the web.</p>
+                        <p class="install">
+                            <code id="install">npm install blendalism</code>
+                            <button type="button" data-copy="install" aria-label="Copy"><svg class="icon"><use href="#copy" /></svg></button>
+                        </p>
+                    </div>
+                    <div class="workshop">
+                        <blendalism-editor id="editor"></blendalism-editor>
+                        <form class="dress" id="dress">
+                            <label for="theme">Theme <select id="theme" name="theme"></select></label>
+                            <label for="shape">Color picker
+                                <select id="shape" name="shape">
+                                    <option value="square">Square</option>
+                                    <option value="wheel">Wheel</option>
+                                </select></label>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <section class="yard">
+                <div class="signpost">
+                    <h2>Nobody saw anything.</h2>
+                    <p class="tag">01 / Live preview</p>
+                </div>
+                <form class="spray" id="spray">
+                    <label for="words">Write on the train</label>
+                    <input id="words" maxlength="16" value="Blendalism" autocomplete="off" spellcheck="false" enterkeyhint="done" />
+                    <button type="button" id="respray"><span aria-hidden="true">↻</span> Respray</button>
+                    <button type="button" data-save="train">Save the train</button>
+                    <button type="button" data-save="lettering">Save just the lettering</button>
+                </form>
+                <canvas id="train" width="2400" height="715" role="img"></canvas>
+            </section>
+
+            <div class="night">
+                <section class="split">
+                    <div>
+                        <h2>No mud in&nbsp;the&nbsp;middle.</h2>
+                        <p>Your colors, blended four ways.</p>
+                    </div>
+                    <div class="blends" id="blends" role="group" aria-label="Blending"></div>
+                </section>
+
+                <section class="split">
+                    <div>
+                        <h2>Put it on your&nbsp;page.</h2>
+                        <h3>Travel light.</h3>
+                        <dl class="sizes">
+                            <div><dt>To load with <a href="/">Hueligan</a>, compressed</dt><dd>36 KB</dd></div>
+                            <div><dt>If you have Hueligan already</dt><dd>12 KB</dd></div>
+                        </dl>
+                    </div>
+                    <div class="code">
+                        <div class="tabs">
+                            <div role="group" aria-label="Show the code for" id="tabs"></div>
+                            <button type="button" data-copy="snippet" aria-label="Copy the code"><svg class="icon"><use href="#copy" /></svg></button>
+                        </div>
+                        <pre tabindex="0" aria-label="Code for this gradient"><code id="snippet"></code></pre>
+                    </div>
+                </section>
+
+                <section class="split">
+                    <div>
+                        <h2>Quick getaway.</h2>
+                        <p>Everything works from the keyboard.</p>
+                    </div>
+                    <ul class="moves">
+                        <li><span><kbd>Tab</kbd></span> Moves between the colors on the bar</li>
+                        <li><span><kbd>←</kbd><kbd>→</kbd></span> Slide a color along</li>
+                        <li><span><kbd>Shift</kbd><kbd>→</kbd></span> Takes bigger steps</li>
+                        <li><span><kbd>Delete</kbd></span> Takes a color away</li>
+                    </ul>
+                </section>
+            </div>
+        </main>
+
+        <footer class="wall foot">
+            <img data-ink src="/src/sign.webp" width="900" height="271" alt="" />
+            <p data-ink><a href="https://github.com/AstroMash/hueligan/blob/main/packages/blendalism/LICENSE">MIT.</a> Technically legal.</p>
+            <p data-ink>Made by <a href="https://github.com/AstroMash">AstroMash</a>.</p>
+        </footer>
+
+        <div id="toast" role="status"></div>
+        <script type="module" src="/src/blendalism.js"></script>
+    </body>
+</html>

@@ -1,3 +1,14 @@
+// The bar, then the picker, so both are in reach at once
+const stack = (host) => `
+    ${host} .blendalism { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 16px; }
+    ${host} .panel { display: contents; }
+    ${host} .panel > * { order: 2; }
+    ${host} .preview, ${host} .track { order: 0; }
+    ${host} .picker { order: 1; justify-self: center; max-width: 100%; margin: -8px 0; }
+    ${host} .css { order: 3; padding: 0; }
+    ${host} .printed .css { margin: 0; padding: 6px; }
+`;
+
 // The --hg- colors are Hueligan's, so its themes work here too
 export const styles = `
 :host {
@@ -160,15 +171,9 @@ button { cursor: pointer; }
 
 [hidden] { display: none !important; }
 
-@container (max-width: 620px) {
-    /* The bar, then the picker, so both are in reach at once */
-    .blendalism { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 16px; }
-    .panel { display: contents; }
-    .panel > * { order: 2; }
-    .preview, .track { order: 0; }
-    .picker { order: 1; justify-self: center; max-width: 100%; margin: -8px 0; }
-    .css { order: 3; padding: 0; }
-}
+/* A small picker leaves room for the panel beside it for longer */
+@container (max-width: 520px) { ${stack(':host')} }
+@container (max-width: 620px) { ${stack(":host(:not([size='small']))")} }
 @media (pointer: coarse) {
     .stop { width: 24px; height: 40px; }
     .box, .button, .swatch, .dial, .preset { height: 40px; }

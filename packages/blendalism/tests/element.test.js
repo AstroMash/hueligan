@@ -1,3 +1,4 @@
+import { ThemeManager } from 'hueligan';
 import { createEditor } from '../src/index.js';
 
 const VALUE = 'linear-gradient(90deg, #FF0000 0%, #00FF00 50%, #0000FF 100%)';
@@ -103,6 +104,22 @@ test('the type decides which settings show', () => {
     expect(shown()).toEqual(['shape', 'x', 'y', 'blend']);
     editor.setGradient({ type: 'conic' });
     expect(shown()).toEqual(['angle', 'x', 'y', 'blend']);
+});
+
+test('has a printed look, which themes made from it get too', () => {
+    const printed = () => [
+        $('.blendalism').classList.contains('printed'),
+        $('hueligan-picker').hasAttribute('data-printed'),
+    ];
+    expect(editor.theme).toBe('wheatpaste');
+    expect($('.blendalism').style.getPropertyValue('--hg-bg')).toBe('#f6f1e5');
+    expect(printed()).toEqual([true, true]);
+    editor.theme = 'light';
+    expect(printed()).toEqual([false, false]);
+    ThemeManager.register('mine', { extends: 'carbon-copy', colors: { bg: '#002233' } });
+    editor.theme = 'mine';
+    expect($('.blendalism').style.getPropertyValue('--hg-bg')).toBe('#002233');
+    expect(printed()).toEqual([true, true]);
 });
 
 test('follows its attributes, and survives being moved', () => {
