@@ -5,6 +5,8 @@ name: Publish
 on:
   push:
     tags: ['hueligan-v*']
+  # Adds a "Run workflow" button, to try again without a new tag
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -18,17 +20,22 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
           package-manager-cache: false
       - name: Check that the tag matches the version
+        if: github.ref_type == 'tag'
         run: test "$GITHUB_REF_NAME" = "hueligan-v$(node -p "require('./packages/hueligan/package.json').version")"
       - run: corepack enable
       - run: npm install --global npm@12
       - run: yarn install --frozen-lockfile
       - run: yarn build
       - run: yarn test
-      - run: npm stage publish --provenance --access public
+      - name: Send it to npm
         working-directory: packages/hueligan
         env:
           # Only needed until npm trusts this workflow, which it can after the first release
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -n "$NPM_TOKEN" ]; then
+            echo '//registry.npmjs.org/:_authToken=${NPM_TOKEN}' >> ~/.npmrc
+          fi
+          npm stage publish --provenance --access public
