@@ -1,6 +1,6 @@
 {
     "name": "blendalism",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "A CSS gradient editor for any page: linear, radial and conic, with the Hueligan color picker built in.",
     "homepage": "https://hueligan.shultz.app/blendalism/",
     "license": "MIT",
@@ -68,7 +68,7 @@
         "prepack": "npm run build"
     },
     "dependencies": {
-        "hueligan": "^1.0.0"
+        "hueligan": "^1.1.0"
     },
     "devDependencies": {
         "@hueligan/huetils": "^1.0.0",

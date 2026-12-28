@@ -4,7 +4,7 @@ A color picker for any web page. It can be a square or a wheel, sit on the page 
 
 **[Try it at hueligan.shultz.app](https://hueligan.shultz.app)**, or see [how to use it](packages/hueligan).
 
-![Two Hueligan pickers side by side, one with a color wheel and one with a color square](docs/hueligan.jpg)
+![The Hueligan logo on a yellow wall, beside a picker with a color wheel and one with a color square](docs/hueligan.jpg)
 
 | Package | What it is | Where it stands |
 | --- | --- | --- |
@@ -25,7 +25,7 @@ yarn dev
 ## Publish a new version
 
 1. Change `version` in `packages/hueligan/package.json` or `packages/blendalism/package.json`, and say what's new in the `CHANGELOG.md` beside it.
-2. On GitHub, make a release with a new tag, such as `hueligan-v1.0.1` or `blendalism-v1.0.1`. The number has to match.
+2. On GitHub, make a release with a new tag, such as `hueligan-v1.1.1` or `blendalism-v1.1.1`. The number has to match.
 3. Once the Publish check has passed, approve the version under Staged Packages on npmjs.com.
 
 ## The original Slicker

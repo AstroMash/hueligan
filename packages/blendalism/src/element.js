@@ -9,10 +9,10 @@ import {
     parseGradient,
 } from './gradient.js';
 import { presets as defaultPresets } from './presets.js';
-import { printedStyles, printPicker } from './printed.js';
+import { printedStyles } from './printed.js';
 import { styles } from './styles.js';
-import { DEFAULT_THEME } from './themes.js';
 
+const DEFAULT_THEME = 'wheatpaste';
 const DEFAULT = 'linear-gradient(90deg, #3F5EFB 0%, #FC466B 100%)';
 
 const BLENDS = {
@@ -249,13 +249,12 @@ export class BlendalismElement extends BaseElement {
         this.#picker.setAttribute('theme', this.theme);
         const variables = ThemeManager.getCSSVariables(this.theme) ?? {};
         const card = this.#find('.blendalism');
-        const printed = variables['--hg-look'] === 'printed';
-        card.classList.toggle('printed', printed);
-        printPicker(this.#picker, printed);
+        const look = ThemeManager.getTheme(this.theme)?.look ?? '';
+        for (const name of ['printed', 'striped']) card.classList.toggle(name, look.includes(name));
         card.removeAttribute('style');
         // Hueligan's sizes are its own, and only its colors and font are wanted here
         for (const [name, value] of Object.entries(variables)) {
-            if (/^--hg-(bg|surface|text|border|focus|font-family)/.test(name)) {
+            if (/^--hg-(bg|surface|text|border|focus|font-family|selected|edge|stripe|accent|shadow)/.test(name)) {
                 card.style.setProperty(name, value);
             }
         }

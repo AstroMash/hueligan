@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0
+
+- Works with Hueligan 1.1.0, and its new themes: Home Kit, Away Kit and Third Kit.
+- Wheatpaste and Carbon Copy are now part of Hueligan, and look the same as before.
+
 ## 1.0.0
 
 The first release.

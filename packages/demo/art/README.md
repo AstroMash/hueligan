@@ -1,6 +1,14 @@
-# The art on Blendalism's page
+# The art on the two pages
 
-Nothing here is needed to build the page. It's what the pictures in `src/` were made from.
+Nothing here is needed to build them. It's what the pictures in `src/` were made from.
+
+## Hueligan
+
+- `hueligan.html` is the logo before it's roughed up. Run `npm run dev`, open `/art/hueligan.html`, and take a picture of each of its four parts. `brush.py` then adds the worn ink and dry brush: `python3 brush.py print.png under.png paint.png stroke.png ../src`
+- `scarf.py` splits a black and white picture of a blank scarf into the crowd and the wool, so `src/scarf.js` can color it and knit in the name. How to run it is at the top.
+- `astromash.html` is "AstroMash" in cut-out letters, for the header.
+
+## Blendalism
 
 - `train.mjs` draws the subway car as an SVG: `node train.mjs > train.svg`
 - `grit.py` prints it in rough ink: `python3 grit.py train.png ../src/train.webp`

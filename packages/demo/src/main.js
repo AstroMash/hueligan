@@ -1,8 +1,9 @@
 import { ThemeManager } from 'hueligan';
 import 'hueligan/element';
 import { hue } from '@hueligan/huetils';
+import { $, download, highlight, make, setUpCopying, title, toFileName } from './page.js';
+import { Scarf } from './scarf.js';
 
-const $ = (id) => document.getElementById(id);
 const root = document.documentElement;
 const picker = $('main');
 
@@ -13,19 +14,13 @@ const options = [
     {
         name: 'mode',
         label: 'Opens',
-        choices: { inline: 'Always there', swatch: 'From a block', input: 'From a field' },
+        choices: { inline: 'Inline', swatch: 'Swatch', input: 'Field' },
     },
-    { name: 'size', label: 'Size', choices: { small: 'Small', medium: 'Medium', large: 'Large' } },
+    { name: 'size', label: 'Size', choices: { small: 'S', medium: 'M', large: 'L' } },
     { name: 'alpha', label: 'Opacity', choices: { '': 'Off', on: 'On' } },
 ];
-const defaults = { shape: 'wheel', mode: 'inline', size: 'medium', alpha: '', theme: 'dark' };
+const defaults = { shape: 'wheel', mode: 'inline', size: 'medium', alpha: '', theme: 'home-kit' };
 const state = { ...defaults, format: 'hex' };
-
-const make = (tag, props = {}, ...children) => {
-    const element = Object.assign(document.createElement(tag), props);
-    element.append(...children);
-    return element;
-};
 
 for (const { name, label, choices } of options) {
     const pills = Object.entries(choices).map(([value, text]) =>
@@ -33,11 +28,11 @@ for (const { name, label, choices } of options) {
             'label',
             { className: 'pill' },
             make('input', { type: 'radio', name, value, checked: value === state[name] }),
-            text
-        )
+            text,
+        ),
     );
     $('options').append(
-        make('fieldset', {}, make('legend', { textContent: label }), make('div', {}, ...pills))
+        make('fieldset', {}, make('legend', { textContent: label }), make('div', {}, ...pills)),
     );
 }
 
@@ -49,9 +44,9 @@ $('options').append(
     make(
         'fieldset',
         {},
-        make('legend', {}, make('label', { htmlFor: 'format', textContent: 'Gives you' })),
-        make('div', {}, format)
-    )
+        make('legend', {}, make('label', { htmlFor: 'format', textContent: 'Output' })),
+        make('div', {}, format),
+    ),
 );
 
 const hints = {
@@ -76,7 +71,8 @@ function set(name, value) {
     const stage = document.querySelector('.stage');
     stage.classList.toggle('large', state.size === 'large' && state.mode === 'inline');
     stage.classList.toggle('tucked', state.mode !== 'inline');
-    for (const button of $('theme-list').children) {
+    $('wearing').textContent = `Wearing ${title(state.theme)}`;
+    for (const button of $('kits').children) {
         button.setAttribute('aria-pressed', button.dataset.theme === state.theme);
     }
     paint();
@@ -101,7 +97,7 @@ const snippets = {
             .map(([name, value]) =>
                 name === 'value'
                     ? '\n    value={color}'
-                    : `\n    ${name}${value === true ? '' : `="${value}"`}`
+                    : `\n    ${name}${value === true ? '' : `="${value}"`}`,
             )
             .join('')}\n    onChange={(picked) =>\n        setColor(picked.value)}\n/>`,
     Vue: (used) =>
@@ -109,7 +105,7 @@ const snippets = {
             .map(([name, value]) =>
                 name === 'value'
                     ? '\n    v-model:value="color"'
-                    : `\n    ${name}${value === true ? '' : `="${value}"`}`
+                    : `\n    ${name}${value === true ? '' : `="${value}"`}`,
             )
             .join('')}\n/>`,
 };
@@ -132,7 +128,7 @@ function showCode(color) {
     if (color.format !== 'hex') used.push(['format', color.format]);
     if (state.alpha) used.push(['alpha', true]);
 
-    $('snippet').textContent = snippets[language](used);
+    $('snippet').replaceChildren(...highlight(snippets[language](used)));
     for (const button of $('tabs').children) {
         button.setAttribute('aria-pressed', button.textContent === language);
     }
@@ -147,7 +143,7 @@ for (const name of formats) {
         'button',
         { type: 'button', title: 'Copy' },
         make('b', { textContent: name.toUpperCase() }),
-        text
+        text,
     );
     button.dataset.copy = text.id;
     $('values').append(button);
@@ -180,7 +176,7 @@ function paint() {
     const other = dark ? white : black;
     root.style.setProperty(
         '--spray',
-        wall.getContrast(other) >= 1.35 ? (dark ? '#fff' : '#111') : dark ? '#111' : '#fff'
+        wall.getContrast(other) >= 1.35 ? (dark ? '#fff' : '#111') : dark ? '#111' : '#fff',
     );
     document.querySelector('meta[name="theme-color"]').content = `rgb(${r}, ${g}, ${b})`;
 
@@ -188,52 +184,60 @@ function paint() {
     showCode(color);
 }
 
-picker.addEventListener('hueligan:input', paint);
-picker.addEventListener('hueligan:change', paint);
+// The one beside the kits is the same picker, seen from further down the page
+const twin = $('fitting');
+for (const [from, to] of [
+    [picker, twin],
+    [twin, picker],
+]) {
+    for (const event of ['hueligan:input', 'hueligan:change']) {
+        from.addEventListener(event, () => {
+            const { hex } = from.getValue();
+            if (to.getValue().hex !== hex) to.setValue(hex);
+            paint();
+        });
+    }
+}
 
 // ---------------------------------------------------------------- the scarf
 
-const svg = (tag, attributes) => {
-    const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
-    for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
-    return element;
-};
+const scarf = new Scarf($('scarf'));
+const getTeam = () => $('words').value.trim();
 
-for (const x of [104, 160, 216, 960, 1016, 1072]) {
-    $('stripes').append(svg('rect', { x: x - 2, y: 0, width: 28, height: 250 }));
+function letter() {
+    const team = getTeam();
+    scarf.set({ text: team });
+    $('scarf').ariaLabel = team
+        ? `A football crowd holding up a knitted scarf that says “${team}”`
+        : 'A football crowd holding up a knitted scarf with no name on it';
 }
-for (let i = 0; i < 15; i++) {
-    const y = 37 + i * 10;
-    const length = 44 + ((i * 7) % 5) * 4;
-    const kind = i % 2 ? 'a' : 'b';
-    $('fringe').append(
-        svg('rect', { x: 72 - length, y, width: length, height: 7.5, rx: 3.5, class: kind }),
-        svg('rect', { x: 1128, y, width: length, height: 7.5, rx: 3.5, class: kind })
-    );
-}
-
+$('words').addEventListener('input', letter);
+$('scarf').addEventListener('click', () => $('words').select());
+$('club').addEventListener('submit', (event) => {
+    event.preventDefault();
+    $('words').blur();
+});
+$('club').addEventListener('click', async ({ target }) => {
+    const what = target.dataset.save;
+    if (what) download(await scarf.save(what), `${toFileName(getTeam())}-${what}.png`);
+});
 for (const part of document.querySelectorAll('[data-part]')) {
-    part.addEventListener('hueligan:input', ({ detail }) =>
-        root.style.setProperty(`--${part.dataset.part}`, detail.hex)
-    );
-    part.addEventListener('hueligan:change', ({ detail }) =>
-        root.style.setProperty(`--${part.dataset.part}`, detail.hex)
-    );
+    for (const event of ['hueligan:input', 'hueligan:change']) {
+        part.addEventListener(event, ({ detail }) =>
+            scarf.set({ [part.dataset.part]: detail.hex }),
+        );
+    }
 }
+letter();
+scarf.load();
 
-// ---------------------------------------------------------------- the themes
+// ---------------------------------------------------------------- the kits
 
 const themes = ThemeManager.getThemeNames();
-$('theme-count').textContent = themes.length;
+$('kit-count').textContent = themes.length;
 for (const name of themes) {
     const vars = ThemeManager.getCSSVariables(name);
-    const text = name.replaceAll('-', ' ');
-    const button = make(
-        'button',
-        { type: 'button' },
-        make('span', { textContent: text[0].toUpperCase() + text.slice(1) }),
-        make('i')
-    );
+    const button = make('button', { type: 'button' }, make('span', {}, title(name)), make('i'));
     button.dataset.theme = name;
     for (const [short, long] of [
         ['bg', 'bg'],
@@ -241,36 +245,32 @@ for (const name of themes) {
         ['line', 'border'],
         ['ring', 'focus-ring'],
         ['raised', 'surface-raised'],
+        ['stripe', 'stripe'],
+        ['accent', 'accent'],
     ]) {
         button.style.setProperty(`--${short}`, vars[`--hg-${long}`]);
     }
-    button.addEventListener('click', () => {
-        set('theme', name);
-        say(`${text[0].toUpperCase() + text.slice(1)} is on every picker`);
-    });
-    $('theme-list').append(button);
+    button.classList.toggle('striped', !!vars['--hg-stripe']);
+    button.addEventListener('click', () => set('theme', name));
+    $('kits').append(button);
 }
+$('own').replaceChildren(
+    ...highlight(`import { ThemeManager } from 'hueligan';
 
-// ---------------------------------------------------------------- copying
+ThemeManager.register('sunday-league', {
+    extends: 'home-kit',
+    colors: {
+        bg: '#0b3d2e',
+        selected: '#ff6b35',
+        stripe: '#ff6b35',
+    },
+});`),
+);
 
-let timer;
-function say(text) {
-    $('toast').textContent = text;
-    $('toast').classList.add('on');
-    clearTimeout(timer);
-    timer = setTimeout(() => $('toast').classList.remove('on'), 1800);
-}
-
-document.addEventListener('click', async (event) => {
-    const button = event.target.closest('[data-copy]');
-    if (!button) return;
-    const text = $(button.dataset.copy).textContent;
-    try {
-        await navigator.clipboard.writeText(text);
-        say(button.dataset.copy === 'snippet' ? 'Copied the code' : `Copied ${text}`);
-    } catch {
-        say("Couldn't copy. Select it and press Ctrl+C.");
-    }
-});
+setUpCopying((id) =>
+    id === 'snippet' || id === 'install'
+        ? 'Copied. Up the Hues.'
+        : 'Color copied. Consider it yours.',
+);
 
 set('mode', 'inline');

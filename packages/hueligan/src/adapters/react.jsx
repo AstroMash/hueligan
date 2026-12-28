@@ -46,7 +46,7 @@ import { createPicker } from '../factory.js';
 export const HueliganPicker = forwardRef(function HueliganPicker(
     {
         value = '#2563eb',
-        theme = 'dark',
+        theme = 'home-kit',
         format = 'hex',
         mode = 'inline',
         attach,

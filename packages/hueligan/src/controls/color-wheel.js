@@ -87,6 +87,8 @@ export class ColorWheel {
             resizeTimeout = setTimeout(() => {
                 if (!this.isDragging) {
                     requestAnimationFrame(() => {
+                        // The picker may have been taken away while this waited
+                        if (!this.canvas) return;
                         this.setupCanvas();
                         this.generateColorWheel(() => {
                             this.render();

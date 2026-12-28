@@ -91,7 +91,7 @@ describe('Framework Wrappers', () => {
             const VueComponent = module.HueliganPickerVue3;
 
             expect(VueComponent.props.value.default).toBe('#2563eb');
-            expect(VueComponent.props.theme.default).toBe('dark');
+            expect(VueComponent.props.theme.default).toBe('home-kit');
             expect(VueComponent.props.format.default).toBe('hex');
             expect(VueComponent.props.size.default).toBe('medium');
             expect(VueComponent.props.alpha.default).toBe(false);
@@ -103,7 +103,7 @@ describe('Framework Wrappers', () => {
             const VueComponent = module.HueliganPickerVue2;
 
             expect(VueComponent.props.value.default).toBe('#2563eb');
-            expect(VueComponent.props.theme.default).toBe('dark');
+            expect(VueComponent.props.theme.default).toBe('home-kit');
             expect(VueComponent.props.format.default).toBe('hex');
             expect(VueComponent.props.size.default).toBe('medium');
             expect(VueComponent.props.alpha.default).toBe(false);

@@ -1,0 +1,54 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Hueligan's logo, before it's roughed up</title>
+<style>
+    @import '@fontsource-variable/archivo/wdth.css';
+    @import '@fontsource/sedgwick-ave-display/latin-400.css';
+    body {
+        margin: 0;
+        background: #fff;
+    }
+    /* "Hooligan" in print, with the oo painted over */
+    .logo {
+        position: relative;
+        width: 2500px;
+        height: 1100px;
+        font: 900 690px/1 'Archivo Variable';
+        font-stretch: 66%;
+        letter-spacing: -0.035em;
+        white-space: nowrap;
+    }
+    .logo > * {
+        position: absolute;
+        top: 130px;
+        left: 130px;
+        transform: rotate(-4deg);
+        transform-origin: 900px 400px;
+    }
+    .print b,
+    .under i {
+        visibility: hidden;
+    }
+    b,
+    i {
+        font: inherit;
+        font-stretch: inherit;
+    }
+    .paint {
+        top: 112px !important;
+        left: 420px !important;
+        font: 400 830px/1 'Sedgwick Ave Display';
+        letter-spacing: -0.02em;
+        transform: rotate(-9deg) !important;
+        transform-origin: center !important;
+        -webkit-text-stroke: 10px #000;
+    }
+</style>
+<div class="logo" id="print"><div class="print">H<b>oo</b>ligan</div></div>
+<div class="logo" id="under"><div class="under"><i>H</i>oo<i>ligan</i></div></div>
+<div class="logo" id="paint"><div class="paint">ue</div></div>
+<div class="logo" id="stroke">
+    <svg viewBox="0 0 2500 1100" width="2500" style="top: 0; left: 0; transform: none">
+        <path transform="translate(60 135) rotate(-4 1200 800) scale(1.12 1)" d="M640 812C980 742 1420 716 1880 742C1900 760 1888 782 1862 788C1440 770 1000 800 700 862C650 866 610 836 640 812Z" />
+    </svg>
+</div>

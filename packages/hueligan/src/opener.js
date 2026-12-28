@@ -1,4 +1,5 @@
 import { createElement, getDocument, getWindow } from './utils/dom.js';
+import { ThemeManager } from './themes/theme-manager.js';
 import { ColorUtils, readColor } from './utils/color.js';
 
 const GAP = 8; // Between the picker and what opened it, and around the edge of the window
@@ -57,7 +58,7 @@ export class Opener {
     makeTrigger(mode) {
         this.trigger = createElement('div');
         this.trigger.className = `hueligan-trigger hueligan-trigger--${mode}`;
-        this.trigger.setAttribute('data-hueligan-theme', this.core.theme);
+        ThemeManager.mark(this.trigger, this.core.theme);
 
         this.button = createElement('button');
         this.button.type = 'button';
@@ -224,7 +225,7 @@ export class Opener {
     }
 
     setTheme(theme) {
-        if (!this.attached) this.trigger.setAttribute('data-hueligan-theme', theme);
+        if (!this.attached) ThemeManager.mark(this.trigger, theme);
     }
 
     setDisabled(disabled) {

@@ -1,20 +1,10 @@
 import { formatGradient } from 'blendalism';
 import { ThemeManager } from 'hueligan';
 import { setInk } from './ink.js';
+import { $, download, highlight, make, setUpCopying, title, toFileName } from './page.js';
 import { Train } from './train.js';
 
-const $ = (id) => document.getElementById(id);
 const editor = $('editor');
-
-const make = (tag, props = {}, ...children) => {
-    const element = Object.assign(document.createElement(tag), props);
-    element.append(...children);
-    return element;
-};
-const title = (name) => {
-    const text = name.replaceAll('-', ' ');
-    return text[0].toUpperCase() + text.slice(1);
-};
 
 // ---------------------------------------------------------------- the train
 
@@ -47,13 +37,7 @@ $('spray').addEventListener('click', async ({ target }) => {
     if (!what) return;
     clearTimeout(pause);
     write();
-    const name = getWords()
-        .toLowerCase()
-        .replace(/[^\p{L}\p{N}]+/gu, '-')
-        .replace(/^-|-$/g, '');
-    const url = URL.createObjectURL(await train.save(what));
-    make('a', { href: url, download: `${name || 'blank'}-${what}.png` }).click();
-    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    download(await train.save(what), `${toFileName(getWords())}-${what}.png`);
 });
 
 // ---------------------------------------------------------------- the four ways to blend
@@ -135,23 +119,6 @@ for (const name of Object.keys(snippets)) {
     $('tabs').append(button);
 }
 
-const tokens =
-    /(?<string>'[^']*'|"[^"]*")|(?<tag><\/?[\w-]+|\/?(?<!=)>)|\b(?<word>import|from|const)\b/g;
-
-function highlight(code) {
-    return code.split('\n').map((text, i, all) => {
-        const line = make('span', { className: 'line' });
-        let end = 0;
-        for (const match of text.matchAll(tokens)) {
-            const [kind] = Object.entries(match.groups).find(([, found]) => found);
-            line.append(text.slice(end, match.index), make('span', { className: kind }, match[0]));
-            end = match.index + match[0].length;
-        }
-        line.append(text.slice(end) + (i < all.length - 1 ? '\n' : ''));
-        return line;
-    });
-}
-
 // ---------------------------------------------------------------- painting the page
 
 const walls = document.querySelectorAll('.wall');
@@ -189,7 +156,7 @@ train.load();
 
 // ---------------------------------------------------------------- the options
 
-// Its own two first, then Hueligan's
+// Its own two first, then the rest of Hueligan's
 const themes = new Set([editor.theme, 'carbon-copy', ...ThemeManager.getThemeNames()]);
 for (const name of themes) {
     $('theme').append(make('option', { value: name, textContent: title(name) }));
@@ -205,24 +172,4 @@ $('dress').addEventListener('change', ({ target }) =>
 );
 $('dress').addEventListener('submit', (event) => event.preventDefault());
 
-// ---------------------------------------------------------------- copying
-
-let timer;
-function say(text) {
-    $('toast').textContent = text;
-    $('toast').classList.add('on');
-    clearTimeout(timer);
-    timer = setTimeout(() => $('toast').classList.remove('on'), 1800);
-}
-
-document.addEventListener('click', async (event) => {
-    const button = event.target.closest('[data-copy]');
-    if (!button) return;
-    const text = $(button.dataset.copy).textContent;
-    try {
-        await navigator.clipboard.writeText(text);
-        say('Evidence copied.');
-    } catch {
-        say('Couldn’t copy. Select it and press Ctrl+C.');
-    }
-});
+setUpCopying(() => 'Evidence copied.');

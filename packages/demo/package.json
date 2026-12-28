@@ -13,7 +13,7 @@
         "@fontsource-variable/spline-sans-mono": "^5.0.0",
         "@fontsource/sedgwick-ave-display": "^5.0.0",
         "@hueligan/huetils": "^1.0.0",
-        "blendalism": "^1.0.0",
-        "hueligan": "^1.0.0"
+        "blendalism": "^1.1.0",
+        "hueligan": "^1.1.0"
     }
 }

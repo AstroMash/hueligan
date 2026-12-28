@@ -1,0 +1,57 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>AstroMash, cut out of other people's headlines</title>
+<!-- Not needed by the site, so install them first: npm install --no-save @fontsource/{alfa-slab-one,anton,bowlby-one,rye,special-elite,new-rocker,saira-stencil-one} -->
+<style>
+    @import '@fontsource/alfa-slab-one';
+    @import '@fontsource/anton';
+    @import '@fontsource/bowlby-one';
+    @import '@fontsource/rye';
+    @import '@fontsource/special-elite';
+    @import '@fontsource/new-rocker';
+    @import '@fontsource/saira-stencil-one';
+    body {
+        margin: 0;
+        background: transparent;
+    }
+    #name {
+        display: flex;
+        align-items: center;
+        width: max-content;
+        padding: 60px 40px;
+        filter: url(#torn);
+    }
+    #name span {
+        display: grid;
+        place-items: center;
+        height: calc(var(--h) * 1px);
+        margin: 0 -5px;
+        padding: 0 calc(var(--p, 16) * 1px);
+        transform: translateY(calc(var(--y, 0) * 1px)) rotate(calc(var(--r) * 1deg));
+        font: 400 calc(var(--s) * 1px) / 1 var(--f);
+        background: #f7efe2;
+        color: #0d0c0c;
+        clip-path: var(--c, polygon(2% 0, 100% 3%, 97% 100%, 0 97%));
+    }
+    #name .k {
+        background: #0d0c0c;
+        color: #f7efe2;
+    }
+</style>
+<svg width="0" height="0" style="position: absolute">
+    <filter id="torn" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="3" seed="4" />
+        <feDisplacementMap in="SourceGraphic" scale="6" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+</svg>
+<div id="name">
+    <span class="k" style="--f: 'Alfa Slab One'; --s: 190; --h: 214; --r: -5">A</span>
+    <span style="--f: Anton; --s: 150; --h: 178; --r: 4; --y: 16; --c: polygon(0 4%, 96% 0, 100% 95%, 5% 100%)">S</span>
+    <span class="k" style="--f: 'Special Elite'; --s: 190; --h: 190; --r: -3; --y: -10; --p: 20">t</span>
+    <span style="--f: Rye; --s: 150; --h: 176; --r: 6; --y: 14">R</span>
+    <span class="k" style="--f: 'Bowlby One'; --s: 130; --h: 160; --r: -6; --y: 4; --c: polygon(4% 5%, 100% 0, 96% 96%, 0 100%)">o</span>
+    <span style="--f: 'Saira Stencil One'; --s: 200; --h: 216; --r: 3; --y: -6">M</span>
+    <span class="k" style="--f: Anton; --s: 160; --h: 186; --r: -4; --y: 12; --p: 20">a</span>
+    <span style="--f: 'New Rocker'; --s: 170; --h: 180; --r: 5; --y: -4; --p: 20">S</span>
+    <span class="k" style="--f: 'Alfa Slab One'; --s: 160; --h: 192; --r: -3; --y: 8">h</span>
+</div>

@@ -777,3 +777,181 @@
     white-space: nowrap;
     border: 0;
 }
+
+// The look of the kits, Wheatpaste and Carbon Copy: heavy lines, square corners and a shadow
+// with no blur. Something that wraps a picker can set the --hg-edge-width and --hg-stripe-display
+// variables to have it go without its frame.
+.hueligan-container[data-hueligan-look~='printed'] {
+    --numbers: var(
+        --hg-font-numbers,
+        'Spline Sans Mono Variable',
+        'Spline Sans Mono',
+        ui-monospace,
+        Consolas,
+        monospace
+    );
+    border: var(--hg-edge-width, 2px) solid var(--hg-edge, var(--hg-border));
+
+    .hueligan-square,
+    .hueligan-slider,
+    .hueligan-preview,
+    .brightness-canvas {
+        box-shadow: 0 0 0 1.5px var(--hg-border);
+    }
+
+    .hueligan-thumb {
+        box-shadow: 0 0 0 1.5px #100f0d;
+    }
+
+    .hueligan-input-controls {
+        background: none;
+        overflow: visible;
+    }
+
+    .hueligan-input-controls-tab-headers {
+        background: none;
+        border: 0;
+
+        button[data-tab] {
+            border-radius: var(--hg-radius-sm);
+            color: var(--hg-text);
+            font-size: max(13px, calc(var(--hg-wheel-size) * 0.056));
+            font-weight: 700;
+            transition: none;
+
+            &:hover {
+                background: var(--hg-surface-raised);
+            }
+
+            &:focus {
+                outline: none;
+            }
+
+            &:focus-visible {
+                outline: 2px solid var(--hg-focus-ring);
+                outline-offset: 2px;
+                z-index: 1;
+            }
+
+            &.selected {
+                background: var(--hg-selected, var(--hg-text));
+                color: var(--hg-selected-text, var(--hg-bg));
+
+                &::after {
+                    content: none;
+                }
+            }
+        }
+    }
+
+    .hueligan-input-controls-tabs {
+        padding: 6px 0 0;
+        background: none;
+    }
+
+    .hueligan-input-controls-tab.selected {
+        gap: 6px;
+    }
+
+    .hueligan-alpha-input:not(.hueligan-hidden) {
+        margin-top: 6px;
+    }
+
+    .range-input-control,
+    .text-input-control {
+        background: var(--hg-surface);
+        border-width: 1.5px;
+
+        &:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        &--focused {
+            box-shadow: none;
+        }
+    }
+
+    // The bar fills what's between the name and the number
+    .range-input-details-block {
+        justify-content: start;
+        padding: 0 44px 0 34px;
+    }
+
+    .range-input-progress {
+        position: static;
+        flex: none;
+        height: 56%;
+        background: var(--hg-surface-raised);
+        opacity: 1;
+    }
+
+    .range-input-label,
+    .text-input-label,
+    .range-input-value,
+    .text-input-value,
+    input {
+        font-size: max(13px, calc(var(--hg-wheel-size) * 0.056));
+        font-weight: 700;
+    }
+
+    .range-input-label {
+        position: absolute;
+        left: 10px;
+    }
+
+    .range-input-value {
+        position: absolute;
+        right: 10px;
+    }
+
+    .range-input-value,
+    .text-input-value,
+    input {
+        font-family: var(--numbers);
+        font-weight: 600;
+    }
+}
+
+// A shirt's stripe across the top, with three cuts in it
+.hueligan-container[data-hueligan-look~='striped'] {
+    &::before {
+        content: '';
+        display: var(--hg-stripe-display, block);
+        height: calc(var(--hg-wheel-size) * 0.045);
+        margin: calc(var(--hg-spacing) * -0.45) calc(var(--hg-spacing) * -0.45)
+            calc(var(--hg-spacing) * 0.7);
+        background: linear-gradient(
+            120deg,
+            var(--hg-stripe) calc(100% - 54px),
+            transparent 0 calc(100% - 49px),
+            var(--hg-stripe) 0 calc(100% - 38px),
+            transparent 0 calc(100% - 33px),
+            var(--hg-stripe) 0 calc(100% - 22px),
+            transparent 0 calc(100% - 17px),
+            var(--hg-accent) 0 calc(100% - 6px),
+            transparent 0
+        );
+    }
+
+    .hueligan-input-controls-tab-headers {
+        border: 1.5px solid var(--hg-border);
+        border-radius: var(--hg-radius-sm);
+
+        button[data-tab] {
+            border-radius: 0;
+        }
+    }
+
+    .range-input-progress {
+        height: 100%;
+    }
+
+    .range-input-value,
+    .text-input-value {
+        font-size: max(14px, calc(var(--hg-wheel-size) * 0.065));
+        font-stretch: 78%;
+        font-variant-numeric: tabular-nums;
+        font-weight: 750;
+    }
+}

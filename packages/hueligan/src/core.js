@@ -1,7 +1,7 @@
 import { hueliganStyles, injectStyles } from './themes/runtime-styles.js';
 import { isValidHTMLElement, getDocument } from './utils/dom.js';
 import { ThemeManager } from './themes/theme-manager.js';
-import { registerDefaultThemes } from './themes/default-themes.js';
+import { DEFAULT_THEME, registerDefaultThemes } from './themes/default-themes.js';
 import { ColorUtils, readColor } from './utils/color.js';
 import { canLoadArea, getArea, loadArea } from './areas/registry.js';
 import './areas/wheel.js';
@@ -27,7 +27,7 @@ export class HueliganCore {
         );
 
         this.value = options.value || '#2563eb';
-        this.theme = options.theme || 'dark';
+        this.theme = options.theme || DEFAULT_THEME;
         this.format = options.format || 'hex';
         this.size = options.size || 'medium';
         this.shape = this.checkShape(options.shape);
@@ -225,8 +225,6 @@ export class HueliganCore {
         const root = this.container.getRootNode();
         injectStyles(root instanceof ShadowRoot ? root : getDocument(), hueliganStyles);
 
-        // Use namespaced theme attribute for Factory mode
-        const themeAttribute = `data-hueligan-theme="${this.theme}"`;
         // Theme selector UI only in Factory mode, never in slot mode
         const themeUI =
             this.showThemeSelector && !this.isSlotMode
@@ -234,6 +232,8 @@ export class HueliganCore {
             <div class="hueligan-theme-selector">
                 <button class="hueligan-theme-button" title="Choose theme">🎨</button>
                 <div class="hueligan-theme-dropdown">
+                    <div class="hueligan-theme-option" data-theme="home-kit">⚽ Home Kit</div>
+                    <div class="hueligan-theme-option" data-theme="away-kit">🧣 Away Kit</div>
                     <div class="hueligan-theme-option" data-theme="dark">🌙 Dark</div>
                     <div class="hueligan-theme-option" data-theme="light">☀️ Light</div>
                     <div class="hueligan-theme-option" data-theme="ocean">🌊 Ocean</div>
@@ -245,7 +245,7 @@ export class HueliganCore {
                 : '';
 
         const template = `
-            <div class="hueligan-container" ${themeAttribute}>
+            <div class="hueligan-container">
                 <div class="hueligan-controls">
                     <div class="hueligan-controls-group"></div>
                     <div class="hueligan-input-controls">
@@ -265,6 +265,7 @@ export class HueliganCore {
 
         this.container.innerHTML = template;
         this.root = this.container.querySelector('.hueligan-container');
+        ThemeManager.mark(this.root, this.theme);
         this.areaContainer = this.root.querySelector('.hueligan-controls-group');
     }
 
@@ -663,6 +664,8 @@ export class HueliganCore {
 
                     // Update button icon
                     const themes = {
+                        'home-kit': '⚽',
+                        'away-kit': '🧣',
                         dark: '🌙',
                         light: '☀️',
                         ocean: '🌊',
@@ -995,7 +998,7 @@ export class HueliganCore {
         const available =
             ThemeManager && ThemeManager.getThemeNames ? ThemeManager.getThemeNames() : [];
         if (!available.includes(theme)) {
-            this.theme = 'dark';
+            this.theme = DEFAULT_THEME;
         } else {
             this.theme = theme;
         }
@@ -1010,7 +1013,7 @@ export class HueliganCore {
         } else {
             // In Factory mode, update the namespaced data attribute
             if (this.root) {
-                this.root.setAttribute('data-hueligan-theme', this.theme);
+                ThemeManager.mark(this.root, this.theme);
             }
         }
     }

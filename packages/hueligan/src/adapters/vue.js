@@ -8,7 +8,7 @@ export const HueliganPickerVue3 = {
     name: 'HueliganPicker',
     props: {
         value: { type: String, default: '#2563eb' },
-        theme: { type: String, default: 'dark' },
+        theme: { type: String, default: 'home-kit' },
         format: { type: String, default: 'hex' },
         mode: { type: String, default: 'inline' },
         attach: { type: [String, Object], default: null },
@@ -127,7 +127,7 @@ export const HueliganPickerVue2 = {
     name: 'HueliganPicker',
     props: {
         value: { type: String, default: '#2563eb' },
-        theme: { type: String, default: 'dark' },
+        theme: { type: String, default: 'home-kit' },
         format: { type: String, default: 'hex' },
         mode: { type: String, default: 'inline' },
         attach: { type: [String, Object], default: null },

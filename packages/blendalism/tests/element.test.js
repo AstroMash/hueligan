@@ -109,7 +109,7 @@ test('the type decides which settings show', () => {
 test('has a printed look, which themes made from it get too', () => {
     const printed = () => [
         $('.blendalism').classList.contains('printed'),
-        $('hueligan-picker').hasAttribute('data-printed'),
+        $('hueligan-picker').shadowRoot.querySelector('[data-hueligan-look]') !== null,
     ];
     expect(editor.theme).toBe('wheatpaste');
     expect($('.blendalism').style.getPropertyValue('--hg-bg')).toBe('#f6f1e5');

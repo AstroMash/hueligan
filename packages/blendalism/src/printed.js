@@ -1,12 +1,27 @@
-// The look of Wheatpaste and Carbon Copy: paper, heavy ink, and shadows with no blur
+// The editor's half of Hueligan's printed look: heavy ink, square corners, and shadows with no blur
 
 const MONO = "'Spline Sans Mono Variable', 'Spline Sans Mono', ui-monospace, Consolas, monospace";
 
 export const printedStyles = `
 .printed {
-    border: 2px solid var(--hg-border);
+    --edge: var(--hg-edge, var(--hg-border));
+    --selected: var(--hg-selected, var(--hg-text));
+    --on-selected: var(--hg-selected-text, var(--hg-bg));
+    border: 2px solid var(--edge);
     border-radius: 3px;
-    box-shadow: 5px 5px 0 var(--hg-border);
+    box-shadow: var(--hg-shadow);
+}
+/* The picker is part of the card, so it goes without a frame */
+.printed hueligan-picker { --hg-edge-width: 0px; --hg-stripe-display: none; }
+
+/* A shirt's stripe, as on the picker */
+.striped::before {
+    content: '';
+    grid-column: 1 / -1;
+    order: -1;
+    height: 10px;
+    margin: 0 4px 4px;
+    background: linear-gradient(120deg, var(--hg-stripe) calc(100% - 54px), transparent 0 calc(100% - 49px), var(--hg-stripe) 0 calc(100% - 38px), transparent 0 calc(100% - 33px), var(--hg-stripe) 0 calc(100% - 22px), transparent 0 calc(100% - 17px), var(--hg-accent) 0 calc(100% - 6px), transparent 0);
 }
 .printed :is(.box, .button, .dial, .swatch, .preset) { border-width: 1.5px; }
 .printed :is(.box, .button, .swatch, .preset, .stop, .preview, .track .paint) { border-radius: 3px; }
@@ -22,16 +37,16 @@ export const printedStyles = `
 .printed .types { padding: 0; border: 1.5px solid var(--hg-border); border-radius: 3px; overflow: hidden; }
 .printed .types label { padding: 6px 0; border-radius: 0; color: var(--hg-text); }
 .printed .types label + label { border-left: 1.5px solid var(--hg-border); }
-.printed .types label:has(:checked) { background: var(--hg-text); box-shadow: none; color: var(--hg-bg); }
-.printed .types label:has(:focus-visible) { outline-color: var(--hg-bg); outline-offset: -5px; }
+.printed .types label:has(:checked) { background: var(--selected); box-shadow: none; color: var(--on-selected); }
+.printed .types label:has(:focus-visible) { outline-color: var(--on-selected); outline-offset: -5px; }
 .printed .types label:has(:focus-visible):not(:has(:checked)) { outline-color: var(--hg-text); }
 
 .printed :is(.button, .preset) {
-    box-shadow: 2px 2px 0 var(--hg-border);
+    box-shadow: 2px 2px 0 var(--edge);
     transition: transform 80ms, box-shadow 80ms;
 }
 .printed .button:hover { background: var(--hg-surface); border-color: var(--hg-border); }
-.printed :is(.button, .preset):hover:enabled { box-shadow: 3px 3px 0 var(--hg-border); transform: translate(-1px, -1px); }
+.printed :is(.button, .preset):hover:enabled { box-shadow: 3px 3px 0 var(--edge); transform: translate(-1px, -1px); }
 .printed :is(.button, .preset):active:enabled { box-shadow: none; transform: translate(2px, 2px); }
 
 /* What it's all for, so it stands out */
@@ -56,72 +71,3 @@ export const printedStyles = `
     .printed .button.button, .printed .preset.preset { transform: none; transition: none; }
 }
 `;
-
-// The picker's own fields are in its shadow root, where the styles above don't reach
-const pickerStyles = `
-:host([data-printed]) {
-    .hueligan-square, .hueligan-slider, .hueligan-preview, .brightness-canvas { box-shadow: 0 0 0 1.5px var(--hg-border); }
-    .hueligan-thumb { box-shadow: 0 0 0 1.5px #100f0d; }
-
-    .hueligan-input-controls { background: none; overflow: visible; }
-    .hueligan-input-controls-tab-headers { background: none; border: 0; }
-    .hueligan-input-controls-tabs { padding: 6px 0 0; background: none; }
-    .hueligan-input-controls-tab.selected { gap: 6px; }
-    .hueligan-input-controls-tab-headers button[data-tab] {
-        border-radius: 3px;
-        color: var(--hg-text);
-        font-size: max(13px, calc(var(--hg-wheel-size) * .056));
-        font-weight: 700;
-        transition: none;
-        &:hover { background: var(--hg-surface-raised); }
-        &:focus { outline: none; }
-        &:focus-visible { outline: 2px solid var(--hg-focus-ring); outline-offset: 2px; }
-        &.selected { background: var(--hg-text); color: var(--hg-bg); }
-        &.selected::after { content: none; }
-    }
-
-    .range-input-control, .text-input-control {
-        background: var(--hg-surface);
-        border-width: 1.5px;
-        &:hover { transform: none; box-shadow: none; }
-    }
-    .hueligan-alpha-input:not(.hueligan-hidden) { margin-top: 6px; }
-    .range-input-control--focused, .text-input-control--focused { box-shadow: none; }
-
-    /* The bar fills what's between the name and the number */
-    .range-input-details-block { justify-content: start; padding: 0 44px 0 34px; }
-    .range-input-progress {
-        position: static;
-        flex: none;
-        height: 56%;
-        background: var(--hg-surface-raised);
-        opacity: 1;
-    }
-    .range-input-label { position: absolute; left: 10px; }
-    .range-input-value { position: absolute; right: 10px; }
-    .range-input-label, .text-input-label { font-weight: 700; }
-    .range-input-value, .text-input-value { font-family: ${MONO}; font-weight: 600; }
-    .range-input-label, .text-input-label, .range-input-value, .text-input-value, input {
-        font-size: max(13px, calc(var(--hg-wheel-size) * .056));
-    }
-}
-`;
-
-let sheet;
-
-/**
- * Gives the picker the printed look, or takes it away.
- * @param {HTMLElement} picker
- * @param {boolean} on
- */
-export function printPicker(picker, on) {
-    picker.toggleAttribute('data-printed', on);
-    // An adopted sheet stays when the picker rebuilds itself, as it does after being moved
-    const root = picker.shadowRoot;
-    if (!on || !root?.adoptedStyleSheets) return;
-    if (!sheet) {
-        sheet = new CSSStyleSheet();
-        sheet.replaceSync(pickerStyles);
-    }
-    if (!root.adoptedStyleSheets.includes(sheet)) root.adoptedStyleSheets.push(sheet);
-}

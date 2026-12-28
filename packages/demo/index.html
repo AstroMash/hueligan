@@ -12,147 +12,221 @@
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://hueligan.shultz.app/" />
         <meta property="og:title" content="Hueligan color picker" />
-        <meta property="og:description" content="A color picker for any web page. Go on, paint the wall." />
+        <meta property="og:description" content="A color picker for any web page. Pick a fight." />
         <meta property="og:image" content="https://hueligan.shultz.app/share.jpg" />
-        <meta property="og:image:alt" content="A yellow wall that says Hueligan, with a color picker on it" />
+        <meta
+            property="og:image:alt"
+            content="Hueligan, with the UE painted over the OO in Hooligan, beside a color picker"
+        />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="theme-color" content="#ffcb05" />
         <link rel="icon" href="/icon.svg" />
         <link rel="stylesheet" href="/src/style.css" />
+        <link rel="stylesheet" href="/src/hueligan.css" />
     </head>
     <body>
+        <svg class="icons" aria-hidden="true">
+            <symbol id="copy" viewBox="0 0 24 24"><path d="M8 8V3h13v13h-5M3 8h13v13H3z" /></symbol>
+        </svg>
         <main>
-            <section class="wall" id="top">
-                <h1 aria-label="Hueligan">
-                    <span aria-hidden="true">H<span class="oo">oo<span class="ue">ue</span></span>ligan</span>
-                </h1>
-
-                <div class="play">
+            <section class="wall">
+                <header class="top">
+                    <a class="maker" href="https://github.com/AstroMash">
+                        <img src="/src/ball.webp" width="460" height="496" alt="" />
+                        <img
+                            class="name"
+                            src="/src/cutouts.webp"
+                            width="900"
+                            height="166"
+                            alt="AstroMash"
+                        />
+                    </a>
+                    <nav>
+                        <a
+                            href="https://github.com/AstroMash/hueligan/tree/main/packages/hueligan#readme"
+                            >Docs</a
+                        >
+                        <a href="https://github.com/AstroMash/hueligan"
+                            >GitHub <span aria-hidden="true">↗</span></a
+                        >
+                    </nav>
+                </header>
+                <hr />
+                <div class="hero">
                     <div class="pitch">
-                        <p class="lede">A color picker for any web page. Go on, paint the wall.</p>
-                        <p class="get">
+                        <h1 class="logo" aria-label="Hueligan">
+                            <i class="under"></i><i class="print"></i><i class="stroke"></i
+                            ><i class="paint"></i>
+                        </h1>
+                        <p class="slogan">Pick a fight.</p>
+                        <p class="lede">A color picker for the web.</p>
+                        <p class="install">
                             <code id="install">npm install hueligan</code>
-                            <button type="button" data-copy="install">Copy</button>
-                            <a href="https://www.npmjs.com/package/hueligan">npm</a>
-                            <a href="https://github.com/AstroMash/hueligan/tree/main/packages/hueligan">GitHub</a>
+                            <button type="button" data-copy="install" aria-label="Copy">
+                                <svg class="icon"><use href="#copy" /></svg>
+                            </button>
                         </p>
-                        <form id="options" aria-label="Picker options"></form>
                     </div>
-
                     <div class="stage">
-                        <hueligan-picker id="main" value="#FFCB05" shape="wheel"></hueligan-picker>
+                        <hueligan-picker id="main" value="#FFCB05"></hueligan-picker>
                         <p id="hint" hidden></p>
                     </div>
-
-                    <div class="code">
-                        <div class="tabs" role="group" aria-label="Show the code for" id="tabs"></div>
-                        <pre tabindex="0" aria-label="Code for this picker"><code id="snippet"></code></pre>
-                        <button type="button" class="copy" data-copy="snippet">Copy the code</button>
-                    </div>
+                    <form id="options" aria-label="Picker options"></form>
                 </div>
-
                 <div class="values" id="values" role="group" aria-label="Copy the color"></div>
             </section>
 
-            <section class="band open" id="open">
-                <div class="head">
-                    <h2>It opens from whatever you’ve got</h2>
-                    <p>Three pickers are hiding here. Each one paints a different part of the scarf.</p>
+            <section class="yard">
+                <div class="signpost">
+                    <h2>Show your colors.</h2>
+                    <p class="tag">01 / Live demo</p>
                 </div>
+                <form class="spray" id="club">
+                    <label for="words">Your team</label>
+                    <input
+                        id="words"
+                        maxlength="16"
+                        value="Hueligans"
+                        autocomplete="off"
+                        spellcheck="false"
+                        enterkeyhint="done"
+                    />
+                    <button type="button" class="main" data-save="picture">Save the picture</button>
+                    <button type="button" data-save="scarf">Save just the scarf</button>
+                </form>
+                <canvas id="scarf" width="2000" height="833" role="img"></canvas>
+            </section>
 
-                <svg class="scarf" viewBox="0 22 1200 210" role="img" aria-label="A knitted football scarf that says Hueligans">
-                    <defs>
-                        <pattern id="knit" width="10" height="9" patternUnits="userSpaceOnUse">
-                            <path d="M0 1 5 6 10 1" fill="none" stroke="#000" stroke-opacity=".17" stroke-width="1.6" />
-                            <path d="M0 3.4 5 8.4 10 3.4" fill="none" stroke="#fff" stroke-opacity=".13" stroke-width="1.2" />
-                        </pattern>
-                        <linearGradient id="fold" x2="0" y2="1">
-                            <stop stop-color="#fff" stop-opacity=".2" />
-                            <stop offset=".25" stop-color="#fff" stop-opacity="0" />
-                            <stop offset=".75" stop-opacity="0" />
-                            <stop offset="1" stop-opacity=".28" />
-                        </linearGradient>
-                        <clipPath id="cloth"><path d="M70 34Q600 74 1130 34V186Q600 226 70 186Z" /></clipPath>
-                        <path id="line" d="M70 163Q600 203 1130 163" />
-                    </defs>
-                    <path class="shade" d="M70 46Q600 86 1130 46V198Q600 238 70 198Z" />
-                    <g id="fringe"></g>
-                    <g clip-path="url(#cloth)">
-                        <rect class="knit-base" width="1200" height="250" />
-                        <g id="stripes"></g>
-                    </g>
-                    <text class="letters" text-anchor="middle"><textPath href="#line" startOffset="50%" textLength="620" lengthAdjust="spacingAndGlyphs">HUELIGANS</textPath></text>
-                    <g clip-path="url(#cloth)">
-                        <rect width="1200" height="250" fill="url(#knit)" />
-                        <rect width="1200" height="250" fill="url(#fold)" />
-                    </g>
-                </svg>
-
-                <div class="ways">
+            <div class="night">
+                <section class="ways" aria-label="Three ways to open it">
                     <article>
-                        <h3>A color block</h3>
-                        <hueligan-picker id="stripe" mode="swatch" shape="square" value="#111111" data-part="stripe" aria-label="Stripes"></hueligan-picker>
-                        <p>Paints the stripes. Good for a settings page or a toolbar.</p>
+                        <h2>Stripes</h2>
+                        <hueligan-picker
+                            mode="swatch"
+                            shape="square"
+                            value="#111111"
+                            data-part="stripe"
+                            aria-label="Stripes"
+                        ></hueligan-picker>
+                        <p>Opens from a color block. Good for a settings page.</p>
                         <pre tabindex="0"><code>&lt;hueligan-picker mode="swatch"&gt;</code></pre>
                     </article>
                     <article>
-                        <h3>A text field</h3>
-                        <hueligan-picker id="wool" mode="input" shape="square" value="#E4002B" data-part="wool" aria-label="Wool"></hueligan-picker>
-                        <p>Paints the wool. Type hex, RGB, HSL or HSV, or pick it.</p>
+                        <h2>Wool</h2>
+                        <hueligan-picker
+                            mode="input"
+                            shape="square"
+                            value="#E4002B"
+                            data-part="wool"
+                            aria-label="Wool"
+                        ></hueligan-picker>
+                        <p>Opens from a text field. Type hex, RGB, HSL or HSV.</p>
                         <pre tabindex="0"><code>&lt;hueligan-picker mode="input"&gt;</code></pre>
                     </article>
                     <article>
-                        <h3>Something you already have</h3>
-                        <button type="button" id="letters-button">Change the lettering</button>
-                        <hueligan-picker id="letters" attach="#letters-button" value="#FFFFFF" data-part="letters"></hueligan-picker>
-                        <p>Any button or field on the page, even <code>&lt;input type="color"&gt;</code>.</p>
-                        <pre tabindex="0"><code>&lt;hueligan-picker attach="#my-button"&gt;</code></pre>
+                        <h2>Lettering</h2>
+                        <button type="button" id="letters-button">Change lettering</button>
+                        <hueligan-picker
+                            id="letters"
+                            attach="#letters-button"
+                            value="#FFFFFF"
+                            data-part="letters"
+                        ></hueligan-picker>
+                        <p>Opens from any button or field you already have.</p>
+                        <pre
+                            tabindex="0"
+                        ><code>&lt;hueligan-picker attach="#my-button"&gt;</code></pre>
                     </article>
-                </div>
-            </section>
+                </section>
 
-            <section class="band looks" id="themes">
-                <div class="head">
-                    <h2><span id="theme-count">41</span> themes, or bring your own</h2>
-                    <p>Pick one and every picker on the page wears it.</p>
-                </div>
-                <div id="theme-list" role="group" aria-label="Themes"></div>
-                <pre tabindex="0"><code>ThemeManager.register('home-kit', {
-    extends: 'light',
-    colors: { bg: '#fff7ed', 'focus-ring': '#ea580c' },
-});</code></pre>
-            </section>
+                <section class="kits">
+                    <div class="rack">
+                        <h2><span id="kit-count">46</span> kits. Or&nbsp;bring your&nbsp;own.</h2>
+                        <p>Pick one and every picker on the page wears it.</p>
+                        <div id="kits" role="group" aria-label="Themes"></div>
+                    </div>
+                    <div class="fitting">
+                        <div class="booth">
+                        <hueligan-picker
+                            id="fitting"
+                            value="#FFCB05"
+                            aria-label="Try a theme"
+                        ></hueligan-picker>
+                        <p id="wearing"></p>
+                        </div>
+                    </div>
+                    <div class="own">
+                        <h3>Design your own kit.</h3>
+                        <pre tabindex="0"><code id="own"></code></pre>
+                    </div>
+                </section>
 
-            <section class="band facts" id="use">
-                <div class="head">
-                    <h2>Small, and happy without a mouse</h2>
-                </div>
-                <dl class="numbers">
-                    <div><dt>Dependencies</dt><dd>0</dd></div>
-                    <div><dt>To load it, compressed</dt><dd id="kb">20 KB</dd></div>
-                    <div><dt>More for the square</dt><dd id="kb-square">2 KB</dd></div>
-                    <div><dt>More for the pop-up</dt><dd id="kb-opener">3 KB</dd></div>
-                </dl>
-                <div class="keys">
-                    <h3>From the keyboard</h3>
-                    <ul>
-                        <li><kbd>Tab</kbd> moves between the controls</li>
-                        <li><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> change them</li>
-                        <li><kbd>Shift</kbd> with an arrow takes bigger steps</li>
-                        <li><kbd>Enter</kbd> lets you type a number</li>
-                        <li><kbd>Esc</kbd> closes a picker that popped up</li>
-                    </ul>
-                </div>
-            </section>
+                <section class="split">
+                    <div>
+                        <h2>Put it on your&nbsp;page.</h2>
+                        <h3>Travels alone.</h3>
+                        <dl class="sizes">
+                            <div>
+                                <dt>Dependencies</dt>
+                                <dd>0</dd>
+                            </div>
+                            <div>
+                                <dt>To load it, compressed</dt>
+                                <dd>22 KB</dd>
+                            </div>
+                        </dl>
+                    </div>
+                    <div class="code">
+                        <div class="tabs">
+                            <div role="group" aria-label="Show the code for" id="tabs"></div>
+                            <button type="button" data-copy="snippet" aria-label="Copy the code">
+                                <svg class="icon"><use href="#copy" /></svg>
+                            </button>
+                        </div>
+                        <pre
+                            tabindex="0"
+                            aria-label="Code for this picker"
+                        ><code id="snippet"></code></pre>
+                    </div>
+                </section>
+
+                <section class="split">
+                    <div>
+                        <h2>Hands off the&nbsp;mouse.</h2>
+                        <p>Everything works from the keyboard.</p>
+                    </div>
+                    <ul class="moves">
+                    <li>
+                        <span><kbd>Tab</kbd></span> Moves between the controls
+                    </li>
+                    <li>
+                        <span><kbd>←</kbd><kbd>→</kbd></span> Change them
+                    </li>
+                    <li>
+                        <span><kbd>Shift</kbd><kbd>→</kbd></span> Takes bigger steps
+                    </li>
+                    <li>
+                        <span><kbd>Enter</kbd></span> Lets you type a number
+                    </li>
+                    <li>
+                        <span><kbd>Esc</kbd></span> Closes a picker that popped up
+                    </li>
+                </ul>
+                </section>
+            </div>
         </main>
 
         <footer class="wall foot">
-            <p class="sign" aria-hidden="true">Hueligan</p>
-            <div>
-                <p>It began in 2024 as Slicker, a square with sliders. Whicker came next, with a wheel. Now they’re one picker.</p>
-                <p>It has a gradient editor to go with it, called <a href="/blendalism/">Blendalism</a>. The code is <a href="https://github.com/AstroMash/hueligan">on GitHub</a>.</p>
-                <p>Free to use under the MIT license. Made by <a href="https://github.com/AstroMash">AstroMash</a>.</p>
-            </div>
+            <span class="logo" aria-hidden="true"
+                ><i class="under"></i><i class="print"></i><i class="stroke"></i
+                ><i class="paint"></i
+            ></span>
+            <p>
+                <a href="https://github.com/AstroMash/hueligan/blob/main/LICENSE">MIT.</a> No
+                strings attached. Except the scarf.
+            </p>
+            <p>Partner in crime: <a href="/blendalism/">Blendalism</a>.</p>
+            <p>Made by <a href="https://github.com/AstroMash">AstroMash</a>.</p>
         </footer>
 
         <div id="toast" role="status"></div>

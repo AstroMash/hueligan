@@ -5,12 +5,107 @@
 
 import { ThemeManager } from './theme-manager.js';
 
+const SANS = "'Archivo Variable', Archivo, 'Helvetica Neue', Arial, sans-serif";
+
+/** The one a picker wears unless it's told otherwise. */
+export const DEFAULT_THEME = 'home-kit';
+
 /**
  * Built-in theme configurations
  * @type {Object.<string, import('./ThemeManager').ThemeConfig>}
  */
 export const themes = {
-    // Default
+    // Hueligan's own, in the colors of a football club
+    'home-kit': {
+        name: 'home-kit',
+        look: 'printed striped',
+        colors: {
+            bg: '#141414',
+            surface: '#242424',
+            'surface-raised': '#484848',
+            text: '#faf6eb',
+            'text-secondary': '#bdbdbd',
+            border: '#898989',
+            'focus-ring': '#ffcb05',
+            selected: '#ffcb05',
+            'selected-text': '#101010',
+            stripe: '#ffcb05',
+            accent: '#ffcb05',
+            edge: '#080808',
+        },
+        dimensions: { radius: 3, 'radius-sm': 3, shadow: '4px 4px 0 #080808' },
+        typography: { 'font-family': SANS, 'font-numbers': SANS },
+    },
+
+    'away-kit': {
+        name: 'away-kit',
+        extends: 'home-kit',
+        colors: {
+            bg: '#f8f3e5',
+            surface: '#ede9df',
+            'surface-raised': '#d0cdc5',
+            text: '#101010',
+            'text-secondary': '#56534c',
+            border: '#101010',
+            'focus-ring': '#101010',
+            selected: '#101010',
+            'selected-text': '#faf6eb',
+            stripe: '#101010',
+        },
+    },
+
+    'third-kit': {
+        name: 'third-kit',
+        extends: 'home-kit',
+        colors: {
+            bg: '#1c0b3f',
+            surface: '#2b1460',
+            'surface-raised': '#6a2bc4',
+            text: '#f6efff',
+            'text-secondary': '#c3aef0',
+            border: '#19e3d6',
+            'focus-ring': '#19e3d6',
+            selected: '#ff2e93',
+            'selected-text': '#1c0b3f',
+            stripe: '#19e3d6',
+            accent: '#ff2e93',
+            edge: '#0c0420',
+        },
+        dimensions: { shadow: '4px 4px 0 #ff2e93' },
+    },
+
+    // Blendalism's. The only colors are paper and ink, so none compete with a gradient
+    wheatpaste: {
+        name: 'wheatpaste',
+        look: 'printed',
+        colors: {
+            bg: '#f6f1e5',
+            surface: '#fcf9f1',
+            'surface-raised': '#d2cec4',
+            text: '#100f0d',
+            'text-secondary': '#57534b',
+            border: '#100f0d',
+            'focus-ring': '#100f0d',
+        },
+        dimensions: { radius: 3, 'radius-sm': 3, shadow: '5px 5px 0 #100f0d' },
+        typography: { 'font-family': SANS },
+    },
+
+    'carbon-copy': {
+        name: 'carbon-copy',
+        extends: 'wheatpaste',
+        colors: {
+            bg: '#141311',
+            surface: '#242220',
+            'surface-raised': '#524e47',
+            text: '#f0eadc',
+            'text-secondary': '#b8b1a3',
+            border: '#f0eadc',
+            'focus-ring': '#f0eadc',
+        },
+        dimensions: { shadow: '5px 5px 0 #f0eadc' },
+    },
+
     dark: {
         name: 'dark',
         colors: {
@@ -582,8 +677,5 @@ export function isDefaultTheme(name) {
     return name in themes;
 }
 
-// Auto-register themes if in browser environment
-if (typeof window !== 'undefined' && !window.__HUELIGAN_THEMES_REGISTERED__) {
-    registerDefaultThemes();
-    window.__HUELIGAN_THEMES_REGISTERED__ = true;
-}
+// Each copy of Hueligan on a page keeps its own list, so each one needs them
+if (typeof window !== 'undefined') registerDefaultThemes();

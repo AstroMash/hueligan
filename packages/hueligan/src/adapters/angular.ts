@@ -48,7 +48,7 @@ export class HueliganPickerComponent implements OnInit, OnDestroy, OnChanges, Co
     @ViewChild('container', { static: true }) containerRef!: ElementRef;
 
     @Input() value = '#2563eb';
-    @Input() theme = 'dark';
+    @Input() theme = 'home-kit';
     @Input() format = 'hex';
     @Input() mode: string = 'inline';
     @Input() attach: string | HTMLElement | null = null;

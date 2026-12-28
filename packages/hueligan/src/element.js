@@ -1,9 +1,10 @@
 import { HueliganCore } from './core.js';
+import { DEFAULT_THEME } from './themes/default-themes.js';
 import { ThemeManager } from './themes/theme-manager.js';
 import { hueliganStyles } from './themes/runtime-styles.js';
 
 const ATTRIBUTE_MAP = {
-    theme: { default: 'dark', type: 'string' },
+    theme: { default: DEFAULT_THEME, type: 'string' },
     format: { default: 'hex', type: 'string' },
     shape: { default: 'wheel', type: 'string' }, // 'wheel' or 'square'
     mode: { default: 'inline', type: 'string' }, // 'inline', 'swatch' or 'input'
@@ -62,7 +63,7 @@ export class HueliganElement extends BaseElement {
     render() {
         this.shadowRoot.innerHTML = `
             <style>${hueliganStyles}</style>
-            <div class="hueligan-container" data-hueligan-theme="${this.getAttribute('theme') || 'dark'}">
+            <div class="hueligan-container" data-hueligan-theme="${this.getAttribute('theme') || DEFAULT_THEME}">
                 <div class="hueligan-controls">
                     <div class="hueligan-controls-group"></div>
                     <div class="hueligan-input-controls"></div>
@@ -81,7 +82,7 @@ export class HueliganElement extends BaseElement {
             areaContainer,
             inputsContainer,
             value: this.getAttribute('value') || '#2563eb',
-            theme: this.getAttribute('theme') || 'dark',
+            theme: this.getAttribute('theme') || DEFAULT_THEME,
             format: this.getAttribute('format') || 'hex',
             shape: this.getAttribute('shape') || 'wheel',
             mode: this.getAttribute('mode') || 'inline',
@@ -148,12 +149,12 @@ export class HueliganElement extends BaseElement {
     }
 
     _applyThemeToShadow(theme) {
-        const selectedTheme = theme || this.getAttribute('theme') || 'dark';
+        const selectedTheme = theme || this.getAttribute('theme') || DEFAULT_THEME;
 
         // Update data attribute
         const container = this.shadowRoot.querySelector('.hueligan-container');
         if (container) {
-            container.setAttribute('data-hueligan-theme', selectedTheme);
+            ThemeManager.mark(container, selectedTheme);
         }
 
         // Apply theme CSS variables if ThemeManager has them

@@ -5,37 +5,46 @@
 
 /**
  * @typedef {Object} ThemeColors
- * @property {string} bg - Background color
- * @property {string} surface - Surface color
- * @property {string} surface-raised - Raised surface color
- * @property {string} text - Text color
- * @property {string} text-secondary - Secondary text color
- * @property {string} border - Border color
- * @property {string} focus-ring - Focus ring color
+ * @property {string} [bg] - Background color
+ * @property {string} [surface] - Surface color
+ * @property {string} [surface-raised] - Raised surface color
+ * @property {string} [text] - Text color
+ * @property {string} [text-secondary] - Secondary text color
+ * @property {string} [border] - Border color
+ * @property {string} [focus-ring] - Focus ring color
+ * @property {string} [selected] - Behind the selected tab, in a printed theme
+ * @property {string} [selected-text] - On the selected tab, in a printed theme
+ * @property {string} [edge] - Around the picker, in a printed theme
+ * @property {string} [stripe] - The stripe, in a striped theme
+ * @property {string} [accent] - The stripe's last cut, in a striped theme
  */
 
 /**
  * @typedef {Object} ThemeDimensions
- * @property {number} wheel-size - Color wheel size
- * @property {number} brightness-width - Brightness slider width
- * @property {number} spacing - Component spacing
- * @property {number} radius - Border radius
- * @property {number} input-height - Input field height
+ * @property {number} [wheel-size] - Color wheel size
+ * @property {number} [brightness-width] - Brightness slider width
+ * @property {number} [spacing] - Component spacing
+ * @property {number} [radius] - Border radius
+ * @property {number} [input-height] - Input field height
+ * @property {number} [radius-sm] - Border radius of the parts inside
+ * @property {string} [shadow] - The picker's shadow, as in CSS
  */
 
 /**
  * @typedef {Object} ThemeTypography
- * @property {string} font-family - Font family
- * @property {string} font-size - Base font size
+ * @property {string} [font-family] - Font family
+ * @property {string} [font-size] - Base font size
+ * @property {string} [font-numbers] - Font family of the numbers
  */
 
 /**
  * @typedef {Object} ThemeConfig
- * @property {string} name - Theme name
+ * @property {string} [name] - Theme name, which register() fills in
  * @property {string} [extends] - Parent theme to extend
- * @property {ThemeColors} colors - Color configuration
- * @property {ThemeDimensions} dimensions - Size configuration
- * @property {ThemeTypography} typography - Font configuration
+ * @property {string} [look] - "printed" for heavy lines and hard shadows, and "printed striped" for a stripe too
+ * @property {ThemeColors} [colors] - Color configuration
+ * @property {ThemeDimensions} [dimensions] - Size configuration
+ * @property {ThemeTypography} [typography] - Font configuration
  */
 
 /**
@@ -46,7 +55,7 @@ export class ThemeManager {
     /** @type {Map<string, ThemeConfig>} */
     static #themes = new Map();
 
-    /** @type {Map<string, CSSStyleElement>} */
+    /** @type {Map<string, HTMLStyleElement>} */
     static #styleElements = new Map();
 
     /** @type {Set<Function>} */
@@ -104,6 +113,18 @@ export class ThemeManager {
     }
 
     /**
+     * Say on an element which theme it wears, for the styles to go by
+     * @param {HTMLElement} element - Target element
+     * @param {string} name - Theme name
+     */
+    static mark(element, name) {
+        element.setAttribute('data-hueligan-theme', name);
+        const look = this.#themes.get(name)?.look;
+        if (look) element.setAttribute('data-hueligan-look', look);
+        else element.removeAttribute('data-hueligan-look');
+    }
+
+    /**
      * Apply a theme to a target element
      * @param {string} name - Theme name
      * @param {HTMLElement|ShadowRoot} target - Target element
@@ -116,9 +137,9 @@ export class ThemeManager {
         const vars = this.#generateCSSVariables(theme);
 
         if (target instanceof ShadowRoot) {
-            target.host.setAttribute('data-hueligan-theme', name);
+            this.mark(target.host, name);
         } else if (target instanceof HTMLElement) {
-            target.setAttribute('data-hueligan-theme', name);
+            this.mark(target, name);
         }
 
         // Apply CSS variables
@@ -175,7 +196,6 @@ export class ThemeManager {
     }
 
     /**
-     * @private
      * Update or create theme styles
      * @param {string} name - Theme name
      * @param {ThemeConfig} config - Theme configuration
@@ -201,7 +221,6 @@ export class ThemeManager {
     }
 
     /**
-     * @private
      * Generate CSS for a theme
      * @param {string} name - Theme name
      * @param {ThemeConfig} config - Theme configuration
@@ -223,7 +242,6 @@ ${cssVars}
     }
 
     /**
-     * @private
      * Generate CSS variables from config
      * @param {ThemeConfig} config - Theme configuration
      * @returns {Object} CSS variables object
@@ -256,7 +274,6 @@ ${cssVars}
     }
 
     /**
-     * @private
      * Normalize theme configuration
      * @param {string} name - Theme name
      * @param {ThemeConfig} config - Raw configuration
@@ -268,6 +285,7 @@ ${cssVars}
             return {
                 name,
                 extends: config.extends,
+                look: config.look,
                 colors: config.colors || {},
                 dimensions: config.dimensions || {},
                 typography: config.typography || {},
@@ -278,6 +296,7 @@ ${cssVars}
         return {
             name,
             extends: null,
+            look: config.look,
             colors: {
                 bg: '#ffffff',
                 surface: '#f5f5f5',
@@ -305,7 +324,6 @@ ${cssVars}
     }
 
     /**
-     * @private
      * Resolve theme inheritance
      * @param {ThemeConfig} theme - Theme configuration
      * @returns {ThemeConfig} Resolved configuration
@@ -319,6 +337,7 @@ ${cssVars}
             return {
                 name: theme.name,
                 extends: null,
+                look: theme.look,
                 colors: {
                     bg: '#ffffff',
                     surface: '#f5f5f5',
@@ -351,6 +370,7 @@ ${cssVars}
         return {
             name: theme.name,
             extends: null, // Clear extends after resolution
+            look: theme.look ?? resolved.look,
             colors: { ...resolved.colors, ...theme.colors },
             dimensions: { ...resolved.dimensions, ...theme.dimensions },
             typography: { ...resolved.typography, ...theme.typography },
@@ -358,7 +378,6 @@ ${cssVars}
     }
 
     /**
-     * @private
      * Notify event listeners
      * @param {string} event - Event type
      * @param {string} theme - Theme name

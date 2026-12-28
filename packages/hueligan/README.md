@@ -2,7 +2,7 @@
 
 A color picker for any web page. It can be a square or a wheel, sit on the page or open when it's needed, and it works with a mouse, a finger or a keyboard.
 
-![Two Hueligan pickers side by side, one with a color wheel and one with a color square](https://raw.githubusercontent.com/AstroMash/hueligan/main/docs/hueligan.jpg)
+![The Hueligan logo on a yellow wall, beside a picker with a color wheel and one with a color square](https://raw.githubusercontent.com/AstroMash/hueligan/main/docs/hueligan.jpg)
 
 **[Try it at hueligan.shultz.app](https://hueligan.shultz.app)**
 
@@ -69,17 +69,17 @@ For Vue 2.7, `hueligan/vue` has `HueliganPickerVue2`. It works with a plain `v-m
 
 These are attributes on the tag, props in React and Vue, and options for `createPicker`.
 
-| Option     | Values                                                                                                                                     | Default   |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------- |
-| `value`    | Hex, `rgb()`, `hsl()` or `hsv()`                                                                                                           | `#2563eb` |
-| `shape`    | `wheel`, `square`                                                                                                                          | `wheel`   |
-| `mode`     | `inline`, `swatch`, `input`                                                                                                                | `inline`  |
-| `attach`   | A selector for a button or field to open from                                                                                              |           |
-| `format`   | `hex`, `rgb`, `hsl` or `hsv`, and `hexa`, `rgba`, `hsla` or `hsva`                                                                         | `hex`     |
-| `alpha`    | On to let people pick opacity. Use a format that ends in `a` with it                                                                       | off       |
-| `size`     | `small`, `medium`, `large`, or the wheel's size in pixels                                                                                  | `medium`  |
-| `theme`    | `dark`, `light`, [many others](https://github.com/AstroMash/hueligan/blob/main/packages/hueligan/src/themes/default-themes.js) or your own | `dark`    |
-| `disabled` | On to stop people changing the color                                                                                                       | off       |
+| Option     | Values                                                                                                                                                 | Default    |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- |
+| `value`    | Hex, `rgb()`, `hsl()` or `hsv()`                                                                                                                       | `#2563eb`  |
+| `shape`    | `wheel`, `square`                                                                                                                                      | `wheel`    |
+| `mode`     | `inline`, `swatch`, `input`                                                                                                                            | `inline`   |
+| `attach`   | A selector for a button or field to open from                                                                                                          |            |
+| `format`   | `hex`, `rgb`, `hsl` or `hsv`, and `hexa`, `rgba`, `hsla` or `hsva`                                                                                     | `hex`      |
+| `alpha`    | On to let people pick opacity. Use a format that ends in `a` with it                                                                                   | off        |
+| `size`     | `small`, `medium`, `large`, or the wheel's size in pixels                                                                                              | `medium`   |
+| `theme`    | `home-kit`, `dark`, `light`, [many others](https://github.com/AstroMash/hueligan/blob/main/packages/hueligan/src/themes/default-themes.js) or your own | `home-kit` |
+| `disabled` | On to stop people changing the color                                                                                                                   | off        |
 
 ### Square or wheel
 
@@ -153,7 +153,9 @@ ThemeManager.register('brand', {
 
 Then use `theme="brand"`. The colors you can set are `bg`, `surface`, `surface-raised`, `text`, `text-secondary`, `border` and `focus-ring`.
 
-To let visitors choose, give `createPicker` `showThemeSelector: true`. It adds a small menu of six themes.
+To keep the printed look, with its hard shadow and the stripe along the top, extend `home-kit`. It takes five more colors: `selected` and `selected-text` for the chosen tab, `stripe` and `accent` for the stripe, and `edge` for the outline.
+
+To let visitors choose, give `createPicker` `showThemeSelector: true`. It adds a small menu of eight themes.
 
 ## Keyboard
 
